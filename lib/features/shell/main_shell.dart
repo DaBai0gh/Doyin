@@ -183,12 +183,17 @@ class _NavItem extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: selected ? 14.5 : 13.5,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? Colors.white : Colors.white.withOpacity(0.55),
+            AnimatedScale(
+              scale: selected ? 1.08 : 1.0,
+              duration: const Duration(milliseconds: 140),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: selected ? 14.5 : 13.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color:
+                      selected ? Colors.white : Colors.white.withOpacity(0.55),
+                ),
               ),
             ),
             if (badge > 0)

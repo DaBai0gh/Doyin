@@ -20,7 +20,6 @@ jobs:
           channel: stable
           cache: true
 
-      # 仓库没提交 gradle-wrapper.jar（二进制），从空白工程借一份
       - name: 补齐 gradle wrapper
         run: |
           cd "$RUNNER_TEMP"
@@ -33,11 +32,18 @@ jobs:
 
       - name: Pub get
         run: flutter pub get
-      - name: Analyze（仅参考，不阻断）
-        run: flutter analyze || true
-      - name: Build APK
-        run: flutter build apk --release
+
+      # 按 ABI 拆分 + 混淆 + 去掉调试符号，体积能砍一大半
+      - name: Build APK (split per abi)
+        run: |
+          flutter build apk --release             --split-per-abi             --obfuscate             --split-debug-info=build/symbols
+
+      - name: 体积报告
+        run: |
+          echo "=== APK 体积 ==="
+          ls -lh build/app/outputs/flutter-apk/*.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: douying-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/*.apk
