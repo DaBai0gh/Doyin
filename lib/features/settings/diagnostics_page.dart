@@ -89,6 +89,10 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     _add('WebView 版本', '${wv['webviewVersion'] ?? '?'}');
     _add('接受 Cookie', '${wv['acceptCookie'] ?? '?'}');
 
+    // 2.8) 强制同步一次 cookie
+    final ok = await CookieProvider.instance.ensureReady();
+    _add('同步结果', ok ? '✅ 已拿到 ttwid' : '❌ 拿不到，WebView 可能没加载页面');
+
     // 3) 测试请求：热榜
     try {
       final hot =

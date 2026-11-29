@@ -21,7 +21,7 @@ class CookieProvider {
   String _pageTitle = '';
   String _pageUrl = '';
 
-  bool get isReady => _ready.isCompleted && _cookie.isNotEmpty;
+  bool get isReady => _cookie.contains('ttwid=');
   String get cookie => _cookie;
   String? get error => _error;
   String get pageTitle => _pageTitle;
@@ -98,7 +98,10 @@ class CookieProvider {
   Future<void> bootstrap() async {
     if (_booting || _ready.isCompleted) return;
     final vc = _vc;
-    if (vc == null) return;
+    if (vc == null) {
+      _error = 'WebView 还没挂上';
+      return;
+    }
     _booting = true;
     try {
       await vc.setJavaScriptMode(JavaScriptMode.unrestricted);
@@ -144,14 +147,32 @@ class CookieProvider {
   }
 
   /// 等 cookie 就绪（最多 15 秒）
+  /// 关键：不依赖 bootstrap 的状态机，直接实时读一次 cookie。
+  /// WebView 只要加载过 douyin.com，ttwid 就已经在 CookieManager 里了。
   Future<bool> ensureReady() async {
     if (isReady) return true;
-    // 还没开始就再启一次（首次可能 attach 晚了）
-    if (!_booting && !_ready.isCompleted) bootstrap();
-    try {
-      await _ready.future.timeout(const Duration(seconds: 20));
-    } catch (_) {}
-    return isReady;
+
+    for (var i = 0; i < 20; i++) {
+      await DeviceBridge.flush();
+      final c = await DeviceBridge.cookie('https://www.douyin.com');
+      if (c.contains('ttwid=')) {
+        _cookie = c;
+        _error = null;
+        if (!_ready.isCompleted) _ready.complete();
+        return true;
+      }
+      if (i == 0 && !_booting) bootstrap();
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    // 最后再读一次
+    final c = await DeviceBridge.cookie('https://www.douyin.com');
+    if (c.contains('ttwid=')) {
+      _cookie = c;
+      if (!_ready.isCompleted) _ready.complete();
+      return true;
+    }
+    if (!_ready.isCompleted) _ready.complete();
+    return false;
   }
 
   /// 给 UI 用的状态描述
