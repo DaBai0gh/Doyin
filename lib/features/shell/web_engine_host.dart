@@ -28,14 +28,15 @@ class _WebEngineHostState extends State<WebEngineHost> {
 
   @override
   Widget build(BuildContext context) {
-    // 移到屏幕左侧外面：保持真实渲染，又不挡用户
+    // 放在屏幕内左上角 2x2：屏幕外的平台视图不渲染，太小又可能被跳过，
+    // 2x2 在可视区域内、用户看不见，JS 能正常执行。
     return Positioned(
-      left: -360,
+      left: 0,
       top: 0,
       child: IgnorePointer(
         child: SizedBox(
-          width: 340,
-          height: 640,
+          width: 2,
+          height: 2,
           child: WebViewWidget(controller: _vc),
         ),
       ),

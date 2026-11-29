@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/constants.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api/device_bridge.dart';
+import 'engine_preview_page.dart';
 import '../../data/api/cookie_provider.dart';
 import '../../data/api/dio_douyin_api.dart';
 
@@ -81,6 +82,12 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                 ].contains(k))
             .join(', ')
             .ifEmpty('（无）'));
+
+    // 2.5) WebView 环境
+    final wv = await DeviceBridge.webviewInfo();
+    _add('WebView 包', '${wv['webviewPackage'] ?? '?'}');
+    _add('WebView 版本', '${wv['webviewVersion'] ?? '?'}');
+    _add('接受 Cookie', '${wv['acceptCookie'] ?? '?'}');
 
     // 3) 测试请求：热榜
     try {
@@ -171,6 +178,14 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                   ],
                 ),
               )),
+          const SizedBox(height: T.x4),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const EnginePreviewPage()),
+            ),
+            icon: const Icon(Icons.open_in_new, size: 16),
+            label: const Text('打开引擎页面（看它到底加载了什么）'),
+          ),
           if (_rows.isNotEmpty) ...[
             const SizedBox(height: T.x4),
             OutlinedButton.icon(

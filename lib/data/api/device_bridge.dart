@@ -15,6 +15,16 @@ class DeviceBridge {
     }
   }
 
+  /// 诊断用：WebView 包名/版本、cookie 开关
+  static Future<Map<String, dynamic>> webviewInfo() async {
+    try {
+      final v = await _ch.invokeMethod<dynamic>('webviewInfo');
+      return (v as Map?)?.cast<String, dynamic>() ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
   static Future<void> flush() async {
     try {
       await _ch.invokeMethod('flush');
