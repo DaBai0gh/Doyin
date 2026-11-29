@@ -58,6 +58,29 @@ class DioDouyinApi extends DouyinApi {
 
   Future<Map<String, dynamic>> _get(String path, Map<String, dynamic> q) async {
     await _cookies.ensureReady();
+    try {
+      return await _getDirect(path, q);
+    } on DouyinException catch (e) {
+      // 被风控拦（不是 JSON）或返回异常 → 退回页面内 XHR，指纹一致
+      if (!e.message.contains('不是 JSON') &&
+          !e.message.contains('status_code=')) {
+        rethrow;
+      }
+      final raw = await _cookies.fetchInPage(path, q);
+      final j = Raw.jsonOrNull(raw);
+      if (j != null) {
+        final code = j['status_code'];
+        if (code != null && code != 0) {
+          throw DouyinException('status_code=$code ${j['status_msg'] ?? ''}');
+        }
+        return j;
+      }
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> _getDirect(
+      String path, Map<String, dynamic> q) async {
     final res = await _dio.get<dynamic>(
       path,
       queryParameters: {..._base(), ...q},

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -27,8 +28,67 @@ class CookieProvider {
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
+  final Map<int, Completer<String>> _pending = {};
+  int _seq = 0;
+
   void attach(WebViewController vc) {
     _vc = vc;
+    vc.addJavaScriptChannel(
+      'DyFetch',
+      onMessageReceived: (m) {
+        try {
+          final j = jsonDecode(m.message) as Map<String, dynamic>;
+          final id = (j['id'] as num).toInt();
+          _pending.remove(id)?.complete('${j['body'] ?? ''}');
+        } catch (_) {}
+      },
+    );
+  }
+
+  /// 兜底通道：直接在页面里用 XHR 发请求。
+  /// 页面环境的指纹和 cookie 天然一致，风控拦不住。
+  Future<String> fetchInPage(String path, Map<String, dynamic> query) async {
+    final vc = _vc;
+    if (vc == null) return '';
+    if (!isReady) await ensureReady();
+    final qs = Uri(queryParameters: {
+      'device_platform': 'webapp',
+      'aid': '6383',
+      'channel': 'channel_pc_web',
+      'pc_client_type': '1',
+      'version_code': '170400',
+      'version_name': '17.4.0',
+      'cookie_enabled': 'true',
+      'platform': 'PC',
+      'browser_language': 'zh-CN',
+      'browser_platform': 'Win32',
+      'browser_name': 'Chrome',
+      'browser_version': '131.0.0.0',
+      ...query.map((k, v) => MapEntry(k, '$v')),
+    }).query;
+    final url = 'https://www.douyin.com$path?$qs';
+    final id = ++_seq;
+    final c = Completer<String>();
+    _pending[id] = c;
+    try {
+      await vc.runJavaScript('''
+(function(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', ${jsonEncode(url)}, true);
+  xhr.withCredentials = true;
+  xhr.onload = function(){ DyFetch.postMessage(JSON.stringify({id:$id, body:xhr.responseText})); };
+  xhr.onerror = function(){ DyFetch.postMessage(JSON.stringify({id:$id, body:''})); };
+  xhr.send();
+})();
+''');
+    } catch (_) {
+      _pending.remove(id);
+      return '';
+    }
+    return c.future.timeout(const Duration(seconds: 20), onTimeout: () {
+      _pending.remove(id);
+      return '';
+    });
   }
 
   Future<void> bootstrap() async {
