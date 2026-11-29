@@ -6,6 +6,7 @@ import '../../core/constants.dart';
 import '../models/comment.dart';
 import '../models/message.dart';
 import '../models/paged.dart';
+import '../models/live.dart';
 import '../models/search.dart';
 import '../models/user.dart';
 import '../models/video.dart';
@@ -287,6 +288,29 @@ class BridgeDouyinApi extends DouyinApi {
     final list = _l(await _get('/notifications'));
     final items = list.map(Raw.notice).toList();
     return type == null ? items : items.where((e) => e.type == type).toList();
+  }
+
+  @override
+  Future<List<LiveRoom>> liveFeed({int count = 10}) async {
+    final list = _l(await _get('/live', {'count': count}));
+    return list.map((e) {
+      final j = _m(e);
+      final owner = _m(j['owner']);
+      final stream = _m(j['stream_url']);
+      final hlsMap = _m(stream['hls_pull_url_map']);
+      final flvMap = _m(stream['flv_pull_url']);
+      return LiveRoom(
+        id: '${j['id_str'] ?? j['id'] ?? ''}',
+        title: '${j['title'] ?? ''}',
+        cover: Raw.firstUrl(j['cover']?['url_list'] ??
+            j['owner']?['avatar_thumb']?['url_list']),
+        nickname: '${owner['nickname'] ?? ''}',
+        avatar: Raw.firstUrl(owner['avatar_thumb']?['url_list']),
+        online: (_m(j['stats'])['total_user'] as num?)?.toInt() ?? 0,
+        hlsUrl: hlsMap['FULL_HD1']?.toString() ?? hlsMap['HD1']?.toString(),
+        flvUrl: flvMap['FULL_HD1']?.toString() ?? flvMap['HD1']?.toString(),
+      );
+    }).toList();
   }
 
   @override

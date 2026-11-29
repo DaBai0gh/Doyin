@@ -2,6 +2,7 @@ import '../../core/constants.dart';
 import '../models/comment.dart';
 import '../models/message.dart';
 import '../models/paged.dart';
+import '../models/live.dart';
 import '../models/search.dart';
 import '../models/user.dart';
 import '../models/video.dart';
@@ -74,6 +75,9 @@ abstract class DouyinApi {
     String? avatar,
   }) =>
       me();
+
+  /// 直播广场（默认空，桥实现）
+  Future<List<LiveRoom>> liveFeed({int count = 10}) async => const [];
 
   // ---------- 发布 ----------
   Future<VideoItem> publish({

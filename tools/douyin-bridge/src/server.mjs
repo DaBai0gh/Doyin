@@ -225,6 +225,18 @@ const routes = {
   },
 
   // ---------- 写操作 ----------
+  'GET /live': async (q) => {
+    const j = await call('/webcast/feed/', {
+      count: q.count || 10,
+      channel: 'web',
+      type: 1,
+      tag_id: '',
+      is_draw: 1,
+      live_id: 1,
+    });
+    return ok(j.data || []);
+  },
+
   'POST /like': async (_q, b) =>
     call('/aweme/v1/web/commit/item/digg/', { aweme_id: b.aweme_id, type: b.like ? 1 : 0 }, { method: 'POST' }),
 

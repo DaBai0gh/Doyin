@@ -10,6 +10,7 @@ import '../../data/models/user.dart';
 import '../../widgets/avatar.dart';
 import '../auth/douyin_login_page.dart';
 import '../common/placeholder_page.dart';
+import '../live/live_page.dart';
 import '../profile/local_list_page.dart';
 import '../profile/dop_page.dart';
 import '../profile/user_list_page.dart';
@@ -110,6 +111,11 @@ class _SideDrawer extends StatelessWidget {
                             ),
                           const SizedBox(height: 10),
                           _Item(
+                            icon: Icons.live_tv_outlined,
+                            text: '直播',
+                            onTap: () => _push(context, const LivePage()),
+                          ),
+                          _Item(
                             icon: Icons.login_rounded,
                             text: '登录抖音',
                             onTap: () => _push(
@@ -159,37 +165,6 @@ class _SideDrawer extends StatelessWidget {
                           ),
                           const Divider(),
                           _Item(
-                            icon: Icons.live_tv_outlined,
-                            text: '直播',
-                            onTap: () => _push(
-                              context,
-                              const PlaceholderPage(
-                                title: '直播',
-                                icon: Icons.live_tv_outlined,
-                                notes: [
-                                  '需要 flv/m3u8 播放内核（fijkplayer / better_player）',
-                                  '拉流地址来自 /webcast/feed，桥接里加一条路由就行',
-                                  '送礼、连麦涉及支付与鉴权，建议只做观看',
-                                ],
-                              ),
-                            ),
-                          ),
-                          _Item(
-                            icon: Icons.shopping_bag_outlined,
-                            text: '商城',
-                            onTap: () => _push(
-                              context,
-                              const PlaceholderPage(
-                                title: '商城',
-                                icon: Icons.shopping_bag_outlined,
-                                notes: [
-                                  '商品与订单走抖店开放平台，是另一套后端',
-                                  '需要资质，第三方客户端建议只做外链跳转',
-                                ],
-                              ),
-                            ),
-                          ),
-                          _Item(
                             icon: Icons.qr_code_scanner,
                             text: '扫一扫',
                             onTap: () => _push(
@@ -201,31 +176,6 @@ class _SideDrawer extends StatelessWidget {
                                   '加 mobile_scanner 依赖即可扫',
                                   '扫到 v.douyin.com 短链后用 /detail 解析',
                                 ],
-                              ),
-                            ),
-                          ),
-                          _Item(
-                            icon: Icons.account_balance_wallet_outlined,
-                            text: '我的钱包',
-                            trailing: '查看',
-                            onTap: () => _push(
-                              context,
-                              const PlaceholderPage(
-                                title: '钱包',
-                                icon: Icons.account_balance_wallet_outlined,
-                                notes: ['涉及支付与实名，第三方客户端不接'],
-                              ),
-                            ),
-                          ),
-                          _Item(
-                            icon: Icons.apps,
-                            text: '小程序',
-                            onTap: () => _push(
-                              context,
-                              const PlaceholderPage(
-                                title: '小程序',
-                                icon: Icons.apps,
-                                notes: ['需要抖音小程序运行时，无法在第三方壳里复刻'],
                               ),
                             ),
                           ),
