@@ -12,7 +12,8 @@ const UA =
   '(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
 
 export const hasBrowser = !!chromium;
-export const PROFILE_DIR = new URL('../.profile', import.meta.url).pathname;
+export const PROFILE_DIR =
+  process.env.DOUYING_PROFILE_DIR || new URL('../.profile', import.meta.url).pathname;
 
 /** cookie 罐：两种模式共用 */
 export class CookieJar {

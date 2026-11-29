@@ -144,6 +144,19 @@ class LocalStore {
     await _write(_kDrafts, list);
   }
 
+  // ---------- 开关类设置 ----------
+  Future<bool> getBool(String key, {bool fallback = false}) async {
+    final p = await _p;
+    return p.getBool('setting_$key') ?? fallback;
+  }
+
+  Future<void> setBool(String key, bool value) async {
+    final p = await _p;
+    await p.setBool('setting_$key', value);
+  }
+
+  Future<void> clearDrafts() => _write(_kDrafts, []);
+
   // ---------- 本地资料 ----------
   Future<Map<String, String>> profileOverride() async {
     final p = await _p;

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:video_player/video_player.dart';
 
 import '../core/constants.dart';
+import '../data/local/local_store.dart';
 
 /// 播放器池：只保留少量存活的 controller（内存与发热的关键）。
 ///
@@ -104,19 +105,45 @@ class VideoPool {
   }
 }
 
-/// 播放设置（静音/自动播放/双击点赞等），App 级共享
+/// 播放设置：静音 / 自动播放 / 省流量 / 倍速，落盘持久化
 class PlaySettings extends ChangeNotifier {
   bool muted = false;
   bool autoPlay = true;
   bool wifiOnly = false;
   double speed = 1.0;
 
-  void toggleMute() {
-    muted = !muted;
+  static const _kMuted = 'muted';
+  static const _kAutoPlay = 'auto_play';
+  static const _kWifiOnly = 'wifi_only';
+
+  /// 启动时读回上次的设置
+  Future<void> load() async {
+    final store = LocalStore.instance;
+    muted = await store.getBool(_kMuted);
+    autoPlay = await store.getBool(_kAutoPlay, fallback: true);
+    wifiOnly = await store.getBool(_kWifiOnly);
     notifyListeners();
   }
 
-  void setSpeed(double v) {
+  Future<void> setMuted(bool v) async {
+    muted = v;
+    notifyListeners();
+    await LocalStore.instance.setBool(_kMuted, v);
+  }
+
+  Future<void> setAutoPlay(bool v) async {
+    autoPlay = v;
+    notifyListeners();
+    await LocalStore.instance.setBool(_kAutoPlay, v);
+  }
+
+  Future<void> setWifiOnly(bool v) async {
+    wifiOnly = v;
+    notifyListeners();
+    await LocalStore.instance.setBool(_kWifiOnly, v);
+  }
+
+  Future<void> setSpeed(double v) async {
     speed = v;
     notifyListeners();
   }

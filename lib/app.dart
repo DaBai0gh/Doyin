@@ -36,7 +36,8 @@ class DouyingApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<DouyinApi>.value(value: api),
-        ChangeNotifierProvider<PlaySettings>(create: (_) => PlaySettings()),
+        ChangeNotifierProvider<PlaySettings>(
+            create: (_) => PlaySettings()..load()),
         ChangeNotifierProvider<MessageController>(
           create: (_) => MessageController(api: api),
         ),

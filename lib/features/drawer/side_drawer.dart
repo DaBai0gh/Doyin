@@ -11,6 +11,7 @@ import '../common/placeholder_page.dart';
 import '../profile/local_list_page.dart';
 import '../profile/dop_page.dart';
 import '../profile/user_list_page.dart';
+import '../settings/settings_page.dart';
 import '../profile/user_profile_page.dart';
 
 /// 打开左侧抽屉
@@ -214,7 +215,11 @@ class _SideDrawer extends StatelessWidget {
                             text: '开放平台授权',
                             onTap: () => _push(context, const DopPage()),
                           ),
-                          _Item(icon: Icons.settings_outlined, text: '设置'),
+                          _Item(
+                            icon: Icons.settings_outlined,
+                            text: '设置',
+                            onTap: () => _push(context, const SettingsPage()),
+                          ),
                           const SizedBox(height: 24),
                           const Center(
                             child: Text(

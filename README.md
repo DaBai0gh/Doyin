@@ -113,9 +113,12 @@ Flutter App  ──HTTP JSON──▶  tools/douyin-bridge（跑在你自己的�
 ```bash
 cd tools/douyin-bridge
 npm i -D playwright && npx playwright install chromium
-npm run login     # 扫码登录，保存登录态
-npm start         # http://0.0.0.0:8080
+npm run check     # 体检：先看这台机器/这条网络哪些接口通，再决定怎么接
+npm run up        # 一键：开浏览器等你扫码 → 自动存登录态 → 起服务（:8080）
 ```
+
+`npm run check` 会输出一张表：Node 版本、playwright、登录态、免签名接口（热榜/分享页）、
+需要登录的接口、开放平台授权状态、桥服务是否在跑。`npm test` 跑桥的离线单测。
 
 App 里把 `lib/core/env.dart` 改为：
 

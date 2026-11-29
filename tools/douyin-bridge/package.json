@@ -8,7 +8,9 @@
     "login": "node src/login.mjs",
     "start": "node src/server.mjs",
     "up": "node src/login.mjs && node src/server.mjs",
-    "dop": "node src/server.mjs"
+    "dop": "node src/server.mjs",
+    "check": "node scripts/selfcheck.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {}
 }
