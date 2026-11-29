@@ -38,11 +38,13 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   String get _modeLabel => switch (Env.mode) {
+        RunMode.webview => '内置引擎（不需要外部软件）',
         RunMode.bridge => '本地桥接（bridge）',
         RunMode.live => '直连签名服务（live）',
       };
 
   String get _endpoint => switch (Env.mode) {
+        RunMode.webview => '全部请求在 App 内的页面里发出',
         RunMode.bridge => Env.bridgeBaseUrl,
         RunMode.live => Env.signBaseUrl,
       };

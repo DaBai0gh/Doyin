@@ -9,6 +9,7 @@ import '../feed/feed_page.dart';
 import '../messages/messages_page.dart';
 import '../profile/me_page.dart';
 import '../publish/publish_page.dart';
+import 'web_engine_host.dart';
 
 /// 主框架：底部五宫格（首页/朋友/发布/消息/我）
 class MainShell extends StatefulWidget {
@@ -44,14 +45,19 @@ class _MainShellState extends State<MainShell> {
 
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(
-        index: _index,
-        children: const [
-          FeedPage(),
-          FeedPage(showTabs: false, initialTab: 0),
-          SizedBox.shrink(), // 占位：发布是抬起的按钮
-          MessagesPage(),
-          MePage(),
+      body: Stack(
+        children: [
+          const Positioned(left: 0, top: 0, child: WebEngineHost()),
+          IndexedStack(
+            index: _index,
+            children: const [
+              FeedPage(),
+              FeedPage(showTabs: false, initialTab: 0),
+              SizedBox.shrink(), // 占位：发布是抬起的按钮
+              MessagesPage(),
+              MePage(),
+            ],
+          ),
         ],
       ),
       bottomNavigationBar: _BottomBar(
@@ -95,26 +101,16 @@ class _BottomBar extends StatelessWidget {
               children: [
                 const SizedBox(width: 6),
                 _NavItem(
-                    icon: Icons.home_filled,
-                    label: '首页',
-                    selected: index == 0,
-                    onTap: () => onTap(0)),
+                    label: '首页', selected: index == 0, onTap: () => onTap(0)),
                 _NavItem(
-                    icon: Icons.people_alt_rounded,
-                    label: '朋友',
-                    selected: index == 1,
-                    onTap: () => onTap(1)),
+                    label: '朋友', selected: index == 1, onTap: () => onTap(1)),
                 _NavItem(
-                    icon: Icons.chat_bubble_rounded,
                     label: '消息',
                     selected: index == 3,
                     badge: unread,
                     onTap: () => onTap(3)),
                 _NavItem(
-                    icon: Icons.person_rounded,
-                    label: '我',
-                    selected: index == 4,
-                    onTap: () => onTap(4)),
+                    label: '我', selected: index == 4, onTap: () => onTap(4)),
                 const Spacer(),
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
@@ -155,14 +151,12 @@ class _BottomBar extends StatelessWidget {
 
 class _NavItem extends StatelessWidget {
   const _NavItem({
-    required this.icon,
     required this.label,
     required this.selected,
     required this.onTap,
     this.badge = 0,
   });
 
-  final IconData icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -177,42 +171,24 @@ class _NavItem extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 24,
-                  color: selected ? AppColors.primary : AppColors.textTertiary,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color:
-                        selected ? AppColors.primary : AppColors.textTertiary,
-                  ),
-                ),
-              ],
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: selected ? 14.5 : 13.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? Colors.white : Colors.white.withOpacity(0.55),
+              ),
             ),
             if (badge > 0)
               Positioned(
-                top: 6,
-                right: 22,
+                right: 14,
+                top: 14,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 1,
-                  ),
-                  decoration: BoxDecoration(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
                     color: AppColors.douyinRed,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    badge > 99 ? '99+' : '$badge',
-                    style: const TextStyle(fontSize: 9, color: Colors.white),
+                    shape: BoxShape.circle,
                   ),
                 ),
               ),

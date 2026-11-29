@@ -1,10 +1,12 @@
-/// 数据源模式。mock 离线跑；bridge 走本地桥（推荐）；live 直连签名服务。
-enum RunMode { bridge, live }
+/// webview：App 内置引擎，装完登录就能用（默认）
+/// bridge：跑 tools/douyin-bridge 的桥
+/// live：自己的签名服务
+enum RunMode { webview, bridge, live }
 
 class Env {
   Env._();
 
-  static const RunMode mode = RunMode.bridge;
+  static const RunMode mode = RunMode.webview;
 
   /// 自建签名服务地址（返回 X-Bogus / a_bogus / msToken）
   static const String signBaseUrl = 'http://127.0.0.1:8080';
