@@ -24,7 +24,13 @@ class DioDouyinApi extends DouyinApi {
             'User-Agent': CookieProvider.ua,
             'Referer': 'https://www.douyin.com/',
             'Accept': 'application/json, text/plain, */*',
-            'Accept-Language': 'zh-CN,zh;q=0.9',
+            'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+            'Accept-Encoding': 'gzip, deflate, br',
+            'Connection': 'keep-alive',
+            'Origin': 'https://www.douyin.com',
+            'Sec-Fetch-Dest': 'empty',
+            'Sec-Fetch-Mode': 'cors',
+            'Sec-Fetch-Site': 'same-origin',
           },
         ));
 
@@ -55,25 +61,29 @@ class DioDouyinApi extends DouyinApi {
     final res = await _dio.get<dynamic>(
       path,
       queryParameters: {..._base(), ...q},
-      options: Options(headers: {'Cookie': _cookies.cookie}),
+      options: Options(
+        headers: {'Cookie': _cookies.cookie},
+        responseType: ResponseType.plain,
+      ),
     );
     final data = res.data;
+    Map<String, dynamic>? j;
     if (data is Map<String, dynamic>) {
-      final code = data['status_code'];
+      j = data;
+    } else if (data is String) {
+      j = Raw.jsonOrNull(data);
+    }
+    if (j != null) {
+      final code = j['status_code'];
       if (code != null && code != 0) {
-        throw DouyinException('status_code=$code ${data['status_msg'] ?? ''}');
+        throw DouyinException('status_code=$code ${j['status_msg'] ?? ''}');
       }
-      return data;
+      return j;
     }
-    if (data is String) {
-      // 有时返回 JSON 字符串
-      try {
-        final j = Raw.jsonOrNull(data);
-        if (j != null) return j;
-      } catch (_) {}
-      throw DouyinException('响应不是 JSON');
-    }
-    return const {};
+    // 不是 JSON：大概率是被风控页拦了，把开头内容带出来方便定位
+    final head = (data is String ? data : '$data').trim();
+    throw DouyinException(
+        '响应不是 JSON（开头: ${head.length > 80 ? head.substring(0, 80) : head}）');
   }
 
   PageResult<VideoItem> _videos(Map<String, dynamic> j, String key) {

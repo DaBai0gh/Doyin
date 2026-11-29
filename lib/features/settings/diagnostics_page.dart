@@ -40,8 +40,17 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     // 1) 引擎
     _add('Cookie 就绪', CookieProvider.instance.isReady ? '✅ 是' : '❌ 否');
 
-    // 2) cookie
+    // 2) cookie（详细）
     final raw = await DeviceBridge.cookie('https://www.douyin.com');
+    final hasTtwid = raw.contains('ttwid=');
+    final hasAcSig = raw.contains('__ac_signature=');
+    final hasMs = raw.contains('msToken=') || raw.contains('msToken=');
+    _add('ttwid', hasTtwid ? '✅ 有' : '❌ 缺（页面 JS 没跑完）');
+    _add('__ac_signature', hasAcSig ? '✅ 有' : '⚠️ 缺');
+    _add('msToken', hasMs ? '✅ 有' : '⚠️ 缺（正常，请求时由服务端生成）');
+    if (raw.isNotEmpty) {
+      _add('Cookie 头', raw.length > 120 ? '${raw.substring(0, 120)}…' : raw);
+    }
     final keys = raw
         .split(';')
         .map((e) => e.trim())

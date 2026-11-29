@@ -22,9 +22,10 @@ class CookieProvider {
   String get cookie => _cookie;
   String? get error => _error;
 
+  // 桌面 UA：抖音 Web 端对桌面指纹放行，手机 WebView 指纹会被打回风控页
   static const ua =
-      'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
   void attach(WebViewController vc) {
     _vc = vc;
