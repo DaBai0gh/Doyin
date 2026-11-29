@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../state/auth_state.dart';
 import '../../state/message_controller.dart';
 import '../../widgets/login_gate.dart';
+import '../../widgets/login_pages.dart';
 import '../feed/feed_page.dart';
 import '../messages/messages_page.dart';
 import '../profile/me_page.dart';
@@ -66,7 +67,12 @@ class _MainShellState extends State<MainShell> {
                 title: '登录后看消息',
                 hint: '私信和互动通知需要先登录抖音',
               ),
-              MePage(),
+              const _Gated(
+                child: MePage(),
+                title: '登录后查看',
+                hint: '',
+                customGate: MeLoginPage(),
+              ),
             ],
           ),
         ],
@@ -248,11 +254,17 @@ class _NavItem extends StatelessWidget {
 }
 
 class _Gated extends StatelessWidget {
-  const _Gated({required this.child, required this.title, required this.hint});
+  const _Gated({
+    required this.child,
+    required this.title,
+    required this.hint,
+    this.customGate,
+  });
 
   final Widget child;
   final String title;
   final String hint;
+  final Widget? customGate;
 
   @override
   Widget build(BuildContext context) {
@@ -267,7 +279,9 @@ class _Gated extends StatelessWidget {
         ),
       );
     }
-    if (!auth.loggedIn) return LoginGate(title: title, hint: hint);
+    if (!auth.loggedIn) {
+      return customGate ?? LoginGate(title: title, hint: hint);
+    }
     return child;
   }
 }
