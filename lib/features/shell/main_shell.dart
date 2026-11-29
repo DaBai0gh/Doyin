@@ -98,19 +98,35 @@ class _BottomBar extends StatelessWidget {
       minimum: const EdgeInsets.fromLTRB(14, 0, 14, 12),
       child: Row(
         children: [
-          // 玻璃胶囊：四个文字 tab
           Expanded(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(27),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
                 child: Container(
                   height: 54,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(26),
+                    // 顶部亮、底部暗，模拟玻璃高光
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withOpacity(0.20),
+                        Colors.white.withOpacity(0.09),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(27),
                     border: Border.all(
-                        color: Colors.white.withOpacity(0.22), width: 0.8),
+                      color: Colors.white.withOpacity(0.26),
+                      width: 0.9,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.22),
+                        blurRadius: 22,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
                   ),
                   child: Row(
                     children: [
@@ -138,11 +154,7 @@ class _BottomBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          // 抖音原版发布键：白底圆角 + 红青错位
-          GestureDetector(
-            onTap: () => onTap(2),
-            child: _PublishButton(),
-          ),
+          GestureDetector(onTap: () => onTap(2), child: _PublishButton()),
         ],
       ),
     );
@@ -168,57 +180,65 @@ class _NavItem extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+        child: Center(
+          // 选中块宽度固定，四个 tab 视觉对齐
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
+            duration: const Duration(milliseconds: 240),
             curve: Curves.easeOutCubic,
-            // 选中时整块填满，不是只包住文字
+            width: selected ? 64 : 56,
+            height: 38,
             decoration: BoxDecoration(
               color: selected
-                  ? Colors.white.withOpacity(0.95)
+                  ? Colors.white.withOpacity(0.92)
                   : Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(19),
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.16),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]
+                  : null,
             ),
-            child: Center(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 180),
-                    style: TextStyle(
-                      fontSize: selected ? 13.5 : 13,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: selected
-                          ? const Color(0xFF0B0B0F)
-                          : Colors.white.withOpacity(0.66),
-                      letterSpacing: selected ? 0.3 : 0,
-                    ),
-                    child: Text(label),
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 200),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected
+                        ? const Color(0xFF0B0B0F)
+                        : Colors.white.withOpacity(0.68),
                   ),
-                  if (badge > 0)
-                    Positioned(
-                      right: -16,
-                      top: -7,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 4, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: AppColors.douyinRed,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: Colors.white, width: 1),
-                        ),
-                        constraints: const BoxConstraints(minWidth: 16),
-                        child: Text(
-                          badge > 99 ? '99+' : '$badge',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              fontSize: 8.5, color: Colors.white, height: 1.4),
-                        ),
+                  child: Text(label),
+                ),
+                if (badge > 0)
+                  Positioned(
+                    right: 4,
+                    top: -5,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: AppColors.douyinRed,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: Colors.white, width: 1),
+                      ),
+                      constraints: const BoxConstraints(minWidth: 15),
+                      child: Text(
+                        badge > 99 ? '99+' : '$badge',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 8, color: Colors.white, height: 1.4),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ),

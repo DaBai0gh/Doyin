@@ -28,6 +28,8 @@ class VideoCard extends StatefulWidget {
     required this.onFollow,
     required this.onOpenProfile,
     required this.onMore,
+    required this.onMusic,
+    required this.onLongPressMenu,
   });
 
   final VideoItem video;
@@ -39,6 +41,8 @@ class VideoCard extends StatefulWidget {
   final VoidCallback onFollow;
   final VoidCallback onOpenProfile;
   final VoidCallback onMore;
+  final VoidCallback onMusic;
+  final VoidCallback onLongPressMenu;
 
   @override
   State<VideoCard> createState() => _VideoCardState();
@@ -147,6 +151,8 @@ class _VideoCardState extends State<VideoCard> {
       onLongPressEnd: (_) {
         setState(() => _boosting = false);
         _controller?.setPlaybackSpeed(_speed);
+        // 长按松手才弹菜单，普通点击不会
+        widget.onLongPressMenu();
       },
       onHorizontalDragEnd: (d) {
         if ((d.primaryVelocity ?? 0) > 450) widget.onOpenProfile();
@@ -170,7 +176,7 @@ class _VideoCardState extends State<VideoCard> {
               child: _VideoMeta(
                 video: v,
                 onOpenProfile: widget.onOpenProfile,
-                onMusic: widget.onShare,
+                onMusic: widget.onMusic,
               ),
             ),
 
@@ -186,7 +192,7 @@ class _VideoCardState extends State<VideoCard> {
                 onShare: widget.onShare,
                 onFollow: widget.onFollow,
                 onOpenProfile: widget.onOpenProfile,
-                onMusic: widget.onShare,
+                onMusic: widget.onMusic,
               ),
             ),
 
@@ -230,12 +236,12 @@ class _VideoCardState extends State<VideoCard> {
                 ),
               ),
 
-            // ---------- 进度条 ----------
+            // ---------- 进度条（贴在悬浮底栏上沿，不被遮）----------
             if (_controller != null)
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: 0,
+                bottom: 74,
                 child: PlayProgress(controller: _controller!),
               ),
           ],

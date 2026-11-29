@@ -6,6 +6,7 @@ import '../../core/constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/api/douyin_api.dart';
 import '../../data/local/local_store.dart';
+import '../../state/auth_state.dart';
 import '../../data/models/video.dart';
 import '../../state/feed_controller.dart';
 import '../../state/video_pool.dart';
@@ -13,6 +14,7 @@ import '../comments/comment_sheet.dart';
 import '../drawer/side_drawer.dart';
 import '../profile/user_profile_page.dart';
 import '../search/search_page.dart';
+import '../auth/douyin_login_page.dart';
 import 'video_card.dart';
 import 'widgets/feed_skeleton.dart';
 
@@ -244,17 +246,44 @@ class _FeedListState extends State<_FeedList> {
             key: ValueKey(v.id),
             video: v,
             active: active,
-            onLike: () => c.toggleLike(v),
+            onLike: () => _requireLogin(context, () => c.toggleLike(v)),
             onComment: () => _openComments(context, v, c),
-            onCollect: () => c.toggleCollect(v),
+            onCollect: () => _requireLogin(context, () => c.toggleCollect(v)),
             onShare: () => _share(context, v),
-            onFollow: () => _follow(context, v, c),
+            onMusic: () => _showMusic(context, v),
+            onLongPressMenu: () => _more(context, v, c),
+            onFollow: () =>
+                _requireLogin(context, () => _follow(context, v, c)),
             onOpenProfile: () => _openProfile(context, v),
             onMore: () => _more(context, v, c),
           );
         },
       ),
     );
+  }
+
+  /// 需要登录才能做的操作：未登录就提示并给入口
+  void _requireLogin(BuildContext context, VoidCallback action) {
+    final auth = context.read<AuthState>();
+    if (auth.loggedIn) {
+      action();
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('登录后才能操作'),
+          duration: const Duration(seconds: 3),
+          action: SnackBarAction(
+            label: '去登录',
+            textColor: AppColors.douyinCyan,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const DouyinLoginPage()),
+            ),
+          ),
+        ),
+      );
   }
 
   void _openComments(BuildContext context, VideoItem v, FeedController c) {
@@ -276,6 +305,34 @@ class _FeedListState extends State<_FeedList> {
   void _openProfile(BuildContext context, VideoItem v) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => UserProfilePage(uid: v.author.uid)),
+    );
+  }
+
+  void _showMusic(BuildContext context, VideoItem v) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.graphic_eq,
+                  size: 30, color: AppColors.textSecondary),
+              const SizedBox(height: 10),
+              Text(
+                v.musicTitle ?? '原声 - ${v.author.nickname}',
+                style:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 6),
+              Text('${v.author.nickname} 的作品',
+                  style: const TextStyle(
+                      fontSize: 11.5, color: AppColors.textTertiary)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

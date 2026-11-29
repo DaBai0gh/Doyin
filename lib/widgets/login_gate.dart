@@ -1,64 +1,155 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/theme/tokens.dart';
 import '../features/auth/douyin_login_page.dart';
 
-/// 未登录时挡在页面中间，只留一个登录入口。
+/// 未登录引导。按抖音那套：深色底 + 双色光晕 + 红色渐变按钮。
 class LoginGate extends StatelessWidget {
-  const LoginGate({super.key, this.title = '登录后查看', this.hint = ''});
+  const LoginGate({
+    super.key,
+    this.title = '登录后查看',
+    this.hint = '',
+    this.icon = Icons.lock_outline,
+  });
 
   final String title;
   final String hint;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 36),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 78,
-              height: 78,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.06),
-                border: Border.all(color: Colors.white.withOpacity(0.12)),
+    return Container(
+      color: AppColors.bg,
+      child: Stack(
+        children: [
+          // 抖音标志性的红青双色光晕
+          Positioned(
+            top: -80,
+            left: -60,
+            child:
+                _Glow(color: AppColors.douyinCyan.withOpacity(0.18), size: 260),
+          ),
+          Positioned(
+            bottom: -60,
+            right: -70,
+            child:
+                _Glow(color: AppColors.douyinRed.withOpacity(0.20), size: 280),
+          ),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 84,
+                    height: 84,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withOpacity(0.10),
+                          Colors.white.withOpacity(0.04),
+                        ],
+                      ),
+                      border: Border.all(color: Colors.white.withOpacity(0.14)),
+                    ),
+                    child: Icon(icon, size: 36, color: Colors.white54),
+                  ),
+                  const SizedBox(height: T.x5),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                  if (hint.isNotEmpty) ...[
+                    const SizedBox(height: T.x2),
+                    Text(
+                      hint,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        height: 1.5,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 26),
+                  // 抖音红渐变登录按钮
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const DouyinLoginPage()),
+                    ),
+                    child: Container(
+                      width: 220,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFFF2C55), Color(0xFFFF5A7E)],
+                        ),
+                        borderRadius: BorderRadius.circular(23),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.douyinRed.withOpacity(0.35),
+                            blurRadius: 18,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        '登录抖音',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const DouyinLoginPage()),
+                    ),
+                    child: const Text(
+                      '扫码登录',
+                      style: TextStyle(
+                          fontSize: 12.5, color: AppColors.textTertiary),
+                    ),
+                  ),
+                ],
               ),
-              child: const Icon(Icons.lock_outline,
-                  size: 34, color: Colors.white38),
             ),
-            const SizedBox(height: 20),
-            Text(title,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            if (hint.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(hint,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 12.5, color: AppColors.textTertiary)),
-            ],
-            const SizedBox(height: 22),
-            SizedBox(
-              width: 200,
-              height: 44,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.douyinRed,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22)),
-                ),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const DouyinLoginPage()),
-                ),
-                child: const Text('登录抖音',
-                    style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-              ),
-            ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Glow extends StatelessWidget {
+  const _Glow({required this.color, required this.size});
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [color, color.withOpacity(0)],
         ),
       ),
     );

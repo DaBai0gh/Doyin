@@ -93,15 +93,15 @@ class _PlayProgressState extends State<PlayProgress> {
                     FractionallySizedBox(
                       widthFactor: buffered,
                       child: Container(
-                        height: _dragging ? 4 : 2,
-                        color: Colors.white38,
+                        height: _dragging ? 5 : 2.5,
+                        color: Colors.white54,
                       ),
                     ),
                     FractionallySizedBox(
                       widthFactor: played,
                       child: Container(
-                        height: _dragging ? 4 : 2,
-                        color: AppColors.douyinRed,
+                        height: _dragging ? 5 : 2.5,
+                        color: Colors.white,
                       ),
                     ),
                   ],

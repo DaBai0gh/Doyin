@@ -105,6 +105,8 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                     ),
                   ),
                   onMore: () {},
+                  onMusic: () {},
+                  onLongPressMenu: () {},
                 );
               },
             ),
