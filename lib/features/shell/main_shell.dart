@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -31,6 +32,7 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _onTap(int i) {
+    HapticFeedback.selectionClick();
     if (i == 2) {
       Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => const PublishPage()));

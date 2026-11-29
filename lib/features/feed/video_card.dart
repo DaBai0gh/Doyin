@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 
@@ -113,6 +114,7 @@ class _VideoCardState extends State<VideoCard> {
   }
 
   void _onDoubleTap() {
+    HapticFeedback.lightImpact();
     setState(() => _showHeart = true);
     Timer(Const.doubleTapLikeAnim, () {
       if (mounted) setState(() => _showHeart = false);

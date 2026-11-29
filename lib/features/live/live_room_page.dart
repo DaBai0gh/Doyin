@@ -28,11 +28,11 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
   }
 
   Future<void> _start() async {
-    final url = widget.room.hlsUrl;
+    final url = widget.room.flvUrl ?? widget.room.hlsUrl;
     if (url == null) {
       setState(() {
         _loading = false;
-        _err = '这个房间只给了 FLV 地址';
+        _err = '没拿到推流地址';
       });
       return;
     }
