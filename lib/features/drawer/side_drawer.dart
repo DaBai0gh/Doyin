@@ -94,7 +94,7 @@ class _SideDrawer extends StatelessWidget {
                             _LoginCard(
                               onTap: () => _push(
                                 context,
-                                DouyinLoginPage(bridgeUrl: Env.bridgeBaseUrl),
+                                const DouyinLoginPage(),
                               ),
                             )
                           else if (u != null)

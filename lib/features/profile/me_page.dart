@@ -91,8 +91,7 @@ class _LoginPrompt extends StatelessWidget {
                 onPressed: () async {
                   final ok = await Navigator.of(context).push<bool>(
                     MaterialPageRoute(
-                      builder: (_) =>
-                          const DouyinLoginPage(bridgeUrl: Env.bridgeBaseUrl),
+                      builder: (_) => const DouyinLoginPage(),
                     ),
                   );
                   if (ok == true && context.mounted) {
@@ -110,8 +109,7 @@ class _LoginPrompt extends StatelessWidget {
             TextButton(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) =>
-                      const DouyinLoginPage(bridgeUrl: Env.bridgeBaseUrl),
+                  builder: (_) => const DouyinLoginPage(),
                 ),
               ),
               child: const Text('用网页扫码登录',

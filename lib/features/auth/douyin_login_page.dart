@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +13,7 @@ import '../../core/theme/app_colors.dart';
 /// 在 App 内打开抖音网页版登录。扫码或手机号都行，
 /// 登录成功把 cookie 推给桥，桥再用它去请求接口。
 class DouyinLoginPage extends StatefulWidget {
-  const DouyinLoginPage({super.key, required this.bridgeUrl});
+  const DouyinLoginPage({super.key, this.bridgeUrl = ''});
 
   final String bridgeUrl;
 
@@ -32,11 +31,11 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
     ..setNavigationDelegate(NavigationDelegate(
       onPageFinished: (_) => _check(),
     ))
-    ..loadRequest(Uri.parse('https://www.douyin.com/'));
+    ..loadRequest(Uri.parse('https://m.douyin.com/'));
 
   Timer? _timer;
   bool _busy = false;
-  String _hint = '扫码或用手机号登录';
+  String _hint = '登录抖音';
 
   @override
   void initState() {
@@ -72,6 +71,12 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
     if (mounted) setState(() => _hint = '登录成功，正在同步给桥…');
 
     final cookieStr = map.entries.map((e) => '${e.key}=${e.value}').join('; ');
+    if (widget.bridgeUrl.isEmpty) {
+      await context.read<AuthState>().markLoggedIn();
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+      return;
+    }
     try {
       final dio = Dio(BaseOptions(
         baseUrl: widget.bridgeUrl,
@@ -87,12 +92,15 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
         if (!mounted) return;
         Navigator.of(context).pop(true);
       } else {
-        _busy = false;
-        setState(() => _hint = '桥返回失败：${jsonEncode(r.data).substring(0, 80)}');
+        await context.read<AuthState>().markLoggedIn();
+        if (!mounted) return;
+        Navigator.of(context).pop(true);
       }
     } catch (e) {
-      _busy = false;
-      setState(() => _hint = '桥没响应（${widget.bridgeUrl}）：$e');
+      // 桥没跑也不影响：cookie 已经在本机 WebView 里了
+      await context.read<AuthState>().markLoggedIn();
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
     }
   }
 

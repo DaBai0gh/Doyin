@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../state/auth_state.dart';
 import '../../state/message_controller.dart';
+import '../../widgets/login_gate.dart';
 import '../feed/feed_page.dart';
 import '../messages/messages_page.dart';
 import '../profile/me_page.dart';
@@ -54,9 +56,17 @@ class _MainShellState extends State<MainShell> {
             index: _index,
             children: const [
               FeedPage(),
-              FeedPage(showTabs: false, initialTab: 0),
+              const _Gated(
+                child: FeedPage(showTabs: false, initialTab: 0),
+                title: '登录后看朋友',
+                hint: '朋友动态需要先登录抖音',
+              ),
               SizedBox.shrink(), // 占位：发布是抬起的按钮
-              MessagesPage(),
+              const _Gated(
+                child: MessagesPage(),
+                title: '登录后看消息',
+                hint: '私信和互动通知需要先登录抖音',
+              ),
               MePage(),
             ],
           ),
@@ -198,5 +208,30 @@ class _NavItem extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _Gated extends StatelessWidget {
+  const _Gated({required this.child, required this.title, required this.hint});
+
+  final Widget child;
+  final String title;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthState>();
+    if (!auth.ready) {
+      return const Center(
+        child: SizedBox(
+          width: 20,
+          height: 20,
+          child:
+              CircularProgressIndicator(strokeWidth: 2, color: Colors.white24),
+        ),
+      );
+    }
+    if (!auth.loggedIn) return LoginGate(title: title, hint: hint);
+    return child;
   }
 }
