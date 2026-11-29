@@ -1,7 +1,7 @@
 name: douying
 description: 抖影 — 第三方抖音客户端（Flutter），沉浸式竖屏短视频，仿抖音交互并优化体验。
 publish_to: "none"
-version: 2.8.0+28
+version: 2.9.0+29
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

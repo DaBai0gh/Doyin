@@ -57,7 +57,10 @@ class DioDouyinApi extends DouyinApi {
       };
 
   Future<Map<String, dynamic>> _get(String path, Map<String, dynamic> q) async {
-    await _cookies.ensureReady();
+    final ready = await _cookies.ensureReady();
+    if (!ready) {
+      throw DouyinException('还没拿到抖音 cookie（${_cookies.statusText}）');
+    }
     try {
       return await _getDirect(path, q);
     } on DouyinException catch (e) {

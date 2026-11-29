@@ -18,10 +18,14 @@ class CookieProvider {
   String _cookie = '';
   bool _booting = false;
   String? _error;
+  String _pageTitle = '';
+  String _pageUrl = '';
 
   bool get isReady => _ready.isCompleted && _cookie.isNotEmpty;
   String get cookie => _cookie;
   String? get error => _error;
+  String get pageTitle => _pageTitle;
+  String get pageUrl => _pageUrl;
 
   // 桌面 UA：抖音 Web 端对桌面指纹放行，手机 WebView 指纹会被打回风控页
   static const ua =
@@ -106,6 +110,7 @@ class CookieProvider {
         final c = await DeviceBridge.cookie('https://www.douyin.com');
         if (c.contains('ttwid=') && c.contains('__ac_signature=')) {
           _cookie = c;
+          await _snapshotPage(vc);
           if (!_ready.isCompleted) _ready.complete();
           debugPrint('[cookie] ready, ${c.split(';').length} 项');
           return;
@@ -113,6 +118,7 @@ class CookieProvider {
       }
       // 兜底：有 ttwid 就算（少数环境没有 __ac_signature）
       final c = await DeviceBridge.cookie('https://www.douyin.com');
+      await _snapshotPage(vc);
       if (c.contains('ttwid=')) {
         _cookie = c;
         if (!_ready.isCompleted) _ready.complete();
@@ -128,13 +134,33 @@ class CookieProvider {
     }
   }
 
+  Future<void> _snapshotPage(WebViewController vc) async {
+    try {
+      final t = await vc.runJavaScriptReturningResult('document.title');
+      _pageTitle = '$t'.replaceAll('"', '');
+      final u = await vc.runJavaScriptReturningResult('location.href');
+      _pageUrl = '$u'.replaceAll('"', '');
+    } catch (_) {}
+  }
+
   /// 等 cookie 就绪（最多 15 秒）
   Future<bool> ensureReady() async {
     if (isReady) return true;
+    // 还没开始就再启一次（首次可能 attach 晚了）
+    if (!_booting && !_ready.isCompleted) bootstrap();
     try {
-      await _ready.future.timeout(const Duration(seconds: 15));
+      await _ready.future.timeout(const Duration(seconds: 20));
     } catch (_) {}
     return isReady;
+  }
+
+  /// 给 UI 用的状态描述
+  String get statusText {
+    if (_error != null) return '启动失败：$_error';
+    if (_cookie.isEmpty) return '还没拿到 cookie';
+    final hasT = _cookie.contains('ttwid=');
+    final hasS = _cookie.contains('__ac_signature=');
+    return 'cookie ${_cookie.split(';').length} 项 · ttwid=${hasT ? "有" : "缺"} · ac_signature=${hasS ? "有" : "缺"}';
   }
 
   /// 登录后刷新 cookie

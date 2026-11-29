@@ -39,6 +39,16 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
 
     // 1) 引擎
     _add('Cookie 就绪', CookieProvider.instance.isReady ? '✅ 是' : '❌ 否');
+    _add(
+        '页面标题',
+        CookieProvider.instance.pageTitle.isEmpty
+            ? '（未加载）'
+            : CookieProvider.instance.pageTitle);
+    _add(
+        '页面地址',
+        CookieProvider.instance.pageUrl.isEmpty
+            ? '（未加载）'
+            : CookieProvider.instance.pageUrl);
 
     // 2) cookie（详细）
     final raw = await DeviceBridge.cookie('https://www.douyin.com');
