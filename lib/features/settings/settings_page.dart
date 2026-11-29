@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants.dart';
 import '../../core/env.dart';
 import '../../core/theme/app_colors.dart';
+import '../auth/douyin_login_page.dart';
 import '../../data/local/local_store.dart';
 import '../../state/video_pool.dart';
 
@@ -37,13 +38,11 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   String get _modeLabel => switch (Env.mode) {
-        RunMode.mock => '离线演示（mock）',
         RunMode.bridge => '本地桥接（bridge）',
         RunMode.live => '直连签名服务（live）',
       };
 
   String get _endpoint => switch (Env.mode) {
-        RunMode.mock => '数据全部来自本机假数据',
         RunMode.bridge => Env.bridgeBaseUrl,
         RunMode.live => Env.signBaseUrl,
       };
@@ -112,6 +111,21 @@ class _SettingsPageState extends State<SettingsPage> {
                       _refreshCounts();
                     },
               child: const Text('清空'),
+            ),
+          ),
+          _Section('账号'),
+          ListTile(
+            leading: const Icon(Icons.login_rounded, size: 20),
+            title: const Text('登录抖音', style: TextStyle(fontSize: 14)),
+            subtitle: const Text('App 内打开网页版，扫码或手机号，登录后把 cookie 同步给桥',
+                style:
+                    TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
+            trailing:
+                const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => DouyinLoginPage(bridgeUrl: Env.bridgeBaseUrl),
+              ),
             ),
           ),
           _Section('数据源'),

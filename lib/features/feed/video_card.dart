@@ -319,7 +319,7 @@ class _VideoMeta extends StatelessWidget {
         GestureDetector(
           onTap: onOpenProfile,
           child: Text(
-            '@${video.author.nickname}',
+            video.author.nickname,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 16,

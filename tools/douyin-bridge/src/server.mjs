@@ -61,6 +61,26 @@ async function call(p, params, opt = {}) {
 const ok = (data) => ({ status_code: 0, data });
 
 const routes = {
+  // App 内网页登录后把 cookie 推过来
+  'POST /auth/cookies': async (_q, b) => {
+    const str = (b.cookie || '').toString();
+    if (!str) return { status_code: 1, error: 'cookie 为空' };
+    jar.load(str);
+    fs.mkdirSync(PROFILE_DIR, { recursive: true });
+    fs.writeFileSync(COOKIE_FILE, jar.header);
+    let injected = 0;
+    if (session && ready) {
+      injected = await session.applyCookies(str).catch(() => 0);
+    }
+    const names = [...jar.map.keys()];
+    const logged = ['sessionid', 'sessionid_ss', 'sid_tt'].some((k) => jar.map.has(k));
+    return {
+      status_code: logged ? 0 : 1,
+      data: { cookies: names.length, injected, logged },
+      error: logged ? undefined : '没看到 sessionid，可能还没登录成功',
+    };
+  },
+
   'GET /health': async () => ({
     ok: true,
     browser: hasBrowser,

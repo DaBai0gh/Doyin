@@ -15,6 +15,7 @@ class CoverImage extends StatelessWidget {
     if (url.isEmpty) return _fallback();
     return CachedNetworkImage(
       imageUrl: url,
+      httpHeaders: const {'Referer': 'https://www.douyin.com/'},
       fit: fit,
       fadeInDuration: const Duration(milliseconds: 180),
       placeholder: (_, __) => _skeleton(),

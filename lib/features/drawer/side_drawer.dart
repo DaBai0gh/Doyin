@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants.dart';
+import '../../core/env.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/api/douyin_api.dart';
 import '../../data/models/user.dart';
 import '../../widgets/avatar.dart';
+import '../auth/douyin_login_page.dart';
 import '../common/placeholder_page.dart';
 import '../profile/local_list_page.dart';
 import '../profile/dop_page.dart';
@@ -98,7 +100,17 @@ class _SideDrawer extends StatelessWidget {
                                 );
                               },
                             ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 10),
+                          _Item(
+                            icon: Icons.login_rounded,
+                            text: '登录抖音',
+                            onTap: () => _push(
+                              context,
+                              DouyinLoginPage(
+                                bridgeUrl: Env.bridgeBaseUrl,
+                              ),
+                            ),
+                          ),
                           const Divider(),
                           _Item(
                             icon: Icons.history,

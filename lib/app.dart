@@ -6,17 +6,15 @@ import 'core/theme/app_theme.dart';
 import 'data/api/douyin_api.dart';
 import 'data/api/bridge_douyin_api.dart';
 import 'data/api/http_douyin_api.dart';
-import 'data/api/mock_douyin_api.dart';
 import 'data/api/signer.dart';
 import 'features/shell/main_shell.dart';
 import 'state/message_controller.dart';
 import 'state/video_pool.dart';
 
 /// 依赖装配：想换数据源只改这里
-DouyinApi buildApi() {
+DouyinApi buildApi({String? bridgeUrl}) {
   return switch (Env.mode) {
-    RunMode.mock => MockDouyinApi(),
-    RunMode.bridge => BridgeDouyinApi(baseUrl: Env.bridgeBaseUrl),
+    RunMode.bridge => BridgeDouyinApi(baseUrl: bridgeUrl ?? Env.bridgeBaseUrl),
     RunMode.live => HttpDouyinApi(
         signer: HostedSigner(
           baseUrl: Env.signBaseUrl,

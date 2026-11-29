@@ -78,6 +78,27 @@ export class BrowserSession {
     return this;
   }
 
+  /** 把 App 里登录拿到的 cookie 塞进浏览器，之后的页面请求就带登录态了 */
+  async applyCookies(cookieStr) {
+    const list = cookieStr
+      .split(';')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((kv) => {
+        const i = kv.indexOf('=');
+        return {
+          name: kv.slice(0, i),
+          value: kv.slice(i + 1),
+          domain: '.douyin.com',
+          path: '/',
+        };
+      });
+    if (!list.length) return 0;
+    await this.browser.addCookies(list);
+    await this.page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+    return list.length;
+  }
+
   async cookies() {
     const list = await this.browser.cookies('https://www.douyin.com');
     return Object.fromEntries(list.map((c) => [c.name, c.value]));

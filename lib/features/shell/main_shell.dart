@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -74,52 +76,76 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final overVideo = index == 0 || index == 1;
-    return Container(
-      color: overVideo ? null : AppColors.bg,
-      decoration: overVideo
-          ? const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Color(0xE6000000)],
-              ),
-            )
-          : null,
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 52,
-          child: Row(
-            children: [
-              _NavItem(
-                  icon: Icons.home,
-                  label: '首页',
-                  selected: index == 0,
-                  onTap: () => onTap(0)),
-              _NavItem(
-                  icon: Icons.group,
-                  label: '朋友',
-                  selected: index == 1,
-                  onTap: () => onTap(1)),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => onTap(2),
-                  child: Center(child: _PublishButton()),
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+          child: Container(
+            height: 62,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.10),
+              borderRadius: BorderRadius.circular(28),
+              border:
+                  Border.all(color: Colors.white.withOpacity(0.18), width: 0.8),
+            ),
+            child: Row(
+              children: [
+                const SizedBox(width: 6),
+                _NavItem(
+                    icon: Icons.home_filled,
+                    label: '首页',
+                    selected: index == 0,
+                    onTap: () => onTap(0)),
+                _NavItem(
+                    icon: Icons.people_alt_rounded,
+                    label: '朋友',
+                    selected: index == 1,
+                    onTap: () => onTap(1)),
+                _NavItem(
+                    icon: Icons.chat_bubble_rounded,
+                    label: '消息',
+                    selected: index == 3,
+                    badge: unread,
+                    onTap: () => onTap(3)),
+                _NavItem(
+                    icon: Icons.person_rounded,
+                    label: '我',
+                    selected: index == 4,
+                    onTap: () => onTap(4)),
+                const Spacer(),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: GestureDetector(
+                    onTap: () => onTap(2),
+                    child: Container(
+                      width: 44,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.douyinRed.withOpacity(0.5),
+                            blurRadius: 14,
+                            offset: const Offset(-3, 2),
+                          ),
+                          BoxShadow(
+                            color: AppColors.douyinCyan.withOpacity(0.5),
+                            blurRadius: 14,
+                            offset: const Offset(3, -2),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.add_rounded,
+                          color: Colors.black, size: 26),
+                    ),
+                  ),
                 ),
-              ),
-              _NavItem(
-                  icon: Icons.message,
-                  label: '消息',
-                  selected: index == 3,
-                  badge: unread,
-                  onTap: () => onTap(3)),
-              _NavItem(
-                  icon: Icons.person,
-                  label: '我',
-                  selected: index == 4,
-                  onTap: () => onTap(4)),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -192,58 +218,6 @@ class _NavItem extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// 发布键：白底 + 红青错位，抖音经典的五宫格中间那个
-class _PublishButton extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 45,
-      height: 30,
-      child: Stack(
-        children: [
-          Positioned(
-            left: 0,
-            top: 1,
-            child: Container(
-              width: 40,
-              height: 27,
-              decoration: BoxDecoration(
-                color: AppColors.douyinCyan,
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 5,
-            top: 2,
-            child: Container(
-              width: 40,
-              height: 27,
-              decoration: BoxDecoration(
-                color: AppColors.douyinRed,
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 2.5,
-            top: 1.5,
-            child: Container(
-              width: 40,
-              height: 27,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.add, color: Colors.black, size: 20),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -1,17 +1,16 @@
 /// 数据源模式。mock 离线跑；bridge 走本地桥（推荐）；live 直连签名服务。
-enum RunMode { mock, live, bridge }
+enum RunMode { bridge, live }
 
 class Env {
   Env._();
 
-  /// 默认离线模式，改成 RunMode.live 即切真实接口
-  static const RunMode mode = RunMode.mock;
+  static const RunMode mode = RunMode.bridge;
 
   /// 自建签名服务地址（返回 X-Bogus / a_bogus / msToken）
   static const String signBaseUrl = 'http://127.0.0.1:8080';
 
   /// 本地桥接服务（tools/douyin-bridge）地址；手机连同一 Wi-Fi 时填电脑内网 IP
-  static const String bridgeBaseUrl = 'http://192.168.1.100:8080';
+  static const String bridgeBaseUrl = 'http://127.0.0.1:8080';
 
   /// 抖音 H5 端 UA（live 模式用）
   static const String mobileUa =

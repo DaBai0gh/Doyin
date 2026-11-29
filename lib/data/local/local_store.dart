@@ -144,6 +144,14 @@ class LocalStore {
     await _write(_kDrafts, list);
   }
 
+  // ---------- 桥地址 ----------
+  static const _kBridge = 'bridge_url';
+
+  Future<String?> bridgeUrl() async => (await _p).getString(_kBridge);
+
+  Future<void> setBridgeUrl(String url) async =>
+      (await _p).setString(_kBridge, url.trim());
+
   // ---------- 开关类设置 ----------
   Future<bool> getBool(String key, {bool fallback = false}) async {
     final p = await _p;
