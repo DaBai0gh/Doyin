@@ -1,7 +1,7 @@
 name: build-apk
 
-# 没有本地 Flutter 环境时，推到 GitHub 让它帮你出包。
-# Actions 跑完在 Artifacts 里下载 app-release.apk。
+# 复制到仓库的 .github/workflows/build-apk.yml 即可生效
+# 跑完在 Actions → 该次运行 → Artifacts 下载 app-release.apk
 
 on:
   push:
@@ -25,10 +25,21 @@ jobs:
           channel: stable
           cache: true
 
+      # 本仓库没提交 gradle wrapper（二进制），这里从一个空白工程里借过来
+      - name: 补齐 gradle wrapper
+        run: |
+          cd "$RUNNER_TEMP"
+          flutter create --platforms=android --project-name douying --org com.douying probe
+          cp -n probe/android/gradlew . 2>/dev/null || true
+          cp -rn probe/android/gradle "$GITHUB_WORKSPACE/android/" 2>/dev/null || true
+          cp probe/android/gradlew "$GITHUB_WORKSPACE/android/" || true
+          cp probe/android/gradlew.bat "$GITHUB_WORKSPACE/android/" || true
+          chmod +x "$GITHUB_WORKSPACE/android/gradlew" || true
+
       - name: Pub get
         run: flutter pub get
 
-      - name: Analyze
+      - name: Analyze（仅供参考，不阻断）
         run: flutter analyze || true
 
       - name: Build APK

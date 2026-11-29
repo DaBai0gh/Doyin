@@ -12,5 +12,7 @@
     "check": "node scripts/selfcheck.mjs",
     "test": "node --test test/*.test.mjs"
   },
-  "dependencies": {}
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
 }
