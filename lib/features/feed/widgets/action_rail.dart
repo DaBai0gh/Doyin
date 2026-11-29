@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/video.dart';
 import '../../../widgets/avatar.dart';
@@ -38,7 +39,7 @@ class ActionRail extends StatelessWidget {
             following: video.author.isFollowing,
             onTap: onOpenProfile,
             onFollow: onFollow),
-        const SizedBox(height: 20),
+        const SizedBox(height: T.x5),
         _Btn(
           type: DyIconType.heart,
           filled: video.isLiked,
@@ -46,13 +47,13 @@ class ActionRail extends StatelessWidget {
           text: Fmt.count(video.diggCount),
           onTap: onLike,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: T.x4),
         _Btn(
           type: DyIconType.comment,
           text: Fmt.count(video.commentCount),
           onTap: onComment,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: T.x4),
         _Btn(
           type: DyIconType.star,
           filled: video.isCollected,
@@ -60,7 +61,7 @@ class ActionRail extends StatelessWidget {
           text: Fmt.count(video.collectCount),
           onTap: onCollect,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: T.x4),
         _Btn(
           type: DyIconType.share,
           text: Fmt.count(video.shareCount),
@@ -146,15 +147,16 @@ class _Btn extends StatelessWidget {
       onTap: onTap,
       child: Column(
         children: [
-          DouyinIcon(type, size: 33, color: color, filled: filled),
-          const SizedBox(height: 3),
+          DouyinIcon(type, size: T.iconRail, color: color, filled: filled),
+          const SizedBox(height: 2),
           Text(
             text,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 12,
+              fontSize: T.fs12,
               fontWeight: FontWeight.w500,
-              shadows: [Shadow(color: Colors.black45, blurRadius: 4)],
+              height: 1.2,
+              shadows: T.scrim,
             ),
           ),
         ],

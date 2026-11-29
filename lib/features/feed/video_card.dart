@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../core/constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/tokens.dart';
 import '../../data/models/video.dart';
 import '../../state/video_pool.dart';
 import '../../widgets/cover_image.dart';
@@ -153,9 +154,9 @@ class _VideoCardState extends State<VideoCard> {
 
             // ---------- 左下文案 ----------
             Positioned(
-              left: 12,
-              right: 78,
-              bottom: 76,
+              left: T.gutter,
+              right: T.railWidth,
+              bottom: 78,
               child: _VideoMeta(
                 video: v,
                 onOpenProfile: widget.onOpenProfile,
@@ -165,8 +166,8 @@ class _VideoCardState extends State<VideoCard> {
 
             // ---------- 右侧互动 ----------
             Positioned(
-              right: 8,
-              bottom: 90,
+              right: 4,
+              bottom: 92,
               child: ActionRail(
                 video: v,
                 onLike: widget.onLike,
@@ -314,25 +315,26 @@ class _VideoMeta extends StatelessWidget {
             video.author.nickname,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              shadows: [Shadow(color: Colors.black54, blurRadius: 6)],
+              fontSize: T.fs15,
+              fontWeight: FontWeight.w600,
+              height: 1.2,
+              shadows: T.scrim,
             ),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: T.x2),
         Text(
           video.desc,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 14,
-            height: 1.35,
-            shadows: [Shadow(color: Colors.black54, blurRadius: 6)],
+            fontSize: T.fs14,
+            height: 1.4,
+            shadows: T.scrim,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: T.x2),
         GestureDetector(
           onTap: onMusic,
           child: Row(
@@ -344,8 +346,9 @@ class _VideoMeta extends StatelessWidget {
                   text: video.musicTitle ?? '原声 - ${video.author.nickname}',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 12,
-                    shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
+                    fontSize: T.fs12,
+                    height: 1.2,
+                    shadows: T.scrim,
                   ),
                 ),
               ),

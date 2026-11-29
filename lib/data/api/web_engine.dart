@@ -43,6 +43,17 @@ window.__dyReq = function (id, url, method) {
     if (vc == null) throw StateError('引擎还没挂上');
     await vc.setJavaScriptMode(JavaScriptMode.unrestricted);
     await vc.loadRequest(Uri.parse('https://www.douyin.com/'));
+
+    // 等页面就绪：document 完成 + 拿到 ttwid（游客态也有）
+    for (var i = 0; i < 40; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      try {
+        final ok = await vc.runJavaScriptReturningResult(
+          'document.readyState === "complete" && document.cookie.indexOf("ttwid") >= 0',
+        );
+        if ('$ok' == 'true') break;
+      } catch (_) {}
+    }
     await vc.runJavaScript(_js);
     if (!_ready.isCompleted) _ready.complete();
   }

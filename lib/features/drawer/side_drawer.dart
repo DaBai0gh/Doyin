@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants.dart';
-import '../../core/env.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/api/douyin_api.dart';
@@ -11,10 +10,8 @@ import '../../widgets/avatar.dart';
 import '../auth/douyin_login_page.dart';
 
 import '../live/live_page.dart';
-import '../common/placeholder_page.dart';
 import '../profile/collection_page.dart';
 import '../profile/local_list_page.dart';
-import '../profile/dop_page.dart';
 import '../profile/user_list_page.dart';
 import '../settings/settings_page.dart';
 import '../../state/auth_state.dart';
@@ -118,16 +115,10 @@ class _SideDrawer extends StatelessWidget {
                             onTap: () => _push(context, const LivePage()),
                           ),
                           _Item(
-                            icon: Icons.login_rounded,
-                            text: '登录抖音',
-                            onTap: () => _push(
-                              context,
-                              DouyinLoginPage(
-                                bridgeUrl: Env.bridgeBaseUrl,
-                              ),
-                            ),
+                            icon: Icons.star_border,
+                            text: '我的收藏',
+                            onTap: () => _push(context, const CollectionPage()),
                           ),
-                          const Divider(),
                           _Item(
                             icon: Icons.history,
                             text: '观看历史',
@@ -141,14 +132,6 @@ class _SideDrawer extends StatelessWidget {
                                 context, const LocalListPage(drafts: true)),
                           ),
                           _Item(
-                            icon: Icons.star_border,
-                            text: '收藏',
-                            onTap: () => _push(
-                              context,
-                              const CollectionPage(),
-                            ),
-                          ),
-                          _Item(
                             icon: Icons.people_outline,
                             text: '关注 / 粉丝',
                             onTap: () => _push(
@@ -159,27 +142,6 @@ class _SideDrawer extends StatelessWidget {
                             ),
                           ),
                           const Divider(),
-                          _Item(
-                            icon: Icons.qr_code_scanner,
-                            text: '扫一扫',
-                            onTap: () => _push(
-                              context,
-                              const PlaceholderPage(
-                                title: '扫一扫',
-                                icon: Icons.qr_code_scanner,
-                                notes: [
-                                  '加 mobile_scanner 依赖即可扫',
-                                  '扫到 v.douyin.com 短链后用 /detail 解析',
-                                ],
-                              ),
-                            ),
-                          ),
-                          const Divider(),
-                          _Item(
-                            icon: Icons.vpn_key_outlined,
-                            text: '开放平台授权',
-                            onTap: () => _push(context, const DopPage()),
-                          ),
                           _Item(
                             icon: Icons.settings_outlined,
                             text: '设置',
@@ -269,12 +231,10 @@ void _push(BuildContext context, Widget page) {
 }
 
 class _Item extends StatelessWidget {
-  const _Item(
-      {required this.icon, required this.text, this.trailing, this.onTap});
+  const _Item({required this.icon, required this.text, this.onTap});
 
   final IconData icon;
   final String text;
-  final String? trailing;
   final VoidCallback? onTap;
 
   @override
@@ -306,14 +266,6 @@ class _Item extends StatelessWidget {
                 ),
               ),
             ),
-            if (trailing != null)
-              Text(
-                trailing!,
-                style: const TextStyle(
-                  color: AppColors.textTertiary,
-                  fontSize: 12,
-                ),
-              ),
           ],
         ),
       ),

@@ -26,6 +26,9 @@ class DiscoverController extends ChangeNotifier {
   String? _cursor;
   final List<String> history = [];
 
+  /// 未登录时抖音拒绝搜索（status_code 2483），这时用热榜词兜底
+  bool needLogin = false;
+
   Future<void> loadHot() async {
     if (hot.isNotEmpty || loadingHot) return;
     loadingHot = true;
@@ -79,8 +82,10 @@ class DiscoverController extends ChangeNotifier {
       _more = vp.hasMore;
       final up = await api.searchUsers(kw);
       users.addAll(up.items);
-    } catch (_) {
-      // 结果为空即可
+      needLogin = false;
+    } catch (e) {
+      // 2483 = 未登录，抖音不让搜
+      needLogin = '$e'.contains('2483') || '$e'.contains('登录');
     } finally {
       searching = false;
       notifyListeners();

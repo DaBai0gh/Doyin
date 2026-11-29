@@ -11,6 +11,7 @@ import '../../state/search_controller.dart';
 import '../../widgets/avatar.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/empty_state.dart';
+import '../auth/douyin_login_page.dart';
 import '../profile/user_profile_page.dart';
 import 'video_detail_page.dart';
 
@@ -353,6 +354,32 @@ class _Results extends StatelessWidget {
           ],
         ),
         const Divider(height: 0.5),
+        if (c.needLogin)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            color: AppColors.surfaceHigh,
+            child: Row(
+              children: [
+                const Icon(Icons.info_outline,
+                    size: 15, color: AppColors.textTertiary),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    '抖音要求登录后才能搜索，登录后结果更全',
+                    style:
+                        TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const DouyinLoginPage()),
+                  ),
+                  child: const Text('登录', style: TextStyle(fontSize: 12.5)),
+                ),
+              ],
+            ),
+          ),
         Expanded(
           child: c.searching && c.videos.isEmpty && c.users.isEmpty
               ? const Center(
