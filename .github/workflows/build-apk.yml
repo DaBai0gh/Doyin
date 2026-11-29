@@ -1,0 +1,45 @@
+name: build-apk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PUB_HOSTED_URL: https://pub.flutter-io.cn
+      FLUTTER_STORAGE_BASE_URL: https://storage.flutter-io.cn
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+
+      # 仓库没提交 gradle-wrapper.jar（二进制），从空白工程借一份过来
+      - name: 补齐 gradle wrapper
+        run: |
+          cd "$RUNNER_TEMP"
+          flutter create --platforms=android --project-name douying --org com.douying probe
+          mkdir -p "$GITHUB_WORKSPACE/android/gradle/wrapper"
+          cp probe/android/gradle/wrapper/gradle-wrapper.jar "$GITHUB_WORKSPACE/android/gradle/wrapper/"
+          cp probe/android/gradlew "$GITHUB_WORKSPACE/android/"
+          cp probe/android/gradlew.bat "$GITHUB_WORKSPACE/android/"
+          chmod +x "$GITHUB_WORKSPACE/android/gradlew"
+
+      - name: Pub get
+        run: flutter pub get
+      - name: Analyze（仅参考）
+        run: flutter analyze || true
+      - name: Build APK
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: douying-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
