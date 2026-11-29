@@ -88,7 +88,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
                 controller: _scroll,
                 slivers: [
                   SliverAppBar(
-                    expandedHeight: 210,
+                    expandedHeight: 160,
                     pinned: true,
                     backgroundColor: AppColors.bg,
                     automaticallyImplyLeading: widget.showBack,
@@ -153,7 +153,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Transform.translate(
-                                offset: const Offset(0, -12),
+                                offset: const Offset(0, -10),
                                 child: Avatar(
                                   url: u.avatar,
                                   size: 76,
@@ -166,7 +166,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
                             ],
                           ),
                           Transform.translate(
-                            offset: const Offset(0, -6),
+                            offset: const Offset(0, -4),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -177,15 +177,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                if (u.uniqueId != null)
-                                  Text(
-                                    '@${u.uniqueId}',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.textTertiary,
-                                    ),
-                                  ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 6),
                                 _Stats(
                                   user: u,
                                   onFollowing: () => Navigator.of(context).push(
@@ -205,13 +197,15 @@ class _ProfileBodyState extends State<_ProfileBody> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 10),
+                                const SizedBox(height: 8),
                                 Text(
                                   u.signature,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 12.5,
                                     color: AppColors.textSecondary,
-                                    height: 1.4,
+                                    height: 1.45,
                                   ),
                                 ),
                               ],
