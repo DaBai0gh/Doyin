@@ -15,6 +15,14 @@ subprojects { project ->
                 ext.namespace = "com.douying.plugin.${project.name.replaceAll("[^a-zA-Z0-9]", "")}"
                 println "namespace patched: ${project.name}"
             }
+            // 老插件按旧 SDK 编译，会和 app 的 34 冲突（lStar 之类）
+            try {
+                if (ext.hasProperty("compileSdkVersion") && ext.compileSdkVersion.toString().replaceAll("[^0-9]", "") < 34) {
+                    ext.compileSdkVersion 34
+                    println "compileSdk raised: ${project.name}"
+                }
+            } catch (Exception ignored) {
+            }
         }
     }
 }
