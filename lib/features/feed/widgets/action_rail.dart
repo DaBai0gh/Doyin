@@ -192,7 +192,7 @@ class _BtnState extends State<_Btn> with TickerProviderStateMixin {
               scale: _pop,
               child: DouyinIcon(
                 widget.type,
-                size: T.iconRail,
+                size: 34,
                 color: widget.color,
                 filled: widget.filled,
               ),

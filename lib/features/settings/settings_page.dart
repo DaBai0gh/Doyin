@@ -127,7 +127,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 const Icon(Icons.chevron_right, color: AppColors.textTertiary),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => DouyinLoginPage(bridgeUrl: Env.bridgeBaseUrl),
+                builder: (_) => const DouyinLoginPage(),
               ),
             ),
           ),

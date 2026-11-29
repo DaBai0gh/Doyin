@@ -30,6 +30,20 @@ class Raw {
     return '${list.first}'.replaceAll('playwm', 'play');
   }
 
+  /// 视频地址：必须优先用 /aweme/v1/play/ 这种接口地址。
+  /// douyinvod.com 的直链有时效签名，第三方请求一律 403。
+  static String videoUrl(dynamic urlList) {
+    final list = l(urlList).map((e) => '$e').toList();
+    if (list.isEmpty) return '';
+    final play = list.firstWhere(
+      (u) => u.contains('/aweme/v1/play/'),
+      orElse: () => '',
+    );
+    if (play.isNotEmpty) return play.replaceAll('playwm', 'play');
+    // 没有 play 接口就退回直链（部分老视频只有直链）
+    return list.first.replaceAll('playwm', 'play');
+  }
+
   static User user(dynamic raw) {
     final j = m(raw);
     return User(
@@ -52,7 +66,7 @@ class Raw {
     final j = m(raw);
     final video = m(j['video']);
     final stats = m(j['statistics']);
-    final play = firstUrl(video['play_addr']?['url_list']);
+    final play = videoUrl(video['play_addr']?['url_list']);
     final cover = firstUrl(
       video['cover']?['url_list'] ??
           video['origin_cover']?['url_list'] ??

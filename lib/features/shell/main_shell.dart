@@ -51,7 +51,6 @@ class _MainShellState extends State<MainShell> {
       extendBody: true,
       body: Stack(
         children: [
-          const Positioned(left: 0, top: 0, child: WebEngineHost()),
           IndexedStack(
             index: _index,
             children: const [
@@ -139,26 +138,10 @@ class _BottomBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          // 右侧独立玻璃圆钮：发布
+          // 抖音原版发布键：白底圆角 + 红青错位
           GestureDetector(
             onTap: () => onTap(2),
-            child: ClipOval(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                child: Container(
-                  width: 54,
-                  height: 54,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.14),
-                    border: Border.all(
-                        color: Colors.white.withOpacity(0.25), width: 0.8),
-                  ),
-                  child: const Icon(Icons.add_rounded,
-                      color: Colors.white, size: 26),
-                ),
-              ),
-            ),
+            child: _PublishButton(),
           ),
         ],
       ),
@@ -266,5 +249,58 @@ class _Gated extends StatelessWidget {
     }
     if (!auth.loggedIn) return LoginGate(title: title, hint: hint);
     return child;
+  }
+}
+
+/// 抖音原版加号：白底圆角方块，背后红青两层错位
+class _PublishButton extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 52,
+      height: 36,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 0,
+            top: 3,
+            child: Container(
+              width: 46,
+              height: 30,
+              decoration: BoxDecoration(
+                color: AppColors.douyinCyan,
+                borderRadius: BorderRadius.circular(9),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 6,
+            top: 3,
+            child: Container(
+              width: 46,
+              height: 30,
+              decoration: BoxDecoration(
+                color: AppColors.douyinRed,
+                borderRadius: BorderRadius.circular(9),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 3,
+            top: 1,
+            child: Container(
+              width: 46,
+              height: 30,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child:
+                  const Icon(Icons.add_rounded, color: Colors.black, size: 22),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
