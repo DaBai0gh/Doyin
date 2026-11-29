@@ -324,6 +324,17 @@ class WebviewDouyinApi extends DouyinApi {
   }
 
   @override
+  Future<PageResult<VideoItem>> collectVideos({String? cursor}) async {
+    final meUser = await me();
+    final j = await _e.get('/aweme/v1/web/aweme/collect/list/', {
+      'sec_user_id': meUser.secUid,
+      'max_cursor': cursor ?? 0,
+      'count': 20,
+    });
+    return _videos(j, 'max_cursor');
+  }
+
+  @override
   Future<List<LiveRoom>> liveFeed({int count = 10}) async {
     final j = await _e.get('/webcast/feed/', {
       'count': count,

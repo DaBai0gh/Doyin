@@ -76,6 +76,10 @@ abstract class DouyinApi {
   }) =>
       me();
 
+  /// 我的收藏列表
+  Future<PageResult<VideoItem>> collectVideos({String? cursor}) async =>
+      const PageResult<VideoItem>.empty();
+
   /// 直播广场（默认空，桥实现）
   Future<List<LiveRoom>> liveFeed({int count = 10}) async => const [];
 

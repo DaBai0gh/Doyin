@@ -96,66 +96,71 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
-          child: Container(
-            height: 62,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.10),
-              borderRadius: BorderRadius.circular(28),
-              border:
-                  Border.all(color: Colors.white.withOpacity(0.18), width: 0.8),
-            ),
-            child: Row(
-              children: [
-                const SizedBox(width: 6),
-                _NavItem(
-                    label: '首页', selected: index == 0, onTap: () => onTap(0)),
-                _NavItem(
-                    label: '朋友', selected: index == 1, onTap: () => onTap(1)),
-                _NavItem(
-                    label: '消息',
-                    selected: index == 3,
-                    badge: unread,
-                    onTap: () => onTap(3)),
-                _NavItem(
-                    label: '我', selected: index == 4, onTap: () => onTap(4)),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: GestureDetector(
-                    onTap: () => onTap(2),
-                    child: Container(
-                      width: 44,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.douyinRed.withOpacity(0.5),
-                            blurRadius: 14,
-                            offset: const Offset(-3, 2),
-                          ),
-                          BoxShadow(
-                            color: AppColors.douyinCyan.withOpacity(0.5),
-                            blurRadius: 14,
-                            offset: const Offset(3, -2),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(Icons.add_rounded,
-                          color: Colors.black, size: 26),
-                    ),
+      minimum: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+      child: Row(
+        children: [
+          // 玻璃胶囊：四个文字 tab
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(26),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                child: Container(
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(
+                        color: Colors.white.withOpacity(0.22), width: 0.8),
+                  ),
+                  child: Row(
+                    children: [
+                      _NavItem(
+                          label: '首页',
+                          selected: index == 0,
+                          onTap: () => onTap(0)),
+                      _NavItem(
+                          label: '朋友',
+                          selected: index == 1,
+                          onTap: () => onTap(1)),
+                      _NavItem(
+                          label: '消息',
+                          selected: index == 3,
+                          badge: unread,
+                          onTap: () => onTap(3)),
+                      _NavItem(
+                          label: '我',
+                          selected: index == 4,
+                          onTap: () => onTap(4)),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+          const SizedBox(width: 10),
+          // 右侧独立玻璃圆钮：发布
+          GestureDetector(
+            onTap: () => onTap(2),
+            child: ClipOval(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                child: Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.14),
+                    border: Border.all(
+                        color: Colors.white.withOpacity(0.25), width: 0.8),
+                  ),
+                  child: const Icon(Icons.add_rounded,
+                      color: Colors.white, size: 26),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -180,36 +185,58 @@ class _NavItem extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            AnimatedScale(
-              scale: selected ? 1.08 : 1.0,
-              duration: const Duration(milliseconds: 140),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: selected ? 14.5 : 13.5,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color:
-                      selected ? Colors.white : Colors.white.withOpacity(0.55),
-                ),
+        child: Center(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            decoration: BoxDecoration(
+              color: selected
+                  ? Colors.white.withOpacity(0.24)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: selected
+                    ? Colors.white.withOpacity(0.35)
+                    : Colors.transparent,
+                width: 0.8,
               ),
             ),
-            if (badge > 0)
-              Positioned(
-                right: 14,
-                top: 14,
-                child: Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    color: AppColors.douyinRed,
-                    shape: BoxShape.circle,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected
+                        ? Colors.white
+                        : Colors.white.withOpacity(0.62),
                   ),
                 ),
-              ),
-          ],
+                if (badge > 0)
+                  Positioned(
+                    right: -14,
+                    top: -6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: AppColors.douyinRed,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      constraints: const BoxConstraints(minWidth: 15),
+                      child: Text(
+                        badge > 99 ? '99+' : '$badge',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 8.5, color: Colors.white, height: 1.3),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

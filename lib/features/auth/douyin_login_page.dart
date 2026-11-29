@@ -71,8 +71,9 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
     if (mounted) setState(() => _hint = '登录成功，正在同步给桥…');
 
     final cookieStr = map.entries.map((e) => '${e.key}=${e.value}').join('; ');
+    final auth = context.read<AuthState>();
     if (widget.bridgeUrl.isEmpty) {
-      await context.read<AuthState>().markLoggedIn();
+      await auth.markLoggedIn();
       if (!mounted) return;
       Navigator.of(context).pop(true);
       return;
@@ -88,17 +89,17 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
       final ok = (r.data as Map?)?['status_code'] == 0;
       if (!mounted) return;
       if (ok) {
-        await context.read<AuthState>().markLoggedIn();
+        await auth.markLoggedIn();
         if (!mounted) return;
         Navigator.of(context).pop(true);
       } else {
-        await context.read<AuthState>().markLoggedIn();
+        await auth.markLoggedIn();
         if (!mounted) return;
         Navigator.of(context).pop(true);
       }
     } catch (e) {
       // 桥没跑也不影响：cookie 已经在本机 WebView 里了
-      await context.read<AuthState>().markLoggedIn();
+      await auth.markLoggedIn();
       if (!mounted) return;
       Navigator.of(context).pop(true);
     }

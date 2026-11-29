@@ -1,2 +1,5 @@
 2026/11/29-12:28:17.040 5cdb Creating DB /root/workspace/douying/tools/douyin-bridge/.profile/Default/Session Storage since it was missing.
 2026/11/29-12:28:17.047 5cdb Reusing MANIFEST /root/workspace/douying/tools/douyin-bridge/.profile/Default/Session Storage/MANIFEST-000001
+2026/11/29-15:34:17.058 5ce1 Level-0 table #5: started
+2026/11/29-15:34:17.067 5ce1 Level-0 table #5: 6773 bytes OK
+2026/11/29-15:34:17.070 5ce1 Delete type=0 #3

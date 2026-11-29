@@ -43,20 +43,26 @@ class _PublishPageState extends State<PublishPage> {
         source: source,
         maxDuration: const Duration(minutes: 15),
       );
-      if (f == null) return;
+      if (f == null) {
+        return;
+      }
       await _preview?.dispose();
       final c = VideoPlayerController.file(File(f.path));
       await c.initialize();
       c.setLooping(true);
       await c.play();
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _file = f;
         _preview = c;
         _error = null;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() => _error = '选择素材失败：$e');
     }
   }
@@ -81,13 +87,17 @@ class _PublishPageState extends State<PublishPage> {
             tags: _tags,
             isPrivate: _isPrivate,
           );
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('已提交发布')),
       );
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _publishing = false;
         _error = '发布失败：$e';
@@ -97,7 +107,9 @@ class _PublishPageState extends State<PublishPage> {
 
   Future<void> _saveDraft() async {
     await LocalStore.instance.saveDraft(caption: _caption.text, tags: _tags);
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('已存草稿')),
     );

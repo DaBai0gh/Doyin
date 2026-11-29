@@ -9,8 +9,10 @@ import '../../data/api/douyin_api.dart';
 import '../../data/models/user.dart';
 import '../../widgets/avatar.dart';
 import '../auth/douyin_login_page.dart';
-import '../common/placeholder_page.dart';
+
 import '../live/live_page.dart';
+import '../common/placeholder_page.dart';
+import '../profile/collection_page.dart';
 import '../profile/local_list_page.dart';
 import '../profile/dop_page.dart';
 import '../profile/user_list_page.dart';
@@ -143,14 +145,7 @@ class _SideDrawer extends StatelessWidget {
                             text: '收藏',
                             onTap: () => _push(
                               context,
-                              const PlaceholderPage(
-                                title: '收藏',
-                                icon: Icons.star_border,
-                                notes: [
-                                  '需要登录态：/aweme/v1/web/aweme/collect/list/',
-                                  '桥接服务跑起来后把这里换成真实列表即可',
-                                ],
-                              ),
+                              const CollectionPage(),
                             ),
                           ),
                           _Item(

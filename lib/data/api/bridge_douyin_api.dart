@@ -291,6 +291,21 @@ class BridgeDouyinApi extends DouyinApi {
   }
 
   @override
+  Future<PageResult<VideoItem>> collectVideos({String? cursor}) async {
+    final meUser = await me();
+    final data = _m(await _get('/user/videos', {
+      'sec_uid': meUser.secUid,
+      'tab': 'collect',
+      'cursor': cursor,
+    }));
+    return PageResult(
+      items: _l(data['list']).map(Raw.video).toList(),
+      cursor: data['cursor']?.toString(),
+      hasMore: data['has_more'] == 1,
+    );
+  }
+
+  @override
   Future<List<LiveRoom>> liveFeed({int count = 10}) async {
     final list = _l(await _get('/live', {'count': count}));
     return list.map((e) {

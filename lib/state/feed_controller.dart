@@ -34,7 +34,9 @@ class FeedController extends ChangeNotifier {
       _videos.isEmpty ? null : _videos[_current.clamp(0, _videos.length - 1)];
 
   void onPageChanged(int index) {
-    if (index == _current) return;
+    if (index == _current) {
+      return;
+    }
     _current = index;
     if (index < _videos.length) onWatch?.call(_videos[index]);
     notifyListeners();
@@ -63,7 +65,9 @@ class FeedController extends ChangeNotifier {
   }
 
   Future<void> loadMore() async {
-    if (_loadingMore || _loading || !_hasMore) return;
+    if (_loadingMore || _loading || !_hasMore) {
+      return;
+    }
     _loadingMore = true;
     notifyListeners();
     try {
@@ -141,7 +145,9 @@ class FeedController extends ChangeNotifier {
   /// 不感兴趣：本地立即移除
   Future<void> notInterested(VideoItem v) async {
     final i = _indexOf(v.id);
-    if (i < 0) return;
+    if (i < 0) {
+      return;
+    }
     _videos.removeAt(i);
     if (_current >= _videos.length)
       _current = _videos.isEmpty ? 0 : _videos.length - 1;
@@ -156,7 +162,9 @@ class FeedController extends ChangeNotifier {
   /// 评论数 +1（发评论后同步）
   void bumpCommentCount(String id) {
     final i = _indexOf(id);
-    if (i < 0) return;
+    if (i < 0) {
+      return;
+    }
     final v = _videos[i];
     _videos[i] = v.copyWith(commentCount: v.commentCount + 1);
     notifyListeners();

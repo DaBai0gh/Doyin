@@ -39,9 +39,10 @@ android {
         release {
             // 自用/内部分发：先用 debug 签名，正式包请换成自己的 keystore
             signingConfig signingConfigs.debug
-            // 两个开关必须成对：只开 shrinkResources 不开 minify，AGP 会直接报错
-            minifyEnabled false
-            shrinkResources false
+            // R8 混淆 + 资源压缩，两个开关必须成对开
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
