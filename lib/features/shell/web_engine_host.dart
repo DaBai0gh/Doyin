@@ -30,6 +30,13 @@ class _WebEngineHostState extends State<WebEngineHost> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(width: 1, height: 1, child: WebViewWidget(controller: _vc));
+    // 太小有的机型会限制渲染/JS，给个 120x120 但完全透明
+    return IgnorePointer(
+      child: Opacity(
+        opacity: 0,
+        child: SizedBox(
+            width: 120, height: 120, child: WebViewWidget(controller: _vc)),
+      ),
+    );
   }
 }

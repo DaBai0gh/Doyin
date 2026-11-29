@@ -45,9 +45,9 @@ class _MessagesPageState extends State<MessagesPage> {
             labelStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             unselectedLabelStyle: TextStyle(fontSize: 16),
             tabs: [
-              Tab(height: 42, text: '私信'),
-              Tab(height: 42, text: '互动通知'),
-              Tab(height: 42, text: '新关注'),
+              Tab(height: 40, text: '私信'),
+              Tab(height: 40, text: '互动'),
+              Tab(height: 40, text: '关注'),
             ],
           ),
         ),

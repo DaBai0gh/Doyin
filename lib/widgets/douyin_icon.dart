@@ -2,8 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// 抖音那套互动图标：心、气泡、五角星、右向弯箭头。
-/// 内置 Material 图标形状对不上，这里按原版轮廓自己画。
+/// 抖音互动图标。按官方轮廓手绘，描边/填充两种状态。
 enum DyIconType { heart, comment, star, share, play }
 
 class DouyinIcon extends StatelessWidget {
@@ -47,78 +46,80 @@ class _DyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width;
-    Path p;
-    switch (type) {
-      case DyIconType.heart:
-        p = _heart(s);
-      case DyIconType.comment:
-        p = _comment(s);
-      case DyIconType.star:
-        p = _star(s);
-      case DyIconType.share:
-        p = _share(s);
-      case DyIconType.play:
-        p = _play(s);
-    }
+    final p = switch (type) {
+      DyIconType.heart => _heart(s),
+      DyIconType.comment => _comment(s),
+      DyIconType.star => _star(s),
+      DyIconType.share => _share(s),
+      DyIconType.play => _play(s),
+    };
 
     if (glow) {
       canvas.drawPath(
         p,
         Paint()
-          ..color = Colors.black.withOpacity(0.35)
+          ..color = Colors.black.withOpacity(0.30)
           ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
-          ..strokeWidth = s * 0.10
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.05),
+          ..strokeWidth = s * 0.13
+          ..strokeJoin = StrokeJoin.round
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.045),
       );
     }
 
-    final paint = Paint()
-      ..color = color
-      ..isAntiAlias = true
-      ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
-      ..strokeWidth = s * 0.075
-      ..strokeJoin = StrokeJoin.round
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawPath(p, paint);
+    canvas.drawPath(
+      p,
+      Paint()
+        ..color = color
+        ..isAntiAlias = true
+        ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
+        ..strokeWidth = s * 0.082
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
+  /// 心形：饱满的桃心，底部收尖
   Path _heart(double s) {
     final p = Path();
-    p.moveTo(s * 0.50, s * 0.88);
-    p.cubicTo(s * 0.18, s * 0.64, s * 0.05, s * 0.47, s * 0.05, s * 0.31);
-    p.cubicTo(s * 0.05, s * 0.16, s * 0.17, s * 0.07, s * 0.30, s * 0.07);
-    p.cubicTo(s * 0.39, s * 0.07, s * 0.46, s * 0.12, s * 0.50, s * 0.19);
-    p.cubicTo(s * 0.54, s * 0.12, s * 0.61, s * 0.07, s * 0.70, s * 0.07);
-    p.cubicTo(s * 0.83, s * 0.07, s * 0.95, s * 0.16, s * 0.95, s * 0.31);
-    p.cubicTo(s * 0.95, s * 0.47, s * 0.82, s * 0.64, s * 0.50, s * 0.88);
+    p.moveTo(s * 0.5, s * 0.885);
+    p.cubicTo(s * 0.44, s * 0.845, s * 0.055, s * 0.62, s * 0.055, s * 0.335);
+    p.cubicTo(s * 0.055, s * 0.155, s * 0.19, s * 0.06, s * 0.315, s * 0.06);
+    p.cubicTo(s * 0.40, s * 0.06, s * 0.465, s * 0.11, s * 0.5, s * 0.185);
+    p.cubicTo(s * 0.535, s * 0.11, s * 0.60, s * 0.06, s * 0.685, s * 0.06);
+    p.cubicTo(s * 0.81, s * 0.06, s * 0.945, s * 0.155, s * 0.945, s * 0.335);
+    p.cubicTo(s * 0.945, s * 0.62, s * 0.56, s * 0.845, s * 0.5, s * 0.885);
     p.close();
     return p;
   }
 
+  /// 评论：圆角气泡，左下带小尖角
   Path _comment(double s) {
-    // 圆角气泡 + 左下小尾巴
-    final r = s * 0.24;
-    final rect = RRect.fromLTRBR(
-        s * 0.05, s * 0.10, s * 0.95, s * 0.72, Radius.circular(r));
-    final p = Path()..addRRect(rect);
+    final body = RRect.fromLTRBR(
+      s * 0.045,
+      s * 0.09,
+      s * 0.955,
+      s * 0.685,
+      Radius.circular(s * 0.215),
+    );
+    final p = Path()..addRRect(body);
     final tail = Path()
-      ..moveTo(s * 0.26, s * 0.70)
-      ..lineTo(s * 0.22, s * 0.90)
-      ..lineTo(s * 0.44, s * 0.71)
+      ..moveTo(s * 0.245, s * 0.665)
+      ..cubicTo(s * 0.215, s * 0.78, s * 0.185, s * 0.865, s * 0.165, s * 0.925)
+      ..cubicTo(s * 0.30, s * 0.855, s * 0.40, s * 0.78, s * 0.465, s * 0.685)
       ..close();
     return Path.combine(PathOperation.union, p, tail);
   }
 
+  /// 收藏：五角星
   Path _star(double s) {
     final p = Path();
-    final cx = s * 0.5, cy = s * 0.52;
-    final outer = s * 0.46, inner = s * 0.19;
+    const cx = 0.5, cy = 0.525;
+    const outer = 0.475, inner = 0.195;
     for (var i = 0; i < 10; i++) {
       final ang = -math.pi / 2 + i * math.pi / 5;
       final r = i.isEven ? outer : inner;
-      final x = cx + r * math.cos(ang);
-      final y = cy + r * math.sin(ang);
+      final x = s * (cx + r * math.cos(ang));
+      final y = s * (cy + r * math.sin(ang));
       if (i == 0) {
         p.moveTo(x, y);
       } else {
@@ -129,23 +130,23 @@ class _DyPainter extends CustomPainter {
     return p;
   }
 
+  /// 分享：向右的弯箭头
   Path _share(double s) {
-    // 向右的弯箭头，抖音那个转发图标
-    final p = Path()
-      ..moveTo(s * 0.14, s * 0.66)
-      ..cubicTo(s * 0.26, s * 0.30, s * 0.52, s * 0.24, s * 0.74, s * 0.30);
+    final arc = Path()
+      ..moveTo(s * 0.135, s * 0.70)
+      ..cubicTo(s * 0.185, s * 0.40, s * 0.36, s * 0.265, s * 0.665, s * 0.275);
     final head = Path()
-      ..moveTo(s * 0.60, s * 0.13)
-      ..lineTo(s * 0.86, s * 0.31)
-      ..lineTo(s * 0.60, s * 0.49);
-    return Path.combine(PathOperation.union, p, head);
+      ..moveTo(s * 0.555, s * 0.105)
+      ..lineTo(s * 0.875, s * 0.30)
+      ..lineTo(s * 0.555, s * 0.495);
+    return Path.combine(PathOperation.union, arc, head);
   }
 
   Path _play(double s) {
     return Path()
-      ..moveTo(s * 0.34, s * 0.20)
-      ..lineTo(s * 0.82, s * 0.50)
-      ..lineTo(s * 0.34, s * 0.80)
+      ..moveTo(s * 0.30, s * 0.16)
+      ..lineTo(s * 0.86, s * 0.5)
+      ..lineTo(s * 0.30, s * 0.84)
       ..close();
   }
 

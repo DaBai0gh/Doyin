@@ -35,6 +35,13 @@ class VideoPool {
     final controller = VideoPlayerController.networkUrl(
       Uri.parse(url),
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      // 抖音 CDN 校验来源，不带 Referer 直接 403
+      httpHeaders: const {
+        'Referer': 'https://www.douyin.com/',
+        'User-Agent':
+            'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
+                '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+      },
     );
     try {
       await controller.initialize();

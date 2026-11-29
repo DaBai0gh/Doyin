@@ -37,7 +37,15 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
       return;
     }
     try {
-      final c = VideoPlayerController.networkUrl(Uri.parse(url));
+      final c = VideoPlayerController.networkUrl(
+        Uri.parse(url),
+        httpHeaders: const {
+          'Referer': 'https://live.douyin.com/',
+          'User-Agent':
+              'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
+                  '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+        },
+      );
       await c.initialize();
       await c.setLooping(false);
       await c.play();

@@ -45,7 +45,7 @@ window.__dyReq = function (id, url, method) {
     await vc.loadRequest(Uri.parse('https://www.douyin.com/'));
 
     // 等页面就绪：document 完成 + 拿到 ttwid（游客态也有）
-    for (var i = 0; i < 40; i++) {
+    for (var i = 0; i < 16; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 500));
       try {
         final ok = await vc.runJavaScriptReturningResult(
@@ -74,7 +74,7 @@ window.__dyReq = function (id, url, method) {
     final vc = _vc;
     if (vc == null) throw StateError('引擎还没挂上');
     if (!_ready.isCompleted) {
-      await _ready.future.timeout(const Duration(seconds: 25));
+      await _ready.future.timeout(const Duration(seconds: 12));
     }
     final qs = Uri(queryParameters: {
       'device_platform': 'webapp',
@@ -100,6 +100,17 @@ window.__dyReq = function (id, url, method) {
       _pending.remove(id);
       return '';
     });
+  }
+
+  /// 登录后重载页面，让新 cookie 生效
+  Future<void> reloadWithLogin() async {
+    final vc = _vc;
+    if (vc == null) return;
+    try {
+      await vc.reload();
+      await Future<void>.delayed(const Duration(seconds: 3));
+      await vc.runJavaScript(_js);
+    } catch (_) {}
   }
 
   Future<Map<String, dynamic>> get(

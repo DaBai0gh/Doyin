@@ -6,6 +6,7 @@ import '../../core/constants.dart';
 import '../../core/env.dart';
 import '../../core/theme/app_colors.dart';
 import '../auth/douyin_login_page.dart';
+import 'diagnostics_page.dart';
 import '../../data/local/local_store.dart';
 import '../../state/video_pool.dart';
 
@@ -165,6 +166,19 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle: Text('墨影（深墨绿 + 薄荷绿 + 琥珀）',
                 style:
                     TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
+          ),
+          _Section('排查'),
+          ListTile(
+            leading: const Icon(Icons.monitor_heart_outlined, size: 20),
+            title: const Text('连接诊断', style: TextStyle(fontSize: 14)),
+            subtitle: const Text('刷不出视频时点这里，看是引擎、cookie 还是接口的问题',
+                style:
+                    TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
+            trailing:
+                const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const DiagnosticsPage()),
+            ),
           ),
           _Section('关于'),
           ListTile(

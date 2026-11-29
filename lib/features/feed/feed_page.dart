@@ -14,6 +14,7 @@ import '../drawer/side_drawer.dart';
 import '../profile/user_profile_page.dart';
 import '../search/search_page.dart';
 import 'video_card.dart';
+import 'widgets/feed_skeleton.dart';
 
 /// 首页：关注 / 推荐 双流，竖向整屏滑动。
 class FeedPage extends StatefulWidget {
@@ -222,7 +223,7 @@ class _FeedListState extends State<_FeedList> {
     final videos = c.videos;
 
     if (c.loading && videos.isEmpty) {
-      return const _FeedLoading();
+      return const FeedSkeleton();
     }
     if (videos.isEmpty) {
       return _FeedEmpty(text: c.error ?? '这里还没有内容，去推荐看看吧', onRetry: c.refresh);
@@ -395,21 +396,6 @@ class _ShareTarget extends StatelessWidget {
                 const TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _FeedLoading extends StatelessWidget {
-  const _FeedLoading();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: SizedBox(
-        width: 26,
-        height: 26,
-        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white54),
       ),
     );
   }

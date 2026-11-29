@@ -185,56 +185,57 @@ class _NavItem extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            // 选中时整块填满，不是只包住文字
             decoration: BoxDecoration(
               color: selected
-                  ? Colors.white.withOpacity(0.24)
+                  ? Colors.white.withOpacity(0.95)
                   : Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: selected
-                    ? Colors.white.withOpacity(0.35)
-                    : Colors.transparent,
-                width: 0.8,
-              ),
+              borderRadius: BorderRadius.circular(20),
             ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: selected
-                        ? Colors.white
-                        : Colors.white.withOpacity(0.62),
+            child: Center(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 180),
+                    style: TextStyle(
+                      fontSize: selected ? 13.5 : 13,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: selected
+                          ? const Color(0xFF0B0B0F)
+                          : Colors.white.withOpacity(0.66),
+                      letterSpacing: selected ? 0.3 : 0,
+                    ),
+                    child: Text(label),
                   ),
-                ),
-                if (badge > 0)
-                  Positioned(
-                    right: -14,
-                    top: -6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 4, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: AppColors.douyinRed,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      constraints: const BoxConstraints(minWidth: 15),
-                      child: Text(
-                        badge > 99 ? '99+' : '$badge',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: 8.5, color: Colors.white, height: 1.3),
+                  if (badge > 0)
+                    Positioned(
+                      right: -16,
+                      top: -7,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 4, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: AppColors.douyinRed,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: Colors.white, width: 1),
+                        ),
+                        constraints: const BoxConstraints(minWidth: 16),
+                        child: Text(
+                          badge > 99 ? '99+' : '$badge',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 8.5, color: Colors.white, height: 1.4),
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

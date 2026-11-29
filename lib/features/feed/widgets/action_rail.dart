@@ -125,7 +125,8 @@ class _Avatar extends StatelessWidget {
   }
 }
 
-class _Btn extends StatelessWidget {
+/// 按压缩放 + 点赞弹跳
+class _Btn extends StatefulWidget {
   const _Btn({
     required this.type,
     required this.text,
@@ -141,22 +142,80 @@ class _Btn extends StatelessWidget {
   final bool filled;
 
   @override
+  State<_Btn> createState() => _BtnState();
+}
+
+class _BtnState extends State<_Btn> with TickerProviderStateMixin {
+  late final AnimationController _press = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 110),
+    lowerBound: 0.82,
+    upperBound: 1.0,
+    value: 1.0,
+  );
+  late final AnimationController _pop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+    lowerBound: 1.0,
+    upperBound: 1.42,
+    value: 1.0,
+  );
+
+  @override
+  void dispose() {
+    _press.dispose();
+    _pop.dispose();
+    super.dispose();
+  }
+
+  void _down(_) => _press.reverse();
+  void _up(_) => _press.forward();
+
+  void _tap() {
+    widget.onTap();
+    _pop.forward(from: 1.0).then((_) => _pop.reverse());
+  }
+
+  @override
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: onTap,
+      onTapDown: _down,
+      onTapUp: _up,
+      onTapCancel: () => _press.forward(),
+      onTap: _tap,
       child: Column(
         children: [
-          DouyinIcon(type, size: T.iconRail, color: color, filled: filled),
+          ScaleTransition(
+            scale: _press,
+            child: ScaleTransition(
+              scale: _pop,
+              child: DouyinIcon(
+                widget.type,
+                size: T.iconRail,
+                color: widget.color,
+                filled: widget.filled,
+              ),
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(
-            text,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: T.fs12,
-              fontWeight: FontWeight.w500,
-              height: 1.2,
-              shadows: T.scrim,
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            transitionBuilder: (child, anim) => SlideTransition(
+              position: Tween(begin: const Offset(0, 0.6), end: Offset.zero)
+                  .animate(anim),
+              child: FadeTransition(opacity: anim, child: child),
+            ),
+            child: Text(
+              widget.text,
+              key: ValueKey(widget.text),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: T.fs12,
+                fontWeight: FontWeight.w500,
+                height: 1.2,
+                shadows: T.scrim,
+              ),
             ),
           ),
         ],
