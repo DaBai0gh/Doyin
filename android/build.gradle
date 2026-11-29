@@ -19,6 +19,21 @@ subprojects { project ->
     }
 }
 
+// 老插件的 AndroidManifest 里还写着 package="..."，AGP 8 不允许，构建设时剥掉
+subprojects { project ->
+    project.plugins.withId("com.android.library") {
+        def mf = project.file("src/main/AndroidManifest.xml")
+        if (mf.exists()) {
+            def text = mf.text
+            def cleaned = text.replaceAll(/\s+package\s*=\s*"[^"]*"/, "")
+            if (cleaned != text) {
+                mf.text = cleaned
+                println "manifest package stripped: ${project.name}"
+            }
+        }
+    }
+}
+
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
