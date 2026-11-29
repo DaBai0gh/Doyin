@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../data/api/device_bridge.dart';
+
 import '../../core/theme/app_colors.dart';
 
 /// 在 App 内打开抖音网页版登录。扫码或手机号都行，
@@ -48,11 +50,15 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
 
   Future<void> _check() async {
     if (_busy) return;
-    final cookies = await WebViewCookieManager()
-        .getCookies(domain: Uri.parse('https://www.douyin.com'));
+
+    // 原生 CookieManager 拿得到 HttpOnly 的 sessionid，webview_flutter 的
+    // getCookies 在不同版本里签名不一致，直接用原生更省事。
+    final raw = await DeviceBridge.cookie('https://www.douyin.com');
     final map = <String, String>{};
-    for (final c in cookies) {
-      if (c.name.isNotEmpty) map[c.name] = c.value;
+    for (final kv in raw.split(';')) {
+      final t = kv.trim();
+      final i = t.indexOf('=');
+      if (i > 0) map[t.substring(0, i)] = t.substring(i + 1);
     }
     final logged = map.keys.any(
       (k) => k == 'sessionid' || k == 'sessionid_ss' || k == 'sid_tt',
