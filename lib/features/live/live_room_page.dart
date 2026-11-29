@@ -1,12 +1,12 @@
-import 'package:fijkplayer/fijkplayer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/live.dart';
 import '../../widgets/cover_image.dart';
 
-/// 直播间。FLV/HLS 都交给 fijkplayer（ijkplayer 内核），不用外部播放器。
+/// 直播间。优先 HLS；只给 FLV 的房就提示去抖音看。
 class LiveRoomPage extends StatefulWidget {
   const LiveRoomPage({super.key, required this.room});
 
@@ -17,7 +17,7 @@ class LiveRoomPage extends StatefulWidget {
 }
 
 class _LiveRoomPageState extends State<LiveRoomPage> {
-  final FijkPlayer _player = FijkPlayer();
+  VideoPlayerController? _c;
   bool _loading = true;
   String? _err;
 
@@ -28,17 +28,27 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
   }
 
   Future<void> _start() async {
-    final url = widget.room.flvUrl ?? widget.room.hlsUrl;
+    final url = widget.room.hlsUrl;
     if (url == null) {
       setState(() {
         _loading = false;
-        _err = '没拿到推流地址';
+        _err = '这个房间只给了 FLV 地址';
       });
       return;
     }
-    _player.addListener(_onState);
     try {
-      await _player.setDataSource(url, autoPlay: true);
+      final c = VideoPlayerController.networkUrl(Uri.parse(url));
+      await c.initialize();
+      await c.setLooping(false);
+      await c.play();
+      if (!mounted) {
+        await c.dispose();
+        return;
+      }
+      setState(() {
+        _c = c;
+        _loading = false;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -48,23 +58,9 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
     }
   }
 
-  void _onState() {
-    if (!mounted) return;
-    final s = _player.value.state;
-    if (s == FijkState.started || s == FijkState.paused) {
-      if (_loading) setState(() => _loading = false);
-    } else if (s == FijkState.error) {
-      setState(() {
-        _loading = false;
-        _err = '拉流失败：${_player.value.exception.message}';
-      });
-    }
-  }
-
   @override
   void dispose() {
-    _player.removeListener(_onState);
-    _player.release();
+    _c?.dispose();
     super.dispose();
   }
 
@@ -74,22 +70,25 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: GestureDetector(
-        onTap: () => setState(() {
-          if (_player.value.state == FijkState.started) {
-            _player.pause();
-          } else {
-            _player.start();
-          }
-        }),
+        onTap: () {
+          final c = _c;
+          if (c == null) return;
+          c.value.isPlaying ? c.pause() : c.play();
+        },
         child: Stack(
           fit: StackFit.expand,
           children: [
-            FijkView(
-              player: _player,
-              color: Colors.black,
-              fit: FijkFit.contain,
-            ),
-            if (_loading) CoverImage(url: r.cover),
+            if (_c != null && _c!.value.isInitialized)
+              FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: _c!.value.size.width,
+                  height: _c!.value.size.height,
+                  child: VideoPlayer(_c!),
+                ),
+              )
+            else
+              CoverImage(url: r.cover),
             if (_loading)
               const Center(
                 child: SizedBox(
@@ -118,6 +117,10 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                         ),
                         child: const Text('复制直播间链接'),
                       ),
+                      const SizedBox(height: 8),
+                      const Text('复制后到抖音里打开',
+                          style: TextStyle(
+                              fontSize: 11.5, color: AppColors.textTertiary)),
                     ],
                   ),
                 ),
