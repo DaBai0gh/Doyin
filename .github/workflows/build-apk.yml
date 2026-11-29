@@ -34,7 +34,7 @@ jobs:
         run: flutter pub get
 
       # 按 ABI 拆分 + 混淆 + 去掉调试符号，体积能砍一大半
-      - name: Build APK (split per abi)
+      - name: Build APK (arm64 only)
         run: |
           flutter build apk --release             --split-per-abi             --obfuscate             --split-debug-info=build/symbols
 
