@@ -5,6 +5,20 @@ allprojects {
     }
 }
 
+// 老插件（fijkplayer 之类）没声明 namespace，AGP 8 会直接报错。
+// 必须放在任何 evaluationDependsOn 之前注册。
+subprojects { project ->
+    project.afterEvaluate {
+        if (project.hasProperty("android")) {
+            def ext = project.android
+            if (ext.namespace == null) {
+                ext.namespace = "com.douying.plugin.${project.name.replaceAll("[^a-zA-Z0-9]", "")}"
+                println "namespace patched: ${project.name}"
+            }
+        }
+    }
+}
+
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
@@ -15,17 +29,4 @@ subprojects {
 
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
-}
-
-// 一些老插件（比如 fijkplayer）没声明 namespace，AGP 8 会直接报错，这里统一补上
-subprojects { project ->
-    afterEvaluate {
-        if (project.hasProperty("android")) {
-            def ext = project.android
-            if (ext.namespace == null) {
-                ext.namespace = "com.douying.plugin.${project.name.replaceAll("[^a-zA-Z0-9]", "")}"
-                println "namespace patched: ${project.name}"
-            }
-        }
-    }
 }
