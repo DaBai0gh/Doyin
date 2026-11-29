@@ -9,7 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/api/douyin_api.dart';
 import '../../data/local/local_store.dart';
 
-/// 发布页：真相机拍摄 / 相册选择 → 预览 → 文案话题 → 发布（或存草稿）
+/// 发布页。
 class PublishPage extends StatefulWidget {
   const PublishPage({super.key});
 

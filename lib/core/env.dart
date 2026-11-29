@@ -1,6 +1,4 @@
-/// 运行模式
-/// - mock：完全离线，本地假数据 + 公开示例视频，开箱即跑，用来验收 UI/交互
-/// - live：走真实抖音接口，需要自备签名服务（见 docs/SIGNING.md）
+/// 数据源模式。mock 离线跑；bridge 走本地桥（推荐）；live 直连签名服务。
 enum RunMode { mock, live, bridge }
 
 class Env {

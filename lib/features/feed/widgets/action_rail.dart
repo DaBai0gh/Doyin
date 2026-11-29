@@ -5,7 +5,6 @@ import '../../../core/utils/formatters.dart';
 import '../../../data/models/video.dart';
 import '../../../widgets/avatar.dart';
 
-/// 右侧互动栏（墨影版）：玻璃圆钮 + 细描边，选中态用主色发光
 class ActionRail extends StatelessWidget {
   const ActionRail({
     super.key,
@@ -33,53 +32,47 @@ class ActionRail extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _AvatarWithFollow(
-          avatar: video.author.avatar,
-          following: video.author.isFollowing,
-          onTap: onOpenProfile,
-          onFollow: onFollow,
-        ),
-        const SizedBox(height: 18),
-        _GlassButton(
-          icon: video.isLiked
-              ? Icons.favorite_rounded
-              : Icons.favorite_border_rounded,
+        _Avatar(
+            avatar: video.author.avatar,
+            following: video.author.isFollowing,
+            onTap: onOpenProfile,
+            onFollow: onFollow),
+        const SizedBox(height: 20),
+        _Btn(
+          icon: video.isLiked ? Icons.favorite : Icons.favorite_border,
           color: video.isLiked ? AppColors.like : Colors.white,
-          glow: video.isLiked ? AppColors.like : null,
-          label: Fmt.count(video.diggCount),
+          text: Fmt.count(video.diggCount),
           onTap: onLike,
         ),
-        const SizedBox(height: 14),
-        _GlassButton(
-          icon: Icons.chat_bubble_outline_rounded,
-          label: Fmt.count(video.commentCount),
+        const SizedBox(height: 16),
+        _Btn(
+          icon: Icons.mode_comment_outlined,
+          text: Fmt.count(video.commentCount),
           onTap: onComment,
         ),
-        const SizedBox(height: 14),
-        _GlassButton(
-          icon: video.isCollected
-              ? Icons.bookmark_rounded
-              : Icons.bookmark_border_rounded,
-          color: video.isCollected ? AppColors.accent : Colors.white,
-          glow: video.isCollected ? AppColors.accent : null,
-          label: Fmt.count(video.collectCount),
+        const SizedBox(height: 16),
+        _Btn(
+          icon: video.isCollected ? Icons.star : Icons.star_border,
+          color: video.isCollected ? AppColors.warning : Colors.white,
+          text: Fmt.count(video.collectCount),
           onTap: onCollect,
         ),
-        const SizedBox(height: 14),
-        _GlassButton(
-          icon: Icons.ios_share_rounded,
-          label: Fmt.count(video.shareCount),
+        const SizedBox(height: 16),
+        _Btn(
+          icon: Icons.reply,
+          flip: true,
+          text: Fmt.count(video.shareCount),
           onTap: onShare,
         ),
-        const SizedBox(height: 16),
-        _MusicDisc(onTap: onMusic),
+        const SizedBox(height: 20),
+        _Disc(onTap: onMusic),
       ],
     );
   }
 }
 
-class _AvatarWithFollow extends StatelessWidget {
-  const _AvatarWithFollow({
+class _Avatar extends StatelessWidget {
+  const _Avatar({
     required this.avatar,
     required this.following,
     required this.onTap,
@@ -94,19 +87,18 @@ class _AvatarWithFollow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 54,
-      height: 62,
+      width: 50,
+      height: 63,
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
           GestureDetector(
             onTap: onTap,
             child: Avatar(
-              url: avatar,
-              size: 50,
-              borderWidth: 2,
-              borderColor: AppColors.primary.withOpacity(0.75),
-            ),
+                url: avatar,
+                size: 48,
+                borderWidth: 1.5,
+                borderColor: Colors.white),
           ),
           if (!following)
             Positioned(
@@ -114,14 +106,13 @@ class _AvatarWithFollow extends StatelessWidget {
               child: GestureDetector(
                 onTap: onFollow,
                 child: Container(
-                  width: 22,
-                  height: 22,
+                  width: 21,
+                  height: 21,
                   decoration: const BoxDecoration(
-                    gradient: LinearGradient(colors: AppColors.brandGradient),
+                    color: AppColors.douyinRed,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.add_rounded,
-                      size: 16, color: Color(0xFF08251A)),
+                  child: const Icon(Icons.add, size: 15, color: Colors.white),
                 ),
               ),
             ),
@@ -131,56 +122,45 @@ class _AvatarWithFollow extends StatelessWidget {
   }
 }
 
-class _GlassButton extends StatelessWidget {
-  const _GlassButton({
+class _Btn extends StatelessWidget {
+  const _Btn({
     required this.icon,
-    required this.label,
+    required this.text,
     required this.onTap,
     this.color = Colors.white,
-    this.glow,
+    this.flip = false,
   });
 
   final IconData icon;
-  final String label;
+  final String text;
   final VoidCallback onTap;
   final Color color;
-  final Color? glow;
+  final bool flip;
 
   @override
   Widget build(BuildContext context) {
+    Widget ic = Icon(
+      icon,
+      color: color,
+      size: 35,
+      shadows: const [Shadow(color: Colors.black38, blurRadius: 8)],
+    );
+    if (flip) ic = Transform.flip(flipX: true, child: ic);
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Column(
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withOpacity(0.10),
-              border:
-                  Border.all(color: Colors.white.withOpacity(0.14), width: 0.8),
-              boxShadow: glow == null
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: glow!.withOpacity(0.35),
-                        blurRadius: 16,
-                        spreadRadius: 1,
-                      ),
-                    ],
-            ),
-            child: Icon(icon, color: color, size: 24),
-          ),
-          const SizedBox(height: 5),
+          ic,
+          const SizedBox(height: 1),
           Text(
-            label,
+            text,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              shadows: [Shadow(color: Colors.black45, blurRadius: 4)],
             ),
           ),
         ],
@@ -189,19 +169,18 @@ class _GlassButton extends StatelessWidget {
   }
 }
 
-class _MusicDisc extends StatefulWidget {
-  const _MusicDisc({required this.onTap});
+class _Disc extends StatefulWidget {
+  const _Disc({required this.onTap});
   final VoidCallback onTap;
 
   @override
-  State<_MusicDisc> createState() => _MusicDiscState();
+  State<_Disc> createState() => _DiscState();
 }
 
-class _MusicDiscState extends State<_MusicDisc>
-    with SingleTickerProviderStateMixin {
+class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 5),
+    duration: const Duration(seconds: 4),
   )..repeat();
 
   @override
@@ -217,16 +196,14 @@ class _MusicDiscState extends State<_MusicDisc>
       child: RotationTransition(
         turns: _c,
         child: Container(
-          width: 44,
-          height: 44,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white.withOpacity(0.10),
-            border:
-                Border.all(color: Colors.white.withOpacity(0.14), width: 0.8),
+            color: const Color(0xFF1B1B1B),
+            border: Border.all(color: Colors.white24, width: 6),
           ),
-          child: const Icon(Icons.graphic_eq_rounded,
-              size: 20, color: Colors.white),
+          child: const Icon(Icons.music_note, size: 18, color: Colors.white),
         ),
       ),
     );

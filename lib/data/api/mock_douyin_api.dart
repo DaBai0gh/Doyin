@@ -11,8 +11,7 @@ import '../models/user.dart';
 import '../models/video.dart';
 import 'douyin_api.dart';
 
-/// 离线实现：不联网也能完整体验所有交互，用于验收 UI/手势/状态管理。
-/// 所有写操作（点赞、关注、评论、发消息）都在内存里真实生效。
+/// 离线数据源。写操作在内存里真实生效，不联网也能走通全部交互。
 class MockDouyinApi extends DouyinApi {
   MockDouyinApi() {
     _seed();

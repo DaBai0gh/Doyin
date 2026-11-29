@@ -4,12 +4,8 @@ import 'package:video_player/video_player.dart';
 import '../core/constants.dart';
 import '../data/local/local_store.dart';
 
-/// 播放器池：只保留少量存活的 controller（内存与发热的关键）。
-///
-/// 抖音式信息流的性能要点：
-/// 1) 当前页必须秒开 → 提前预加载相邻页
-/// 2) 滑走就释放，避免十几个解码器同时吃 CPU
-/// 3) 同一个 key 并发请求要合并，避免重复 initialize
+/// 播放器池：只留几个 controller 存活，滑走就释放。
+/// 预加载靠 acquire 提前调用；同一个 key 的并发请求合并成一次。
 class VideoPool {
   VideoPool({this.maxAlive = Const.maxAlivePlayers});
 

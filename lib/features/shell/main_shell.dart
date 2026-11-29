@@ -74,69 +74,52 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final transparent = index == 0 || index == 1;
+    final overVideo = index == 0 || index == 1;
     return Container(
-      decoration: BoxDecoration(
-        gradient: transparent
-            ? const LinearGradient(
+      color: overVideo ? null : AppColors.bg,
+      decoration: overVideo
+          ? const BoxDecoration(
+              gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Color(0xE60E1311)],
-              )
-            : null,
-        color: transparent ? null : AppColors.bg,
-      ),
+                colors: [Colors.transparent, Color(0xE6000000)],
+              ),
+            )
+          : null,
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-          child: Container(
-            height: 58,
-            decoration: BoxDecoration(
-              color: transparent
-                  ? Colors.white.withOpacity(0.08)
-                  : AppColors.surface,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.10),
-                width: 0.8,
-              ),
-            ),
-            child: Row(
-              children: [
-                _NavItem(
-                  icon: Icons.home_rounded,
+        child: SizedBox(
+          height: 52,
+          child: Row(
+            children: [
+              _NavItem(
+                  icon: Icons.home,
                   label: '首页',
                   selected: index == 0,
-                  onTap: () => onTap(0),
-                ),
-                _NavItem(
-                  icon: Icons.people_alt_rounded,
+                  onTap: () => onTap(0)),
+              _NavItem(
+                  icon: Icons.group,
                   label: '朋友',
                   selected: index == 1,
-                  onTap: () => onTap(1),
+                  onTap: () => onTap(1)),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => onTap(2),
+                  child: Center(child: _PublishButton()),
                 ),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => onTap(2),
-                    child: Center(child: _PublishButton()),
-                  ),
-                ),
-                _NavItem(
-                  icon: Icons.forum_rounded,
+              ),
+              _NavItem(
+                  icon: Icons.message,
                   label: '消息',
                   selected: index == 3,
                   badge: unread,
-                  onTap: () => onTap(3),
-                ),
-                _NavItem(
-                  icon: Icons.person_rounded,
+                  onTap: () => onTap(3)),
+              _NavItem(
+                  icon: Icons.person,
                   label: '我',
                   selected: index == 4,
-                  onTap: () => onTap(4),
-                ),
-              ],
-            ),
+                  onTap: () => onTap(4)),
+            ],
           ),
         ),
       ),
@@ -214,29 +197,54 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// 发布按钮：琥珀→薄荷渐变圆角方块
+/// 发布键：白底 + 红青错位，抖音经典的五宫格中间那个
 class _PublishButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 48,
-      height: 32,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.accent, AppColors.primary],
-        ),
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.35),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
+    return SizedBox(
+      width: 45,
+      height: 30,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 0,
+            top: 1,
+            child: Container(
+              width: 40,
+              height: 27,
+              decoration: BoxDecoration(
+                color: AppColors.douyinCyan,
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 5,
+            top: 2,
+            child: Container(
+              width: 40,
+              height: 27,
+              decoration: BoxDecoration(
+                color: AppColors.douyinRed,
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 2.5,
+            top: 1.5,
+            child: Container(
+              width: 40,
+              height: 27,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.add, color: Colors.black, size: 20),
+            ),
           ),
         ],
       ),
-      child: const Icon(Icons.add_rounded, color: Color(0xFF08251A), size: 22),
     );
   }
 }

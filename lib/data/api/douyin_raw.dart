@@ -3,10 +3,7 @@ import '../models/message.dart';
 import '../models/user.dart';
 import '../models/video.dart';
 
-/// 抖音原始 JSON → 本项目模型的映射。
-///
-/// 原始结构是「视频/作者/统计/音乐」嵌套 + url_list 数组，
-/// 全部收敛在这里，接口字段一变只改这一处。
+/// 抖音原始 JSON 到模型的映射。字段改动只动这里。
 class Raw {
   Raw._();
 

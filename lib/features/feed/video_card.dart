@@ -13,12 +13,7 @@ import '../../widgets/marquee_text.dart';
 import 'widgets/action_rail.dart';
 import 'widgets/play_progress.dart';
 
-/// 一屏视频。核心交互全部在这里：
-/// - 单击：暂停/继续
-/// - 双击：点赞（红心爆开）
-/// - 长按：2 倍速
-/// - 右滑：进入作者主页
-/// - 底部：可拖拽进度条
+/// 一屏视频：单击暂停、双击点赞、长按 2 倍速、右滑进主页、底部拖进度。
 class VideoCard extends StatefulWidget {
   const VideoCard({
     super.key,

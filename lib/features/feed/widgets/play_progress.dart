@@ -3,8 +3,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/theme/app_colors.dart';
 
-/// 底部播放进度：平时细线，拖动时变粗并显示时间
-/// 优化点：可拖拽范围比视觉高度大（14px 手势区），手指不用精准点。
+/// 底部进度条。手势区比视觉高度大，手指不用点准。
 class PlayProgress extends StatefulWidget {
   const PlayProgress({super.key, required this.controller});
 
