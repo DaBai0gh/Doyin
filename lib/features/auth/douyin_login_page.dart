@@ -3,9 +3,11 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../data/api/device_bridge.dart';
+import '../../state/auth_state.dart';
 
 import '../../core/theme/app_colors.dart';
 
@@ -81,6 +83,8 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
       final ok = (r.data as Map?)?['status_code'] == 0;
       if (!mounted) return;
       if (ok) {
+        await context.read<AuthState>().markLoggedIn();
+        if (!mounted) return;
         Navigator.of(context).pop(true);
       } else {
         _busy = false;

@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/video.dart';
 import '../../../widgets/avatar.dart';
+import '../../../widgets/douyin_icon.dart';
 
 class ActionRail extends StatelessWidget {
   const ActionRail({
@@ -39,28 +40,29 @@ class ActionRail extends StatelessWidget {
             onFollow: onFollow),
         const SizedBox(height: 20),
         _Btn(
-          icon: video.isLiked ? Icons.favorite : Icons.favorite_border,
+          type: DyIconType.heart,
+          filled: video.isLiked,
           color: video.isLiked ? AppColors.like : Colors.white,
           text: Fmt.count(video.diggCount),
           onTap: onLike,
         ),
         const SizedBox(height: 16),
         _Btn(
-          icon: Icons.mode_comment_outlined,
+          type: DyIconType.comment,
           text: Fmt.count(video.commentCount),
           onTap: onComment,
         ),
         const SizedBox(height: 16),
         _Btn(
-          icon: video.isCollected ? Icons.star : Icons.star_border,
+          type: DyIconType.star,
+          filled: video.isCollected,
           color: video.isCollected ? AppColors.warning : Colors.white,
           text: Fmt.count(video.collectCount),
           onTap: onCollect,
         ),
         const SizedBox(height: 16),
         _Btn(
-          icon: Icons.reply,
-          flip: true,
+          type: DyIconType.share,
           text: Fmt.count(video.shareCount),
           onTap: onShare,
         ),
@@ -124,36 +126,28 @@ class _Avatar extends StatelessWidget {
 
 class _Btn extends StatelessWidget {
   const _Btn({
-    required this.icon,
+    required this.type,
     required this.text,
     required this.onTap,
     this.color = Colors.white,
-    this.flip = false,
+    this.filled = false,
   });
 
-  final IconData icon;
+  final DyIconType type;
   final String text;
   final VoidCallback onTap;
   final Color color;
-  final bool flip;
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
-    Widget ic = Icon(
-      icon,
-      color: color,
-      size: 35,
-      shadows: const [Shadow(color: Colors.black38, blurRadius: 8)],
-    );
-    if (flip) ic = Transform.flip(flipX: true, child: ic);
-
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Column(
         children: [
-          ic,
-          const SizedBox(height: 1),
+          DouyinIcon(type, size: 33, color: color, filled: filled),
+          const SizedBox(height: 3),
           Text(
             text,
             style: const TextStyle(

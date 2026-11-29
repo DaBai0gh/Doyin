@@ -177,16 +177,6 @@ class _VideoCardState extends State<VideoCard> {
               ),
             ),
 
-            // ---------- 右上角更多 ----------
-            Positioned(
-              top: 8,
-              right: 4,
-              child: IconButton(
-                onPressed: widget.onMore,
-                icon: const Icon(Icons.more_horiz, color: Colors.white),
-              ),
-            ),
-
             // ---------- 暂停图标 ----------
             if (_paused && _controller != null)
               const IgnorePointer(

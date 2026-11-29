@@ -158,6 +158,12 @@ class LocalStore {
     return p.getBool('setting_$key') ?? fallback;
   }
 
+  Future<String?> getText(String key) async =>
+      (await _p).getString('setting_$key');
+
+  Future<void> setText(String key, String value) async =>
+      (await _p).setString('setting_$key', value);
+
   Future<void> setBool(String key, bool value) async {
     final p = await _p;
     await p.setBool('setting_$key', value);

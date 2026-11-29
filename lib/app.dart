@@ -8,6 +8,7 @@ import 'data/api/bridge_douyin_api.dart';
 import 'data/api/http_douyin_api.dart';
 import 'data/api/signer.dart';
 import 'features/shell/main_shell.dart';
+import 'state/auth_state.dart';
 import 'state/message_controller.dart';
 import 'state/video_pool.dart';
 
@@ -39,6 +40,7 @@ class DouyingApp extends StatelessWidget {
         ChangeNotifierProvider<MessageController>(
           create: (_) => MessageController(api: api),
         ),
+        ChangeNotifierProvider<AuthState>(create: (_) => AuthState()..load()),
       ],
       child: MaterialApp(
         title: '抖影',

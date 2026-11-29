@@ -14,6 +14,7 @@ import '../profile/local_list_page.dart';
 import '../profile/dop_page.dart';
 import '../profile/user_list_page.dart';
 import '../settings/settings_page.dart';
+import '../../state/auth_state.dart';
 import '../profile/user_profile_page.dart';
 
 /// 打开左侧抽屉
@@ -88,7 +89,14 @@ class _SideDrawer extends StatelessWidget {
                       return ListView(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         children: [
-                          if (u != null)
+                          if (!context.watch<AuthState>().loggedIn)
+                            _LoginCard(
+                              onTap: () => _push(
+                                context,
+                                DouyinLoginPage(bridgeUrl: Env.bridgeBaseUrl),
+                              ),
+                            )
+                          else if (u != null)
                             _MeCard(
                               user: u,
                               onTap: () {
@@ -361,6 +369,55 @@ class _Item extends StatelessWidget {
                   fontSize: 12,
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LoginCard extends StatelessWidget {
+  const _LoginCard({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withOpacity(0.06),
+                border: Border.all(color: Colors.white.withOpacity(0.12)),
+              ),
+              child: const Icon(Icons.person_outline, color: Colors.white38),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('未登录',
+                      style:
+                          TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  SizedBox(height: 3),
+                  Text('点击登录抖音',
+                      style: TextStyle(
+                          fontSize: 11.5, color: AppColors.textTertiary)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.textTertiary),
           ],
         ),
       ),

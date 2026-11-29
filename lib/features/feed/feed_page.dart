@@ -283,28 +283,45 @@ class _FeedListState extends State<_FeedList> {
       context: context,
       builder: (sheetCtx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              const _ShareTarget(icon: Icons.chat_bubble_outline, label: '私信'),
-              _ShareTarget(
-                icon: Icons.link,
-                label: '复制链接',
-                onTap: () {
-                  Clipboard.setData(
-                    ClipboardData(text: 'https://www.douyin.com/video/${v.id}'),
-                  );
-                  Navigator.of(sheetCtx).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('链接已复制')),
-                  );
-                },
-              ),
-              const _ShareTarget(icon: Icons.download_outlined, label: '保存本地'),
-              const _ShareTarget(icon: Icons.more_horiz, label: '更多'),
-            ],
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                const _ShareTarget(
+                    icon: Icons.chat_bubble_outline, label: '私信'),
+                _ShareTarget(
+                  icon: Icons.link,
+                  label: '复制链接',
+                  onTap: () {
+                    Clipboard.setData(
+                      ClipboardData(
+                          text: 'https://www.douyin.com/video/${v.id}'),
+                    );
+                    Navigator.of(sheetCtx).pop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('链接已复制')),
+                    );
+                  },
+                ),
+                const _ShareTarget(
+                    icon: Icons.download_outlined, label: '保存本地'),
+                const _ShareTarget(icon: Icons.flag_outlined, label: '举报'),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Divider(),
+            ListTile(
+              dense: true,
+              leading: const Icon(Icons.thumb_down_alt_outlined, size: 20),
+              title: const Text('不感兴趣', style: TextStyle(fontSize: 14)),
+              subtitle: const Text('减少此类内容', style: TextStyle(fontSize: 11.5)),
+              onTap: () {
+                Navigator.of(sheetCtx).pop();
+                _more(context, v, widget.controller);
+              },
+            ),
+          ]),
         ),
       ),
     );

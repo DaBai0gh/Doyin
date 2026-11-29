@@ -29,6 +29,7 @@ class Avatar extends StatelessWidget {
             : CachedNetworkImage(
                 imageUrl: url,
                 fit: BoxFit.cover,
+                alignment: Alignment.center,
                 fadeInDuration: const Duration(milliseconds: 150),
                 placeholder: (_, __) => _fallback(),
                 errorWidget: (_, __, ___) => _fallback(),
@@ -40,10 +41,8 @@ class Avatar extends StatelessWidget {
       padding: EdgeInsets.all(borderWidth),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(
-          color: borderColor ?? Colors.white,
-          width: borderWidth,
-        ),
+        border:
+            Border.all(color: borderColor ?? Colors.white, width: borderWidth),
       ),
       child: inner,
     );
