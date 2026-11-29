@@ -7,7 +7,7 @@ import 'data/api/douyin_api.dart';
 import 'data/api/bridge_douyin_api.dart';
 import 'data/api/http_douyin_api.dart';
 import 'data/api/signer.dart';
-import 'data/api/webview_douyin_api.dart';
+import 'data/api/dio_douyin_api.dart';
 import 'features/shell/main_shell.dart';
 import 'state/auth_state.dart';
 import 'state/message_controller.dart';
@@ -16,7 +16,7 @@ import 'state/video_pool.dart';
 /// 依赖装配：想换数据源只改这里
 DouyinApi buildApi({String? bridgeUrl}) {
   return switch (Env.mode) {
-    RunMode.webview => WebviewDouyinApi(),
+    RunMode.webview => DioDouyinApi(),
     RunMode.bridge => BridgeDouyinApi(baseUrl: bridgeUrl ?? Env.bridgeBaseUrl),
     RunMode.live => HttpDouyinApi(
         signer: HostedSigner(

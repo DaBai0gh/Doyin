@@ -7,7 +7,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/api/device_bridge.dart';
-import '../../data/api/web_engine.dart';
+import '../../data/api/cookie_provider.dart';
 import '../../state/auth_state.dart';
 
 /// App 内登录：打开抖音移动版，扫码/手机号都行。
@@ -32,7 +32,7 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
       onPageFinished: (_) => _check(),
     ))
     // 抖音移动版，登录入口在「我的」里
-    ..loadRequest(Uri.parse('https://m.douyin.com/'));
+    ..loadRequest(Uri.parse('https://www.douyin.com/?recommend=1'));
 
   Timer? _timer;
   bool _busy = false;
@@ -85,7 +85,7 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
 
     // 重新加载引擎页面，带上登录态
     try {
-      await WebEngine.instance.reloadWithLogin();
+      await CookieProvider.instance.refresh();
     } catch (_) {}
 
     if (widget.bridgeUrl.isNotEmpty) {
@@ -150,7 +150,7 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(
-                        '在页面里点右下角「我的」→ 登录，登录后自动返回',
+                        '点页面右上角「登录」，扫码或手机号登录，完成后自动返回',
                         style: TextStyle(
                             fontSize: 11.5, color: AppColors.textSecondary),
                       ),

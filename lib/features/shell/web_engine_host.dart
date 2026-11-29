@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../data/api/web_engine.dart';
+import '../../data/api/cookie_provider.dart';
 
-/// 1x1 的隐形 WebView，所有接口请求都在它里面发。
+/// 隐藏的 WebView：只用来让抖音页面跑 JS 生成 cookie。
+/// 请求不走它，走 Dio（见 DioDouyinApi）。
 class WebEngineHost extends StatefulWidget {
   const WebEngineHost({super.key});
 
@@ -14,28 +15,23 @@ class WebEngineHost extends StatefulWidget {
 class _WebEngineHostState extends State<WebEngineHost> {
   final WebViewController _vc = WebViewController()
     ..setJavaScriptMode(JavaScriptMode.unrestricted)
-    ..setUserAgent(
-      'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
-    );
+    ..setUserAgent(CookieProvider.ua);
 
   @override
   void initState() {
     super.initState();
-    WebEngine.instance.attach(_vc);
-    WebEngine.instance.bootstrap().catchError((e) {
-      debugPrint('engine bootstrap failed: $e');
-    });
+    CookieProvider.instance.attach(_vc);
+    CookieProvider.instance.bootstrap();
   }
 
   @override
   Widget build(BuildContext context) {
-    // 太小有的机型会限制渲染/JS，给个 120x120 但完全透明
+    // 给足尺寸避免部分机型限制 JS，但完全透明且不接手势
     return IgnorePointer(
       child: Opacity(
         opacity: 0,
         child: SizedBox(
-            width: 120, height: 120, child: WebViewWidget(controller: _vc)),
+            width: 160, height: 160, child: WebViewWidget(controller: _vc)),
       ),
     );
   }

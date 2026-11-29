@@ -49,13 +49,25 @@ class FeedController extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final page = await api.feed(type: type, count: Const.pageSize);
-      _videos
-        ..clear()
-        ..addAll(page.items);
-      _cursor = page.cursor;
-      _hasMore = page.hasMore;
+      _videos.clear();
+      _cursor = null;
+      _hasMore = true;
+      final seen = <String>{};
+      // 游客态单次只回 2~6 条，连续拉几次凑一屏
+      for (var round = 0; round < 3 && _videos.length < 6; round++) {
+        final page =
+            await api.feed(type: type, cursor: _cursor, count: Const.pageSize);
+        for (final v in page.items) {
+          if (seen.add(v.id)) _videos.add(v);
+        }
+        _cursor = page.cursor;
+        _hasMore = page.hasMore;
+        if (page.items.isEmpty) break;
+      }
       _current = 0;
+      if (_videos.isEmpty) {
+        _error = '没拿到内容，去设置里点「连接诊断」看看';
+      }
     } catch (e) {
       _error = '加载失败：$e';
     } finally {
@@ -65,21 +77,29 @@ class FeedController extends ChangeNotifier {
   }
 
   Future<void> loadMore() async {
-    if (_loadingMore || _loading || !_hasMore) {
-      return;
-    }
+    if (_loadingMore || _loading || !_hasMore) return;
     _loadingMore = true;
     notifyListeners();
+    var emptyRounds = 0;
     try {
-      final page = await api.feed(
-        type: type,
-        cursor: _cursor,
-        count: Const.pageSize,
-      );
       final seen = _videos.map((e) => e.id).toSet();
-      _videos.addAll(page.items.where((e) => !seen.contains(e.id)));
-      _cursor = page.cursor;
-      _hasMore = page.hasMore;
+      // 游客态经常回空包，重试几次再放弃
+      for (var round = 0; round < 3; round++) {
+        final page =
+            await api.feed(type: type, cursor: _cursor, count: Const.pageSize);
+        _cursor = page.cursor;
+        final fresh = page.items.where((e) => !seen.contains(e.id)).toList();
+        for (final v in fresh) {
+          seen.add(v.id);
+          _videos.add(v);
+        }
+        if (fresh.isNotEmpty) break;
+        emptyRounds++;
+        if (emptyRounds >= 2) {
+          _hasMore = false;
+          break;
+        }
+      }
     } catch (_) {
       _hasMore = false;
     } finally {
@@ -98,7 +118,9 @@ class FeedController extends ChangeNotifier {
     }
   }
 
-  /// 点赞：先改 UI，再发请求，失败回滚
+  /// 点赞：先改 UI，再发请求，失败回滚。
+  /// 不回写接口返回的整个对象——detail 接口常不带播放地址，
+  /// 回写会把 playUrl 冲掉导致视频变黑。
   Future<void> toggleLike(VideoItem v) async {
     final target = !v.isLiked;
     _replace(
@@ -106,8 +128,7 @@ class FeedController extends ChangeNotifier {
       v.copyWith(isLiked: target, diggCount: v.diggCount + (target ? 1 : -1)),
     );
     try {
-      final updated = await api.likeVideo(v.id, target);
-      _replace(v.id, updated);
+      await api.likeVideo(v.id, target);
     } catch (_) {
       _replace(v.id, v);
     }
@@ -123,8 +144,7 @@ class FeedController extends ChangeNotifier {
       ),
     );
     try {
-      final updated = await api.collectVideo(v.id, target);
-      _replace(v.id, updated);
+      await api.collectVideo(v.id, target);
     } catch (_) {
       _replace(v.id, v);
     }

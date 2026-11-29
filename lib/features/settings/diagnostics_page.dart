@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/constants.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api/device_bridge.dart';
-import '../../data/api/web_engine.dart';
+import '../../data/api/cookie_provider.dart';
+import '../../data/api/dio_douyin_api.dart';
 
 /// 诊断：卡住的时候看这里，能直接看出是哪一环断了
 class DiagnosticsPage extends StatefulWidget {
@@ -36,7 +38,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     });
 
     // 1) 引擎
-    _add('引擎就绪', WebEngine.instance.isReady ? '✅ 是' : '❌ 否');
+    _add('Cookie 就绪', CookieProvider.instance.isReady ? '✅ 是' : '❌ 否');
 
     // 2) cookie
     final raw = await DeviceBridge.cookie('https://www.douyin.com');
@@ -63,35 +65,30 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
 
     // 3) 测试请求：热榜
     try {
-      final hot = await WebEngine.instance.get('/aweme/v1/web/hot/search/list/',
-          {'detail_list': 1}).timeout(const Duration(seconds: 15));
-      final n = ((hot['data'] as Map?)?['word_list'] as List?)?.length ?? 0;
-      _add('热榜请求', n > 0 ? '✅ $n 条' : '⚠️ 返回空（可能是签名/风控）');
+      final hot =
+          await DioDouyinApi().hotBoard().timeout(const Duration(seconds: 20));
+      _add('热榜请求', hot.isNotEmpty ? '✅ ${hot.length} 条' : '⚠️ 返回空（签名/风控）');
     } catch (e) {
       _add('热榜请求', '❌ $e');
     }
 
-    // 4) 测试请求：feed
+    // 4) 测试请求：推荐流
     try {
-      final f = await WebEngine.instance.get('/aweme/v1/web/tab/feed/', {
-        'count': 6,
-        'refresh_index': 1,
-        'tag_id': '',
-        'refer_id': '',
-        'gps_access': 0,
-        'address_book_access': 0,
-      }).timeout(const Duration(seconds: 20));
-      final list = (f['aweme_list'] as List?) ?? const [];
-      _add('推荐流请求', list.isNotEmpty ? '✅ ${list.length} 条' : '⚠️ 空列表');
-      if (list.isNotEmpty) {
-        final first = (list.first as Map);
-        final video = (first['video'] as Map?) ?? {};
-        final urls =
-            ((video['play_addr'] as Map?)?['url_list'] as List?) ?? const [];
-        _add('播放地址', urls.isEmpty ? '❌ 没有' : '✅ ${urls.length} 个');
+      final page = await DioDouyinApi()
+          .feed(type: FeedType.recommend, count: 10)
+          .timeout(const Duration(seconds: 25));
+      _add(
+          '推荐流', page.items.isNotEmpty ? '✅ ${page.items.length} 条' : '⚠️ 空列表');
+      if (page.items.isNotEmpty) {
+        final v = page.items.first;
+        _add('播放地址', v.playUrl.isEmpty ? '❌ 没有' : '✅ 有');
+        _add('封面', v.cover.isEmpty ? '❌ 没有' : '✅ 有');
+        _add(
+            '作者', v.author.nickname.isEmpty ? '❌ 空' : '✅ ${v.author.nickname}');
+        _add('点赞数', '${v.diggCount}');
       }
     } catch (e) {
-      _add('推荐流请求', '❌ $e');
+      _add('推荐流', '❌ $e');
     }
 
     setState(() => _running = false);

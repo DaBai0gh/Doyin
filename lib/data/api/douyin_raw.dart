@@ -4,8 +4,20 @@ import '../models/user.dart';
 import '../models/video.dart';
 
 /// 抖音原始 JSON 到模型的映射。字段改动只动这里。
+import 'dart:convert';
+
 class Raw {
   Raw._();
+
+  /// 有时接口返回 JSON 字符串，这里统一解析
+  static Map<String, dynamic>? jsonOrNull(String text) {
+    try {
+      final v = jsonDecode(text);
+      return v is Map ? v.cast<String, dynamic>() : null;
+    } catch (_) {
+      return null;
+    }
+  }
 
   static Map<String, dynamic> m(dynamic v) =>
       (v as Map?)?.cast<String, dynamic>() ?? const {};

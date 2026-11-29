@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 import '../../core/constants.dart';
 import '../models/comment.dart';
 import '../models/live.dart';
@@ -6,25 +8,79 @@ import '../models/paged.dart';
 import '../models/search.dart';
 import '../models/user.dart';
 import '../models/video.dart';
+import 'cookie_provider.dart';
 import 'douyin_api.dart';
 import 'douyin_raw.dart';
-import 'web_engine.dart';
 
-/// 用 App 内置 WebEngine 取数据，不依赖任何外部程序。
-class WebviewDouyinApi extends DouyinApi {
-  WebviewDouyinApi({WebEngine? engine}) : _e = engine ?? WebEngine.instance;
+/// App 内直连：Dio + WebView 养的 cookie。不依赖任何外部程序。
+class DioDouyinApi extends DouyinApi {
+  DioDouyinApi({CookieProvider? cookies})
+      : _cookies = cookies ?? CookieProvider.instance,
+        _dio = Dio(BaseOptions(
+          baseUrl: 'https://www.douyin.com',
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 25),
+          headers: {
+            'User-Agent': CookieProvider.ua,
+            'Referer': 'https://www.douyin.com/',
+            'Accept': 'application/json, text/plain, */*',
+            'Accept-Language': 'zh-CN,zh;q=0.9',
+          },
+        ));
 
-  final WebEngine _e;
+  final CookieProvider _cookies;
+  final Dio _dio;
 
-  static List<dynamic> _l(dynamic v) => (v as List?) ?? const [];
   static Map<String, dynamic> _m(dynamic v) =>
       (v as Map?)?.cast<String, dynamic>() ?? const {};
+  static List<dynamic> _l(dynamic v) => (v as List?) ?? const [];
 
-  PageResult<VideoItem> _videos(Map<String, dynamic> j, String cursorKey) {
+  Map<String, dynamic> _base() => {
+        'device_platform': 'webapp',
+        'aid': '6383',
+        'channel': 'channel_pc_web',
+        'pc_client_type': '1',
+        'version_code': '170400',
+        'version_name': '17.4.0',
+        'cookie_enabled': 'true',
+        'platform': 'PC',
+        'browser_language': 'zh-CN',
+        'browser_platform': 'Win32',
+        'browser_name': 'Chrome',
+        'browser_version': '131.0.0.0',
+      };
+
+  Future<Map<String, dynamic>> _get(String path, Map<String, dynamic> q) async {
+    await _cookies.ensureReady();
+    final res = await _dio.get<dynamic>(
+      path,
+      queryParameters: {..._base(), ...q},
+      options: Options(headers: {'Cookie': _cookies.cookie}),
+    );
+    final data = res.data;
+    if (data is Map<String, dynamic>) {
+      final code = data['status_code'];
+      if (code != null && code != 0) {
+        throw DouyinException('status_code=$code ${data['status_msg'] ?? ''}');
+      }
+      return data;
+    }
+    if (data is String) {
+      // 有时返回 JSON 字符串
+      try {
+        final j = Raw.jsonOrNull(data);
+        if (j != null) return j;
+      } catch (_) {}
+      throw DouyinException('响应不是 JSON');
+    }
+    return const {};
+  }
+
+  PageResult<VideoItem> _videos(Map<String, dynamic> j, String key) {
     final list = _l(j['aweme_list']).map(Raw.video).toList();
     return PageResult(
       items: list,
-      cursor: j[cursorKey]?.toString(),
+      cursor: j[key]?.toString(),
       hasMore: j['has_more'] == 1,
     );
   }
@@ -33,10 +89,10 @@ class WebviewDouyinApi extends DouyinApi {
   Future<PageResult<VideoItem>> feed({
     required FeedType type,
     String? cursor,
-    int count = 10,
+    int count = Const.pageSize,
   }) async {
     if (type == FeedType.following) {
-      final j = await _e.get('/aweme/v1/web/feed/follow/', {
+      final j = await _get('/aweme/v1/web/feed/follow/', {
         'count': count,
         'max_cursor': cursor ?? 0,
         'min_cursor': 0,
@@ -44,27 +100,33 @@ class WebviewDouyinApi extends DouyinApi {
       });
       return _videos(j, 'max_cursor');
     }
-    final j = await _e.get('/aweme/v1/web/tab/feed/', {
+    // 游客态每次只回 2~6 条，靠 refresh_index 递增拿新的
+    final j = await _get('/aweme/v1/web/tab/feed/', {
       'count': count,
-      'refresh_index': cursor == null ? 1 : 2,
+      'refresh_index': cursor == null ? 1 : (int.tryParse(cursor) ?? 1) + 1,
       'tag_id': '',
       'refer_id': '',
       'gps_access': 0,
       'address_book_access': 0,
     });
-    return _videos(j, 'max_cursor');
+    final page = _videos(j, 'max_cursor');
+    // 游客态 has_more 不可靠，自己按"能拿到东西就继续"处理
+    return PageResult(
+      items: page.items,
+      cursor: '${cursor == null ? 1 : (int.tryParse(cursor) ?? 1) + 1}',
+      hasMore: page.items.isNotEmpty,
+    );
   }
 
   @override
   Future<VideoItem> videoDetail(String awemeId) async {
-    final j =
-        await _e.get('/aweme/v1/web/aweme/detail/', {'aweme_id': awemeId});
+    final j = await _get('/aweme/v1/web/aweme/detail/', {'aweme_id': awemeId});
     return Raw.video(j['aweme_detail']);
   }
 
   @override
   Future<VideoItem> likeVideo(String awemeId, bool like) async {
-    await _e.get('/aweme/v1/web/commit/item/digg/', {
+    await _get('/aweme/v1/web/commit/item/digg/', {
       'aweme_id': awemeId,
       'type': like ? 1 : 0,
     });
@@ -73,7 +135,7 @@ class WebviewDouyinApi extends DouyinApi {
 
   @override
   Future<VideoItem> collectVideo(String awemeId, bool collect) async {
-    await _e.get('/aweme/v1/web/aweme/collect/', {
+    await _get('/aweme/v1/web/aweme/collect/', {
       'aweme_id': awemeId,
       'action': collect ? 1 : 0,
     });
@@ -82,10 +144,8 @@ class WebviewDouyinApi extends DouyinApi {
 
   @override
   Future<Comment> likeComment(String commentId, bool like) async {
-    await _e.get('/aweme/v1/web/comment/digg/', {
-      'cid': commentId,
-      'type': like ? 1 : 0,
-    });
+    await _get('/aweme/v1/web/comment/digg/',
+        {'cid': commentId, 'type': like ? 1 : 0});
     return Comment(
       id: commentId,
       awemeId: '',
@@ -98,7 +158,7 @@ class WebviewDouyinApi extends DouyinApi {
 
   @override
   Future<User> followUser(String uid, bool follow) async {
-    await _e.get('/aweme/v1/web/commit/follow/user/', {
+    await _get('/aweme/v1/web/commit/follow/user/', {
       'user_id': uid,
       'sec_user_id': uid,
       'type': follow ? 1 : 0,
@@ -108,18 +168,18 @@ class WebviewDouyinApi extends DouyinApi {
 
   @override
   Future<void> report(String targetId, String reason) async {
-    await _e.get('/aweme/v1/web/commit/report/',
+    await _get('/aweme/v1/web/commit/report/',
         {'object_id': targetId, 'reason': reason});
   }
 
   @override
   Future<void> notInterested(String awemeId) async {
-    await _e.get('/aweme/v1/web/commit/item/dislike/', {'aweme_id': awemeId});
+    await _get('/aweme/v1/web/commit/item/dislike/', {'aweme_id': awemeId});
   }
 
   @override
   Future<PageResult<Comment>> comments(String awemeId, {String? cursor}) async {
-    final j = await _e.get('/aweme/v1/web/comment/list/', {
+    final j = await _get('/aweme/v1/web/comment/list/', {
       'aweme_id': awemeId,
       'cursor': cursor ?? 0,
       'count': 20,
@@ -135,7 +195,7 @@ class WebviewDouyinApi extends DouyinApi {
   @override
   Future<PageResult<Comment>> replies(String awemeId, String commentId,
       {String? cursor}) async {
-    final j = await _e.get('/aweme/v1/web/comment/list/reply/', {
+    final j = await _get('/aweme/v1/web/comment/list/reply/', {
       'item_id': awemeId,
       'comment_id': commentId,
       'cursor': cursor ?? 0,
@@ -151,33 +211,32 @@ class WebviewDouyinApi extends DouyinApi {
   @override
   Future<Comment> postComment(String awemeId, String text,
       {String? replyToCid}) async {
-    final j = await _e.get('/aweme/v1/web/comment/publish/', {
+    final j = await _get('/aweme/v1/web/comment/publish/', {
       'aweme_id': awemeId,
       'text': text,
       'reply_id': replyToCid ?? '',
       'text_extra': '[]',
     });
     final c = j['comment'];
-    if (c == null) throw Exception('评论没发出去');
+    if (c == null) throw DouyinException('评论没发出去');
     return Raw.comment(c);
   }
 
   @override
   Future<void> deleteComment(String awemeId, String cid) async {
-    await _e.get(
+    await _get(
         '/aweme/v1/web/comment/delete/', {'aweme_id': awemeId, 'cid': cid});
   }
 
   @override
   Future<List<SuggestItem>> suggest(String keyword) async {
-    final j = await _e.get('/aweme/v1/web/search/sug/', {'keyword': keyword});
+    final j = await _get('/aweme/v1/web/search/sug/', {'keyword': keyword});
     return _l(j['data']).map((e) => SuggestItem.fromJson(_m(e))).toList();
   }
 
   @override
   Future<List<HotBoardItem>> hotBoard() async {
-    final j =
-        await _e.get('/aweme/v1/web/hot/search/list/', {'detail_list': 1});
+    final j = await _get('/aweme/v1/web/hot/search/list/', {'detail_list': 1});
     final words = _l(_m(j['data'])['word_list']);
     var rank = 0;
     return words.map((e) {
@@ -197,7 +256,7 @@ class WebviewDouyinApi extends DouyinApi {
   @override
   Future<PageResult<VideoItem>> searchVideos(String keyword,
       {String? cursor}) async {
-    final j = await _e.get('/aweme/v1/web/search/item/', {
+    final j = await _get('/aweme/v1/web/search/item/', {
       'keyword': keyword,
       'search_channel': 'aweme_general',
       'offset': cursor ?? 0,
@@ -219,7 +278,7 @@ class WebviewDouyinApi extends DouyinApi {
 
   @override
   Future<PageResult<User>> searchUsers(String keyword, {String? cursor}) async {
-    final j = await _e.get('/aweme/v1/web/discover/search/', {
+    final j = await _get('/aweme/v1/web/discover/search/', {
       'keyword': keyword,
       'search_channel': 'aweme_user_web',
       'offset': cursor ?? 0,
@@ -237,13 +296,13 @@ class WebviewDouyinApi extends DouyinApi {
 
   @override
   Future<User> me() async {
-    final j = await _e.get('/aweme/v1/web/im/user/info/', {});
+    final j = await _get('/aweme/v1/web/im/user/info/', {});
     return Raw.user(j['user']);
   }
 
   @override
   Future<User> userProfile(String uid) async {
-    final j = await _e.get('/aweme/v1/web/user/profile/other/', {
+    final j = await _get('/aweme/v1/web/user/profile/other/', {
       'sec_user_id': uid,
       'publish_video_strategy_type': 2,
     });
@@ -262,17 +321,20 @@ class WebviewDouyinApi extends DouyinApi {
       UserFeedTab.collect => '/aweme/v1/web/aweme/collect/list/',
       UserFeedTab.private => '/aweme/v1/web/aweme/post/',
     };
-    final j = await _e.get(path, {
-      'sec_user_id': uid,
-      'max_cursor': cursor ?? 0,
-      'count': 20,
-    });
+    final j = await _get(
+        path, {'sec_user_id': uid, 'max_cursor': cursor ?? 0, 'count': 20});
     return _videos(j, 'max_cursor');
   }
 
   @override
+  Future<PageResult<VideoItem>> collectVideos({String? cursor}) async {
+    final meUser = await me();
+    return userVideos(meUser.secUid, tab: UserFeedTab.collect, cursor: cursor);
+  }
+
+  @override
   Future<PageResult<Conversation>> conversations({String? cursor}) async {
-    final j = await _e.get('/aweme/v1/web/im/conversation/list/', {
+    final j = await _get('/aweme/v1/web/im/conversation/list/', {
       'cursor': cursor ?? 0,
       'count': 20,
     });
@@ -286,7 +348,7 @@ class WebviewDouyinApi extends DouyinApi {
   @override
   Future<PageResult<MessageItem>> messages(String sessionId,
       {String? cursor}) async {
-    final j = await _e.get('/aweme/v1/web/im/message/list/', {
+    final j = await _get('/aweme/v1/web/im/message/list/', {
       'conversation_id': sessionId,
       'cursor': cursor ?? 0,
       'count': 20,
@@ -302,7 +364,7 @@ class WebviewDouyinApi extends DouyinApi {
 
   @override
   Future<MessageItem> sendMessage(String sessionId, String text) async {
-    await _e.get('/aweme/v1/web/im/message/send/', {
+    await _get('/aweme/v1/web/im/message/send/', {
       'conversation_id': sessionId,
       'content': text,
       'message_type': 7,
@@ -318,25 +380,14 @@ class WebviewDouyinApi extends DouyinApi {
 
   @override
   Future<List<NotificationItem>> notifications({NoticeType? type}) async {
-    final j = await _e.get('/aweme/v1/web/notice/list/', {});
+    final j = await _get('/aweme/v1/web/notice/list/', {});
     final items = _l(j['notice_list']).map(Raw.notice).toList();
     return type == null ? items : items.where((e) => e.type == type).toList();
   }
 
   @override
-  Future<PageResult<VideoItem>> collectVideos({String? cursor}) async {
-    final meUser = await me();
-    final j = await _e.get('/aweme/v1/web/aweme/collect/list/', {
-      'sec_user_id': meUser.secUid,
-      'max_cursor': cursor ?? 0,
-      'count': 20,
-    });
-    return _videos(j, 'max_cursor');
-  }
-
-  @override
   Future<List<LiveRoom>> liveFeed({int count = 10}) async {
-    final j = await _e.get('/webcast/feed/', {
+    final j = await _get('/webcast/feed/', {
       'count': count,
       'channel': 'web',
       'type': 1,
@@ -370,6 +421,13 @@ class WebviewDouyinApi extends DouyinApi {
     String? musicTitle,
     bool isPrivate = false,
   }) async {
-    throw Exception('App 内直传走开放平台，见 docs/OPENAPI.md');
+    throw DouyinException('App 内暂不支持上传，见 docs/OPENAPI.md');
   }
+}
+
+class DouyinException implements Exception {
+  DouyinException(this.message);
+  final String message;
+  @override
+  String toString() => message;
 }

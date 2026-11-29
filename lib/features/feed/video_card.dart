@@ -128,7 +128,17 @@ class _VideoCardState extends State<VideoCard> {
     final v = widget.video;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: _togglePause,
+      onTap: () {
+        if (_failed) {
+          setState(() {
+            _failed = false;
+            _controller = null;
+          });
+          _load();
+          return;
+        }
+        _togglePause();
+      },
       onDoubleTap: _onDoubleTap,
       onLongPressStart: (_) {
         setState(() => _boosting = true);
@@ -241,6 +251,17 @@ class _VideoCardState extends State<VideoCard> {
         fit: StackFit.expand,
         children: [
           CoverImage(url: v.cover),
+          if (!_failed)
+            const Center(
+              child: SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white38,
+                ),
+              ),
+            ),
           if (_failed)
             const Center(
               child: Column(
