@@ -1,0 +1,14 @@
+{
+  "name": "douyin-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "抖影客户端的数据桥：把抖音 Web 接口包成干净的 JSON API",
+  "scripts": {
+    "login": "node src/login.mjs",
+    "start": "node src/server.mjs",
+    "up": "node src/login.mjs && node src/server.mjs",
+    "dop": "node src/server.mjs"
+  },
+  "dependencies": {}
+}

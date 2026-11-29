@@ -1,0 +1,399 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/formatters.dart';
+import '../../data/api/douyin_api.dart';
+import '../../data/models/comment.dart';
+import '../../data/models/video.dart';
+import '../../state/comment_controller.dart';
+import '../../widgets/avatar.dart';
+import '../../widgets/empty_state.dart';
+
+/// 弹出评论区（抖音式半屏抽屉）
+Future<void> showCommentSheet(
+  BuildContext context, {
+  required VideoItem video,
+  VoidCallback? onSent,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => CommentSheet(video: video, onSent: onSent),
+  );
+}
+
+class CommentSheet extends StatelessWidget {
+  const CommentSheet({super.key, required this.video, this.onSent});
+
+  final VideoItem video;
+  final VoidCallback? onSent;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (ctx) =>
+          CommentController(api: ctx.read<DouyinApi>(), awemeId: video.id)
+            ..load(),
+      child: _CommentSheetBody(video: video, onSent: onSent),
+    );
+  }
+}
+
+class _CommentSheetBody extends StatefulWidget {
+  const _CommentSheetBody({required this.video, this.onSent});
+
+  final VideoItem video;
+  final VoidCallback? onSent;
+
+  @override
+  State<_CommentSheetBody> createState() => _CommentSheetBodyState();
+}
+
+class _CommentSheetBodyState extends State<_CommentSheetBody> {
+  final TextEditingController _input = TextEditingController();
+  final FocusNode _focus = FocusNode();
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _input.dispose();
+    _focus.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final text = _input.text;
+    if (text.trim().isEmpty) return;
+    final c = context.read<CommentController>();
+    _input.clear();
+    await c.send(text);
+    widget.onSent?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.watch<CommentController>();
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: DraggableScrollableSheet(
+        initialChildSize: 0.72,
+        minChildSize: 0.4,
+        maxChildSize: 0.95,
+        expand: false,
+        builder: (context, sheetController) {
+          return Container(
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+            ),
+            child: Column(
+              children: [
+                // 顶部把手 + 标题
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  height: 34,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Text(
+                        '${Fmt.count(widget.video.commentCount)} 条评论',
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: IconButton(
+                          icon: const Icon(Icons.close, size: 20),
+                          color: AppColors.textSecondary,
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: c.loading && c.comments.isEmpty
+                      ? const Center(
+                          child: SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white38,
+                            ),
+                          ),
+                        )
+                      : c.comments.isEmpty
+                          ? const EmptyState(
+                              icon: Icons.mode_comment_outlined,
+                              text: '还没有评论，来抢首评',
+                            )
+                          : ListView.builder(
+                              controller: sheetController,
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              itemCount: c.comments.length,
+                              itemBuilder: (context, i) {
+                                final comment = c.comments[i];
+                                return _CommentTile(
+                                  comment: comment,
+                                  onLike: () => c.toggleLike(comment),
+                                  onReply: () {
+                                    c.setReplyTarget(comment);
+                                    _focus.requestFocus();
+                                  },
+                                  onToggleReplies: () =>
+                                      c.toggleReplies(comment),
+                                );
+                              },
+                            ),
+                ),
+                _InputBar(
+                  controller: _input,
+                  focusNode: _focus,
+                  hint: c.replyTarget == null
+                      ? '说点什么...'
+                      : '回复 @${c.replyTarget!.user.nickname}',
+                  sending: c.sending,
+                  onClearReply: () => c.setReplyTarget(null),
+                  onSend: _send,
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CommentTile extends StatelessWidget {
+  const _CommentTile({
+    required this.comment,
+    required this.onLike,
+    required this.onReply,
+    required this.onToggleReplies,
+  });
+
+  final Comment comment;
+  final VoidCallback onLike;
+  final VoidCallback onReply;
+  final VoidCallback onToggleReplies;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Avatar(url: comment.user.avatar, size: 34),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  comment.user.nickname,
+                  style: const TextStyle(
+                    color: AppColors.textTertiary,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  comment.text,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Text(
+                      Fmt.timeAgo(comment.createTime),
+                      style: const TextStyle(
+                        color: AppColors.textTertiary,
+                        fontSize: 11,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    GestureDetector(
+                      onTap: onReply,
+                      child: const Text(
+                        '回复',
+                        style: TextStyle(
+                          color: AppColors.textTertiary,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                    if (comment.replyCount > 0) ...[
+                      const SizedBox(width: 14),
+                      GestureDetector(
+                        onTap: onToggleReplies,
+                        child: Text(
+                          comment.replies.isEmpty
+                              ? '展开 ${comment.replyCount} 条回复'
+                              : '收起回复',
+                          style: const TextStyle(
+                            color: AppColors.douyinCyan,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                if (comment.replies.isNotEmpty)
+                  Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceHigh,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: comment.replies
+                          .map(
+                            (r) => Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: RichText(
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: '${r.user.nickname}：',
+                                      style: const TextStyle(
+                                        color: AppColors.textTertiary,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: r.text,
+                                      style: const TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            children: [
+              GestureDetector(
+                onTap: onLike,
+                child: Icon(
+                  comment.isLiked ? Icons.favorite : Icons.favorite_border,
+                  size: 16,
+                  color:
+                      comment.isLiked ? AppColors.like : AppColors.textTertiary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                Fmt.count(comment.diggCount),
+                style: const TextStyle(
+                  color: AppColors.textTertiary,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InputBar extends StatelessWidget {
+  const _InputBar({
+    required this.controller,
+    required this.focusNode,
+    required this.hint,
+    required this.sending,
+    required this.onSend,
+    required this.onClearReply,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final String hint;
+  final bool sending;
+  final VoidCallback onSend;
+  final VoidCallback onClearReply;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          border: Border(top: BorderSide(color: AppColors.divider, width: 0.5)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                focusNode: focusNode,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 14,
+                ),
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => onSend(),
+                decoration: InputDecoration(hintText: hint),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: sending ? null : onSend,
+              icon: sending
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white38,
+                      ),
+                    )
+                  : const Icon(Icons.send, color: AppColors.douyinRed),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

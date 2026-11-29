@@ -1,0 +1,148 @@
+import '../models/comment.dart';
+import '../models/message.dart';
+import '../models/user.dart';
+import '../models/video.dart';
+
+/// 抖音原始 JSON → 本项目模型的映射。
+///
+/// 原始结构是「视频/作者/统计/音乐」嵌套 + url_list 数组，
+/// 全部收敛在这里，接口字段一变只改这一处。
+class Raw {
+  Raw._();
+
+  static Map<String, dynamic> m(dynamic v) =>
+      (v as Map?)?.cast<String, dynamic>() ?? const {};
+
+  static List<dynamic> l(dynamic v) => (v as List?) ?? const [];
+
+  static String firstUrl(dynamic urlList) {
+    final list = l(urlList);
+    if (list.isEmpty) return '';
+    return '${list.first}'.replaceAll('playwm', 'play');
+  }
+
+  static User user(dynamic raw) {
+    final j = m(raw);
+    return User(
+      uid: '${j['sec_uid'] ?? j['uid'] ?? ''}',
+      secUid: '${j['sec_uid'] ?? ''}',
+      nickname: '${j['nickname'] ?? ''}',
+      avatar: firstUrl(
+          j['avatar_thumb']?['url_list'] ?? j['avatar_larger']?['url_list']),
+      signature: '${j['signature'] ?? ''}',
+      followingCount: (j['following_count'] as num?)?.toInt() ?? 0,
+      followerCount: (j['follower_count'] as num?)?.toInt() ?? 0,
+      likeCount: (j['total_favorited'] as num?)?.toInt() ?? 0,
+      awemeCount: (j['aweme_count'] as num?)?.toInt() ?? 0,
+      isFollowing: j['following_status'] == 1,
+      uniqueId: j['unique_id']?.toString(),
+    );
+  }
+
+  static VideoItem video(dynamic raw) {
+    final j = m(raw);
+    final video = m(j['video']);
+    final stats = m(j['statistics']);
+    final play = firstUrl(video['play_addr']?['url_list']);
+    final cover = firstUrl(
+      video['cover']?['url_list'] ??
+          video['origin_cover']?['url_list'] ??
+          video['dynamic_cover']?['url_list'],
+    );
+    final durationMs = (video['duration'] as num?)?.toInt() ?? 0;
+    final tags = <String>[];
+    for (final t in l(j['text_extra'])) {
+      final name = m(t)['hashtag_name'];
+      if (name != null && '$name'.isNotEmpty) tags.add('$name');
+    }
+
+    return VideoItem(
+      id: '${j['aweme_id'] ?? ''}',
+      desc: '${j['desc'] ?? ''}',
+      playUrl: play,
+      cover: cover,
+      durationSec: durationMs ~/ 1000,
+      diggCount: (stats['digg_count'] as num?)?.toInt() ?? 0,
+      commentCount: (stats['comment_count'] as num?)?.toInt() ?? 0,
+      shareCount: (stats['share_count'] as num?)?.toInt() ?? 0,
+      collectCount: (stats['collect_count'] as num?)?.toInt() ?? 0,
+      playCount: (stats['play_count'] as num?)?.toInt() ?? 0,
+      author: user(j['author']),
+      musicTitle: m(j['music'])['title']?.toString(),
+      isLiked: j['is_liked'] == true || j['is_liked'] == 1,
+      isCollected: j['is_collected'] == true || j['is_collected'] == 1,
+      tags: tags,
+      createTime: DateTime.fromMillisecondsSinceEpoch(
+        ((j['create_time'] as num?)?.toInt() ?? 0) * 1000,
+      ),
+    );
+  }
+
+  static Comment comment(dynamic raw) {
+    final j = m(raw);
+    final replies = l(j['reply_comment']).map(comment).toList();
+    return Comment(
+      id: '${j['cid'] ?? ''}',
+      awemeId: '${j['aweme_id'] ?? ''}',
+      text: '${j['text'] ?? ''}',
+      user: user(j['user']),
+      diggCount: (j['digg_count'] as num?)?.toInt() ?? 0,
+      isLiked: j['is_client_digg'] == true || j['user_digged'] == 1,
+      replyCount: (j['reply_comment_total'] as num?)?.toInt() ?? replies.length,
+      createTime: DateTime.fromMillisecondsSinceEpoch(
+        ((j['create_time'] as num?)?.toInt() ?? 0) * 1000,
+      ),
+      replyToNickname: m(j['reply_to_user'])['nickname']?.toString(),
+      replies: replies,
+    );
+  }
+
+  static Conversation conversation(dynamic raw) {
+    final j = m(raw);
+    final last = m(j['last_message']);
+    return Conversation(
+      sessionId: '${j['conversation_id'] ?? j['session_id'] ?? ''}',
+      peer: user(j['peer_user']),
+      lastText: '${last['content'] ?? ''}',
+      unread: (j['unread_count'] as num?)?.toInt() ?? 0,
+      updateTime: DateTime.fromMillisecondsSinceEpoch(
+        ((j['updated_time'] as num?)?.toInt() ?? 0) * 1000,
+      ),
+    );
+  }
+
+  static MessageItem message(dynamic raw, {String sessionId = ''}) {
+    final j = m(raw);
+    return MessageItem(
+      id: '${j['server_message_id'] ?? j['message_id'] ?? ''}',
+      sessionId: sessionId,
+      fromMe: false,
+      text:
+          '${m(j['content']).isNotEmpty ? m(j['content'])['text'] : j['content'] ?? ''}',
+      time: DateTime.fromMillisecondsSinceEpoch(
+        ((j['created_at'] as num?)?.toInt() ?? 0) * 1000,
+      ),
+    );
+  }
+
+  static NotificationItem notice(dynamic raw) {
+    final j = m(raw);
+    return NotificationItem(
+      id: '${j['id'] ?? j['notice_id'] ?? ''}',
+      type: switch ('${j['type'] ?? ''}') {
+        'like' => NoticeType.like,
+        'comment' => NoticeType.comment,
+        'at' => NoticeType.at,
+        'follow' => NoticeType.follow,
+        _ => NoticeType.system,
+      },
+      user: user(j['user']),
+      text: '${j['content'] ?? j['text'] ?? ''}',
+      cover: firstUrl(j['aweme']?['cover']?['url_list']),
+      time: DateTime.fromMillisecondsSinceEpoch(
+        ((j['create_time'] as num?)?.toInt() ?? 0) * 1000,
+      ),
+      unread: j['is_read'] != true,
+    );
+  }
+}
