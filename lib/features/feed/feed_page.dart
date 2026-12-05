@@ -28,10 +28,10 @@ class FeedPage extends StatefulWidget {
   final int initialTab;
 
   @override
-  State<FeedPage> createState() => _FeedPageState();
+  State<FeedPage> createState() => FeedPageState();
 }
 
-class _FeedPageState extends State<FeedPage> {
+class FeedPageState extends State<FeedPage> {
   late final DouyinApi _api = context.read<DouyinApi>();
   late final VideoPool _pool = VideoPool();
   late final FeedController _following = FeedController(
@@ -63,6 +63,9 @@ class _FeedPageState extends State<FeedPage> {
 
   FeedController get _current => _tab == 0 ? _following : _recommend;
 
+  /// 供双击底栏调用
+  void refreshCurrent() => _current.refresh();
+
   @override
   Widget build(BuildContext context) {
     return Provider<VideoPool>.value(
@@ -71,12 +74,26 @@ class _FeedPageState extends State<FeedPage> {
         backgroundColor: Colors.black,
         body: Stack(
           children: [
-            IndexedStack(
-              index: _tab,
-              children: [
-                _FeedList(controller: _following),
-                _FeedList(controller: _recommend),
-              ],
+            // 快手那样：左右滑也能切「关注 / 推荐」
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragEnd: (d) {
+                final v = d.primaryVelocity ?? 0;
+                if (v < -350 && _tab == 0) {
+                  setState(() => _tab = 1);
+                  _recommend.loadMore();
+                } else if (v > 350 && _tab == 1) {
+                  setState(() => _tab = 0);
+                  _following.loadMore();
+                }
+              },
+              child: IndexedStack(
+                index: _tab,
+                children: [
+                  _FeedList(controller: _following),
+                  _FeedList(controller: _recommend),
+                ],
+              ),
             ),
             Positioned(
               top: MediaQuery.of(context).padding.top,

@@ -397,3 +397,76 @@ class _InputBar extends StatelessWidget {
     );
   }
 }
+
+/// 评论骨架：比转圈更像"正在加载内容"
+class _CommentSkeleton extends StatefulWidget {
+  const _CommentSkeleton();
+
+  @override
+  State<_CommentSkeleton> createState() => _CommentSkeletonState();
+}
+
+class _CommentSkeletonState extends State<_CommentSkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final o = 0.30 + _c.value * 0.22;
+        Widget box(double w, double h, {double r = 5}) => Container(
+              width: w,
+              height: h,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(o * 0.35),
+                borderRadius: BorderRadius.circular(r),
+              ),
+            );
+        return ListView.builder(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          itemCount: 5,
+          itemBuilder: (_, i) => Padding(
+            padding: const EdgeInsets.only(bottom: 18),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(o * 0.3),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      box(60, 10),
+                      const SizedBox(height: 8),
+                      box(double.infinity, 11),
+                      const SizedBox(height: 6),
+                      box(180, 11),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

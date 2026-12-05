@@ -25,6 +25,8 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
+  final GlobalKey<FeedPageState> _feedKey = GlobalKey<FeedPageState>();
+  DateTime _lastTap = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void initState() {
@@ -36,6 +38,16 @@ class _MainShellState extends State<MainShell> {
 
   void _onTap(int i) {
     HapticFeedback.selectionClick();
+    // 双击「首页」刷新（抖音/快手都有的手势）
+    if (i == 0) {
+      final now = DateTime.now();
+      if (now.difference(_lastTap) < const Duration(milliseconds: 320)) {
+        _feedKey.currentState?.refreshCurrent();
+        _lastTap = DateTime.fromMillisecondsSinceEpoch(0);
+        return;
+      }
+      _lastTap = now;
+    }
     if (i == 2) {
       Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => const PublishPage()));
@@ -54,8 +66,8 @@ class _MainShellState extends State<MainShell> {
         children: [
           IndexedStack(
             index: _index,
-            children: const [
-              FeedPage(),
+            children: [
+              FeedPage(key: _feedKey),
               const _Gated(
                 child: FeedPage(showTabs: false, initialTab: 0),
                 title: '登录后看朋友',
