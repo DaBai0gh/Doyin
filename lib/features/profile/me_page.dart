@@ -9,6 +9,7 @@ import '../../data/api/douyin_api.dart';
 import '../../data/models/user.dart';
 import '../../state/auth_state.dart';
 import '../../widgets/login_pages.dart';
+import '../../widgets/traces_loader.dart';
 import 'user_profile_page.dart';
 
 /// 我的：没登录给引导页；登录了就拉自己的资料。
@@ -53,13 +54,9 @@ class _MePageState extends State<MePage> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
     if (!auth.ready) {
-      return const Center(
-        child: SizedBox(
-          width: 20,
-          height: 20,
-          child:
-              CircularProgressIndicator(strokeWidth: 2, color: Colors.white24),
-        ),
+      return const ColoredBox(
+        color: Color(0xFF000000),
+        child: Center(child: TracesLoader(size: 110)),
       );
     }
     if (!auth.loggedIn) return const MeLoginPage();

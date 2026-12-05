@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../widgets/traces_loader.dart';
 
 /// 首屏骨架：比转圈更快给到"有内容"的感知
 class FeedSkeleton extends StatefulWidget {
@@ -41,6 +42,8 @@ class _FeedSkeletonState extends State<FeedSkeleton>
           color: Colors.black,
           child: Stack(
             children: [
+              // 音迹流动：代替干等的转圈
+              const Center(child: TracesLoader(size: 140, strokeWidth: 5)),
               // 右侧互动位
               Positioned(
                 right: 12,

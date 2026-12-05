@@ -9,6 +9,7 @@ import '../../state/auth_state.dart';
 import '../../state/message_controller.dart';
 import '../../widgets/login_gate.dart';
 import '../../widgets/login_pages.dart';
+import '../../widgets/traces_loader.dart';
 import '../feed/feed_page.dart';
 import '../messages/messages_page.dart';
 import '../profile/me_page.dart';
@@ -356,13 +357,9 @@ class _Gated extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
     if (!auth.ready) {
-      return const Center(
-        child: SizedBox(
-          width: 20,
-          height: 20,
-          child:
-              CircularProgressIndicator(strokeWidth: 2, color: Colors.white24),
-        ),
+      return const ColoredBox(
+        color: Color(0xFF000000),
+        child: Center(child: TracesLoader(size: 110)),
       );
     }
     if (!auth.loggedIn) {
