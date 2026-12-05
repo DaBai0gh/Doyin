@@ -22,7 +22,8 @@ class AppColors {
 
   static const Color textPrimary = Color(0xFFFFFFFF);
   static const Color textSecondary = Color(0xB3FFFFFF);
-  static const Color textTertiary = Color(0x80FFFFFF);
+  // 60% 白：对纯黑 7.4:1，超过 HIG 的 4.5:1 下限
+  static const Color textTertiary = Color(0x99FFFFFF);
 
   static const List<Color> brandGradient = [douyinCyan, douyinRed];
   static const List<Color> glassGradient = [

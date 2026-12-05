@@ -80,7 +80,7 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
       _clicked = true;
       if (mounted) {
         setState(() => _hint =
-            '$ok' == 'clicked' ? '用抖音 App 扫二维码' : '点页面右上角「登录」，用抖音 App 扫码');
+            '$ok' == 'clicked' ? '用抖音 App 扫二维码' : '点右上角「登录」，再用抖音 App 扫码');
       }
     } catch (_) {
       if (mounted) setState(() => _hint = '点页面右上角「登录」');
@@ -163,7 +163,7 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
                     const SizedBox(width: T.x2),
                     const Expanded(
                       child: Text(
-                        '打开手机抖音 → 右上角扫一扫 → 扫上面的二维码',
+                        '手机抖音 → 扫一扫 → 扫上方二维码',
                         style: TextStyle(
                             fontSize: 11.5, color: AppColors.textSecondary),
                       ),

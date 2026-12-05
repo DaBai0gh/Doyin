@@ -63,6 +63,11 @@ class T {
     color: Color(0x80FFFFFF),
   );
 
+  // 动效：HIG 要求短、可预期，统一用这两个值
+  static const Duration motionFast = Duration(milliseconds: 180);
+  static const Duration motionBase = Duration(milliseconds: 240);
+  static const Curve motionCurve = Curves.easeOutCubic;
+
   /// 视频上的文字统一带阴影，压在亮画面上也读得清
   static const List<Shadow> scrim = [
     Shadow(color: Color(0x99000000), blurRadius: 6),

@@ -180,45 +180,49 @@ class _BtnState extends State<_Btn> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
+      // HIG：控件默认 44x44，这里用 48 宽保证拇指好点
       onTapDown: _down,
       onTapUp: _up,
       onTapCancel: () => _press.forward(),
       onTap: _tap,
-      child: Column(
-        children: [
-          ScaleTransition(
-            scale: _press,
-            child: ScaleTransition(
-              scale: _pop,
-              child: DouyinIcon(
-                widget.type,
-                size: 34,
-                color: widget.color,
-                filled: widget.filled,
+      child: SizedBox(
+        width: 48,
+        child: Column(
+          children: [
+            ScaleTransition(
+              scale: _press,
+              child: ScaleTransition(
+                scale: _pop,
+                child: DouyinIcon(
+                  widget.type,
+                  size: 34,
+                  color: widget.color,
+                  filled: widget.filled,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 2),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            transitionBuilder: (child, anim) => SlideTransition(
-              position: Tween(begin: const Offset(0, 0.6), end: Offset.zero)
-                  .animate(anim),
-              child: FadeTransition(opacity: anim, child: child),
-            ),
-            child: Text(
-              widget.text,
-              key: ValueKey(widget.text),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: T.fs12,
-                fontWeight: FontWeight.w500,
-                height: 1.2,
-                shadows: T.scrim,
+            const SizedBox(height: 2),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              transitionBuilder: (child, anim) => SlideTransition(
+                position: Tween(begin: const Offset(0, 0.6), end: Offset.zero)
+                    .animate(anim),
+                child: FadeTransition(opacity: anim, child: child),
+              ),
+              child: Text(
+                widget.text,
+                key: ValueKey(widget.text),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: T.fs12,
+                  fontWeight: FontWeight.w500,
+                  height: 1.2,
+                  shadows: T.scrim,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
