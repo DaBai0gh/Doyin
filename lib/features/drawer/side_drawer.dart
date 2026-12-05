@@ -63,7 +63,7 @@ class _SideDrawer extends StatelessWidget {
                   child: Row(
                     children: [
                       const Text(
-                        '抖影',
+                        'Traces',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,

@@ -87,6 +87,8 @@ class _MainShellState extends State<MainShell> {
               ),
             ],
           ),
+          // ⚠️ 隐藏 WebView：所有 cookie 由它生成，不能删
+          const WebEngineHost(),
         ],
       ),
       bottomNavigationBar: _BottomBar(
@@ -367,58 +369,5 @@ class _Gated extends StatelessWidget {
       return customGate ?? LoginGate(title: title, hint: hint);
     }
     return child;
-  }
-}
-
-/// 抖音原版加号：白底圆角方块，背后红青两层错位
-class _PublishButton extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 52,
-      height: 36,
-      child: Stack(
-        children: [
-          Positioned(
-            left: 0,
-            top: 3,
-            child: Container(
-              width: 46,
-              height: 30,
-              decoration: BoxDecoration(
-                color: AppColors.douyinCyan,
-                borderRadius: BorderRadius.circular(9),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 6,
-            top: 3,
-            child: Container(
-              width: 46,
-              height: 30,
-              decoration: BoxDecoration(
-                color: AppColors.douyinRed,
-                borderRadius: BorderRadius.circular(9),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 3,
-            top: 1,
-            child: Container(
-              width: 46,
-              height: 30,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child:
-                  const Icon(Icons.add_rounded, color: Colors.black, size: 22),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

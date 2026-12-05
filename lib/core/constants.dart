@@ -5,8 +5,8 @@
 class Const {
   Const._();
 
-  static const String appName = '抖影';
-  static const String appSlogan = '记录美好生活 · 第三方版';
+  static const String appName = 'Traces';
+  static const String appSlogan = '看到更多';
 
   /// 单页请求条数
   static const int pageSize = 10;

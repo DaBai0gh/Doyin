@@ -6,7 +6,7 @@ class T {
   T._();
 
   // 间距（4 的倍数）
-  static const double x1 = 4;   // 半格
+  static const double x1 = 4; // 半格
   static const double x2 = 8;
   static const double x3 = 12;
   static const double x4 = 16;

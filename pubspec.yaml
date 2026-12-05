@@ -1,7 +1,7 @@
 name: douying
-description: 抖影 — 第三方抖音客户端（Flutter），沉浸式竖屏短视频，仿抖音交互并优化体验。
+description: Traces — 短视频客户端（Flutter）：沉浸式竖屏、液态玻璃导航。
 publish_to: "none"
-version: 3.7.0+37
+version: 4.0.0+40
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

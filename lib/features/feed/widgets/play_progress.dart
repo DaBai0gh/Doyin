@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../../core/theme/app_colors.dart';
-
 /// 底部进度条。手势区比视觉高度大，手指不用点准。
 class PlayProgress extends StatefulWidget {
   const PlayProgress({super.key, required this.controller});

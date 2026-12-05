@@ -245,7 +245,7 @@ class _FeedListState extends State<_FeedList> {
       return const FeedSkeleton();
     }
     if (videos.isEmpty) {
-      return _FeedEmpty(text: c.error ?? '这里还没有内容，去推荐看看吧', onRetry: c.refresh);
+      return _FeedEmpty(text: _friendly(c.error), onRetry: c.refresh);
     }
 
     return GestureDetector(

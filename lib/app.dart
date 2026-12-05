@@ -45,7 +45,7 @@ class DouyingApp extends StatelessWidget {
         ChangeNotifierProvider<AuthState>(create: (_) => AuthState()..load()),
       ],
       child: MaterialApp(
-        title: '抖影',
+        title: 'Traces',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
         home: const MainShell(),

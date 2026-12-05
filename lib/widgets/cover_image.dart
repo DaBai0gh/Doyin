@@ -13,13 +13,22 @@ class CoverImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (url.isEmpty) return _fallback();
-    return CachedNetworkImage(
-      imageUrl: url,
-      httpHeaders: const {'Referer': 'https://www.douyin.com/'},
-      fit: fit,
-      fadeInDuration: const Duration(milliseconds: 180),
-      placeholder: (_, __) => _skeleton(),
-      errorWidget: (_, __, ___) => _fallback(),
+    final dpr = MediaQuery.of(context).devicePixelRatio;
+    return LayoutBuilder(
+      builder: (context, box) {
+        // 按屏幕实际像素解码，避免把整张大图读进内存
+        final w = box.maxWidth.isFinite ? (box.maxWidth * dpr).round() : null;
+        return CachedNetworkImage(
+          imageUrl: url,
+          httpHeaders: const {'Referer': 'https://www.douyin.com/'},
+          memCacheWidth: w != null && w > 0 ? w : null,
+          maxWidthDiskCache: w != null && w > 0 ? w : null,
+          fit: fit,
+          fadeInDuration: const Duration(milliseconds: 180),
+          placeholder: (_, __) => _skeleton(),
+          errorWidget: (_, __, ___) => _fallback(),
+        );
+      },
     );
   }
 

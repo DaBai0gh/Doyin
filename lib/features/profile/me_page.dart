@@ -22,7 +22,6 @@ class MePage extends StatefulWidget {
 class _MePageState extends State<MePage> {
   User? _user;
   String? _error;
-  bool _loading = false;
   bool _asked = false;
 
   @override
@@ -36,26 +35,17 @@ class _MePageState extends State<MePage> {
   }
 
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    setState(() => _error = null);
     try {
       final u = await context
           .read<DouyinApi>()
           .me()
           .timeout(const Duration(seconds: 20));
       if (!mounted) return;
-      setState(() {
-        _user = u;
-        _loading = false;
-      });
+      setState(() => _user = u);
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = '$e';
-      });
+      setState(() => _error = '$e');
     }
   }
 
