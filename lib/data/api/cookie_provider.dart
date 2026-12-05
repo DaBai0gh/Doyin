@@ -105,7 +105,8 @@ class CookieProvider {
     _booting = true;
     try {
       await vc.setJavaScriptMode(JavaScriptMode.unrestricted);
-      await vc.loadRequest(Uri.parse('https://www.douyin.com/'));
+      // 直接进推荐页；首页默认落在「精选」，不是我们要的 feed
+      await vc.loadRequest(Uri.parse('https://www.douyin.com/?recommend=1'));
       // 轮询直到 ttwid 出现（抖音 JS 生成，通常 2-5 秒）
       for (var i = 0; i < 30; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 500));

@@ -475,6 +475,15 @@ class _ShareTarget extends StatelessWidget {
   }
 }
 
+String _friendly(String? err) {
+  if (err == null) return '这里还没有内容，去推荐看看吧';
+  if (err.contains('404')) return '关注流需要登录后才有内容';
+  if (err.contains('被抖音拒绝')) return '抖音拒绝了这次请求，稍后重试';
+  if (err.contains('网络连接失败')) return '网络不太好，检查一下连接';
+  if (err.contains('cookie')) return '还在准备中，等两秒再试';
+  return err;
+}
+
 class _FeedEmpty extends StatelessWidget {
   const _FeedEmpty({required this.text, required this.onRetry});
 

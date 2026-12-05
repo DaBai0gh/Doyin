@@ -69,7 +69,7 @@ class DouyinIcon extends StatelessWidget {
     final svg = '<svg viewBox="0 0 $vb $vb" xmlns="http://www.w3.org/2000/svg">'
         '<path d="$d" fill="${fill ? '#FFFFFF' : 'none'}" '
         'stroke="${fill ? 'none' : '#FFFFFF'}" '
-        'stroke-width="${vb == 1024 ? 60 : 1.7}" '
+        'stroke-width="${vb == 1024 ? 105 : 2.3}" '
         'stroke-linejoin="round" stroke-linecap="round"/></svg>';
 
     Widget icon = SvgPicture.string(

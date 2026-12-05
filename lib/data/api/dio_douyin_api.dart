@@ -55,13 +55,37 @@ class DioDouyinApi extends DouyinApi {
         'browser_version': '131.0.0.0',
       };
 
-  Future<Map<String, dynamic>> _get(String path, Map<String, dynamic> q) async {
+  Future<Map<String, dynamic>> _get(
+    String path,
+    Map<String, dynamic> q, {
+    String method = 'GET',
+  }) async {
+    try {
+      return await _getInner(path, q, method: method);
+    } on DioException catch (e) {
+      // 把 Dio 的原始异常翻译成人话
+      final code = e.response?.statusCode;
+      throw DouyinException(switch (code) {
+        404 => '接口不存在（$path）',
+        403 => '被抖音拒绝访问（403）',
+        429 => '请求太频繁，等会儿再试',
+        null => '网络连接失败，检查一下网络',
+        _ => '请求失败（HTTP $code）',
+      });
+    }
+  }
+
+  Future<Map<String, dynamic>> _getInner(
+    String path,
+    Map<String, dynamic> q, {
+    String method = 'GET',
+  }) async {
     final ready = await _cookies.ensureReady();
     if (!ready) {
       throw DouyinException('还没拿到抖音 cookie（${_cookies.statusText}）');
     }
     try {
-      return await _getDirect(path, q);
+      return await _getDirect(path, q, method: method);
     } on DouyinException catch (e) {
       // 被风控拦（不是 JSON）或返回异常 → 退回页面内 XHR，指纹一致
       if (!e.message.contains('不是 JSON') &&
@@ -82,11 +106,15 @@ class DioDouyinApi extends DouyinApi {
   }
 
   Future<Map<String, dynamic>> _getDirect(
-      String path, Map<String, dynamic> q) async {
-    final res = await _dio.get<dynamic>(
+    String path,
+    Map<String, dynamic> q, {
+    String method = 'GET',
+  }) async {
+    final res = await _dio.request<dynamic>(
       path,
       queryParameters: {..._base(), ...q},
       options: Options(
+        method: method,
         headers: {'Cookie': _cookies.cookie},
         responseType: ResponseType.plain,
       ),
@@ -127,12 +155,16 @@ class DioDouyinApi extends DouyinApi {
     int count = Const.pageSize,
   }) async {
     if (type == FeedType.following) {
-      final j = await _get('/aweme/v1/web/feed/follow/', {
-        'count': count,
-        'max_cursor': cursor ?? 0,
-        'min_cursor': 0,
-        'pull_type': 1,
-      });
+      final j = await _get(
+        '/aweme/v1/web/feed/follow/',
+        {
+          'count': count,
+          'max_cursor': cursor ?? 0,
+          'min_cursor': 0,
+          'pull_type': 1,
+        },
+        method: 'POST',
+      );
       return _videos(j, 'max_cursor');
     }
     // 游客态每次只回 2~6 条，靠 refresh_index 递增拿新的
@@ -331,8 +363,10 @@ class DioDouyinApi extends DouyinApi {
 
   @override
   Future<User> me() async {
-    final j = await _get('/aweme/v1/web/im/user/info/', {});
-    return Raw.user(j['user']);
+    final j = await _get('/aweme/v1/web/user/profile/self/', {});
+    final u = j['user'];
+    if (u == null) throw DouyinException('没拿到自己的资料');
+    return Raw.user(u);
   }
 
   @override
