@@ -246,12 +246,16 @@ class DioDouyinApi extends DouyinApi {
 
   @override
   Future<PageResult<Comment>> comments(String awemeId, {String? cursor}) async {
-    final j = await _get('/aweme/v1/web/comment/list/', {
-      'aweme_id': awemeId,
-      'cursor': cursor ?? 0,
-      'count': 20,
-      'item_type': 0,
-    });
+    final j = await _get(
+      '/aweme/v1/web/comment/list/',
+      {
+        'aweme_id': awemeId,
+        'cursor': cursor ?? 0,
+        'count': 20,
+        'item_type': 0,
+      },
+      method: 'POST',
+    );
     return PageResult(
       items: _l(j['comments']).map(Raw.comment).toList(),
       cursor: j['cursor']?.toString(),
@@ -262,12 +266,16 @@ class DioDouyinApi extends DouyinApi {
   @override
   Future<PageResult<Comment>> replies(String awemeId, String commentId,
       {String? cursor}) async {
-    final j = await _get('/aweme/v1/web/comment/list/reply/', {
-      'item_id': awemeId,
-      'comment_id': commentId,
-      'cursor': cursor ?? 0,
-      'count': 20,
-    });
+    final j = await _get(
+      '/aweme/v1/web/comment/list/reply/',
+      {
+        'item_id': awemeId,
+        'comment_id': commentId,
+        'cursor': cursor ?? 0,
+        'count': 20,
+      },
+      method: 'POST',
+    );
     return PageResult(
       items: _l(j['comments']).map(Raw.comment).toList(),
       cursor: j['cursor']?.toString(),

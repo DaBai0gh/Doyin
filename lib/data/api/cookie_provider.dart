@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../local/local_store.dart';
 import 'device_bridge.dart';
 
 /// App 内的「桥」：一个隐藏 WebView 停在 douyin.com 上跑 JS，
@@ -95,6 +96,27 @@ class CookieProvider {
     });
   }
 
+  static const _kCookieCache = 'cookie_cache';
+
+  /// 启动时先吃缓存，避免每次等 WebView 跑 3~5 秒
+  Future<void> loadCached() async {
+    if (_cookie.isNotEmpty) return;
+    try {
+      final cached = await LocalStore.instance.getText(_kCookieCache);
+      if (cached != null && cached.contains('ttwid=')) {
+        _cookie = cached;
+        if (!_ready.isCompleted) _ready.complete();
+        debugPrint('[cookie] 用缓存的，秒开');
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveCache() async {
+    try {
+      await LocalStore.instance.setText(_kCookieCache, _cookie);
+    } catch (_) {}
+  }
+
   Future<void> bootstrap() async {
     if (_booting || _ready.isCompleted) return;
     final vc = _vc;
@@ -114,6 +136,7 @@ class CookieProvider {
         final c = await DeviceBridge.cookie('https://www.douyin.com');
         if (c.contains('ttwid=') && c.contains('__ac_signature=')) {
           _cookie = c;
+          await _saveCache();
           await _snapshotPage(vc);
           if (!_ready.isCompleted) _ready.complete();
           debugPrint('[cookie] ready, ${c.split(';').length} 项');
@@ -125,6 +148,7 @@ class CookieProvider {
       await _snapshotPage(vc);
       if (c.contains('ttwid=')) {
         _cookie = c;
+        await _saveCache();
         if (!_ready.isCompleted) _ready.complete();
         return;
       }
@@ -159,6 +183,7 @@ class CookieProvider {
       if (c.contains('ttwid=')) {
         _cookie = c;
         _error = null;
+        await _saveCache();
         if (!_ready.isCompleted) _ready.complete();
         return true;
       }
