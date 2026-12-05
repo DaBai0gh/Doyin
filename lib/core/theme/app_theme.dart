@@ -1,8 +1,40 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import '../../widgets/app_icon.dart';
+
+/// iOS 式横向推入 + 淡入。自己实现而不依赖 SDK 里的
+/// CupertinoPageTransitionsBuilder：它在不同 Flutter 版本里归属的库不一样。
+class _SlideFadeTransitionsBuilder extends PageTransitionsBuilder {
+  const _SlideFadeTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    const curve = Curves.easeOutCubic;
+    final slide = Tween<Offset>(
+      begin: const Offset(1, 0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: animation, curve: curve));
+    final fade = CurvedAnimation(parent: animation, curve: Curves.easeOut);
+    final pushBack = Tween<Offset>(
+      begin: Offset.zero,
+      end: const Offset(-0.28, 0),
+    ).animate(CurvedAnimation(parent: secondaryAnimation, curve: curve));
+    return SlideTransition(
+      position: pushBack,
+      child: SlideTransition(
+        position: slide,
+        child: FadeTransition(opacity: fade, child: child),
+      ),
+    );
+  }
+}
 
 class AppTheme {
   AppTheme._();
@@ -46,8 +78,8 @@ class AppTheme {
       // 全平台统一 iOS 式转场：支持从屏幕左缘右滑返回
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android: _SlideFadeTransitionsBuilder(),
+          TargetPlatform.iOS: _SlideFadeTransitionsBuilder(),
         },
       ),
       appBarTheme: const AppBarTheme(

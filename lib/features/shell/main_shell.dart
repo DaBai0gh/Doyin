@@ -12,6 +12,7 @@ import '../../widgets/login_pages.dart';
 import '../../widgets/traces_loader.dart';
 import '../../widgets/app_icon.dart';
 import '../../core/theme/navigation_metrics.dart';
+import '../../widgets/liquid_glass.dart';
 import '../friends/friends_page.dart';
 import '../feed/feed_page.dart';
 import '../messages/messages_page.dart';
@@ -113,11 +114,17 @@ class _MainShellState extends State<MainShell> {
 }
 
 class TracesNavigationBar extends StatefulWidget {
-  const TracesNavigationBar(
-      {required this.index, required this.unread, required this.onTap});
+  const TracesNavigationBar({
+    super.key,
+    required this.index,
+    required this.unread,
+    required this.onTap,
+  });
+
   final int index;
   final int unread;
   final ValueChanged<int> onTap;
+
   @override
   State<TracesNavigationBar> createState() => _TracesNavigationBarState();
 }
@@ -125,180 +132,197 @@ class TracesNavigationBar extends StatefulWidget {
 class _TracesNavigationBarState extends State<TracesNavigationBar> {
   static const _slots = [0, 1, 3, 4];
   static const _labels = ['首页', '朋友', '消息', '我'];
+
   int? _preview;
+  double? _finger; // 长按拖动时手指相对导航条的横向位置 0..1
 
   void _dragTo(double x, double width) {
-    final slot = (x / (width / 4)).floor().clamp(0, 3);
-    if (_preview == _slots[slot]) return;
-    HapticFeedback.selectionClick();
-    setState(() => _preview = _slots[slot]);
+    if (width <= 0) return;
+    final ratio = (x / width).clamp(0.0, 1.0);
+    final slot = (ratio * 4).floor().clamp(0, 3);
+    final changed = _preview != _slots[slot];
+    setState(() {
+      _finger = ratio;
+      _preview = _slots[slot];
+    });
+    if (changed) HapticFeedback.selectionClick();
+  }
+
+  void _endDrag() {
+    final next = _preview;
+    setState(() {
+      _preview = null;
+      _finger = null;
+    });
+    if (next != null) widget.onTap(next);
   }
 
   @override
   Widget build(BuildContext context) {
-    final active = _slots.indexOf(_preview ?? widget.index);
+    final activeSlot = _slots.indexOf(_preview ?? widget.index);
     final height = NavigationMetrics.barHeight(context);
-    final reduced = MediaQuery.of(context).disableAnimations;
-    final contrast = MediaQuery.of(context).highContrast;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final highContrast = MediaQuery.of(context).highContrast;
+    const gutter = 12.0;
+
     return Padding(
-      padding:
-          EdgeInsets.fromLTRB(12, 0, 12, NavigationMetrics.safeBottom(context)),
+      padding: EdgeInsets.fromLTRB(
+          gutter, 0, gutter, NavigationMetrics.safeBottom(context)),
       child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Row(children: [
-              Expanded(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: SizedBox(
+            height: height,
+            child: Row(
+              children: [
+                Expanded(
                   child: LayoutBuilder(
-                      builder: (context, box) => GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onLongPressStart: (d) =>
-                                _dragTo(d.localPosition.dx, box.maxWidth),
-                            onLongPressMoveUpdate: (d) =>
-                                _dragTo(d.localPosition.dx, box.maxWidth),
-                            onLongPressCancel: () =>
-                                setState(() => _preview = null),
-                            onLongPressEnd: (_) {
-                              final next = _preview;
-                              setState(() => _preview = null);
-                              if (next != null) widget.onTap(next);
-                            },
-                            child: _Glass(
-                                height: height,
-                                child: Stack(children: [
-                                  AnimatedPositioned(
-                                    duration: reduced
-                                        ? Duration.zero
-                                        : const Duration(milliseconds: 220),
-                                    curve: Curves.easeOutCubic,
-                                    left: active * box.maxWidth / 4 + 5,
-                                    top: 5,
-                                    bottom: 5,
-                                    width: box.maxWidth / 4 - 10,
-                                    child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                            color: contrast
-                                                ? Colors.white
-                                                : Colors.white.withOpacity(
-                                                    _preview != null
-                                                        ? 0.16
-                                                        : 0.10),
-                                            borderRadius: BorderRadius.circular(
-                                                height / 2),
-                                            border: Border.all(
-                                                color: Colors.white
-                                                    .withOpacity(0.25),
-                                                width: 0.6))),
-                                  ),
-                                  Row(children: [
-                                    for (var i = 0; i < 4; i++)
-                                      Expanded(
-                                          child: Semantics(
+                    builder: (context, box) {
+                      final slotWidth = box.maxWidth / 4;
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onLongPressStart: (d) =>
+                            _dragTo(d.localPosition.dx, box.maxWidth),
+                        onLongPressMoveUpdate: (d) =>
+                            _dragTo(d.localPosition.dx, box.maxWidth),
+                        onLongPressCancel: () => setState(() {
+                          _preview = null;
+                          _finger = null;
+                        }),
+                        onLongPressEnd: (_) => _endDrag(),
+                        child: LiquidGlassSurface(
+                          radius: height / 2,
+                          blur: 22,
+                          specular:
+                              _finger == null ? null : Offset(_finger!, .42),
+                          child: Stack(
+                            children: [
+                              AnimatedPositioned(
+                                duration: reduceMotion
+                                    ? Duration.zero
+                                    : Duration(
+                                        milliseconds:
+                                            _preview == null ? 260 : 90),
+                                curve: _preview == null
+                                    ? Curves.easeOutBack
+                                    : Curves.easeOut,
+                                left: activeSlot * slotWidth,
+                                width: slotWidth,
+                                top: 0,
+                                bottom: 0,
+                                child: LiquidGlassDroplet(
+                                  width: slotWidth - 14,
+                                  height: height - 14,
+                                  stretch: _preview == null ? 0 : .8,
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  for (var i = 0; i < 4; i++)
+                                    Expanded(
+                                      child: Semantics(
                                         label: _labels[i],
                                         button: true,
-                                        selected: active == i,
+                                        selected: activeSlot == i,
                                         child: InkWell(
                                           borderRadius:
                                               BorderRadius.circular(height / 2),
                                           onTap: () => widget.onTap(_slots[i]),
                                           child: SizedBox(
-                                              height: height,
-                                              child: Center(
-                                                  child: Stack(
-                                                      clipBehavior: Clip.none,
-                                                      children: [
-                                                    Text(_labels[i],
-                                                        style: TextStyle(
-                                                            fontSize: 14,
-                                                            fontWeight:
-                                                                active == i
-                                                                    ? FontWeight
-                                                                        .w700
-                                                                    : FontWeight
-                                                                        .w500,
-                                                            color: contrast &&
-                                                                    active == i
-                                                                ? Colors.black
-                                                                : Colors
-                                                                    .white)),
-                                                    if (i == 2 &&
-                                                        widget.unread > 0)
-                                                      Positioned(
-                                                          top: -5,
-                                                          right: -10,
-                                                          child: Semantics(
-                                                              label:
-                                                                  '${widget.unread}条未读消息',
-                                                              child: Container(
-                                                                  width: 7,
-                                                                  height: 7,
-                                                                  decoration: const BoxDecoration(
-                                                                      color: AppColors
-                                                                          .douyinRed,
-                                                                      shape: BoxShape
-                                                                          .circle)))),
-                                                  ]))),
+                                            height: height,
+                                            child: Center(
+                                              child: Stack(
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  Text(
+                                                    _labels[i],
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      letterSpacing: .2,
+                                                      fontWeight:
+                                                          activeSlot == i
+                                                              ? FontWeight.w700
+                                                              : FontWeight.w500,
+                                                      color: highContrast &&
+                                                              activeSlot == i
+                                                          ? Colors.black
+                                                          : Colors.white,
+                                                      shadows: highContrast
+                                                          ? null
+                                                          : const [
+                                                              Shadow(
+                                                                blurRadius: 6,
+                                                                color: Color(
+                                                                    0x66000000),
+                                                              )
+                                                            ],
+                                                    ),
+                                                  ),
+                                                  if (i == 2 &&
+                                                      widget.unread > 0)
+                                                    Positioned(
+                                                      top: -4,
+                                                      right: -9,
+                                                      child: Semantics(
+                                                        label:
+                                                            '${widget.unread}条未读消息',
+                                                        child: Container(
+                                                          width: 7,
+                                                          height: 7,
+                                                          decoration:
+                                                              const BoxDecoration(
+                                                            color: AppColors
+                                                                .douyinRed,
+                                                            shape:
+                                                                BoxShape.circle,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                      )),
-                                  ]),
-                                ])),
-                          ))),
-              const SizedBox(width: 10),
-              Semantics(
-                label: '发布作品',
-                button: true,
-                child: _Glass(
-                    height: height,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Semantics(
+                  label: '发布作品',
+                  button: true,
+                  child: SizedBox(
                     width: height,
-                    child: InkWell(
-                        borderRadius: BorderRadius.circular(height / 2),
+                    height: height,
+                    child: LiquidGlassSurface(
+                      radius: height / 2,
+                      blur: 18,
+                      tint: AppColors.douyinRed,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
                         onTap: () => widget.onTap(2),
-                        child: SizedBox.expand(
-                            child: Center(
-                                child: const AppIcon(AppIcons.add_rounded,
-                                    size: 26))))),
-              ),
-            ]),
-          )),
+                        child: const Center(
+                          child: AppIcon(AppIcons.add_rounded, size: 26),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
-  }
-}
-
-/// Flutter 对系统玻璃材质的近似，仅用于浮动功能层。
-class _Glass extends StatelessWidget {
-  const _Glass({required this.child, required this.height, this.width});
-  final Widget child;
-  final double height;
-  final double? width;
-  @override
-  Widget build(BuildContext context) {
-    final contrast = MediaQuery.of(context).highContrast;
-    final radius = BorderRadius.circular(height / 2);
-    final surface = DecoratedBox(
-      decoration: BoxDecoration(
-          color: contrast ? const Color(0xFF202024) : const Color(0x66202024),
-          borderRadius: radius,
-          gradient: contrast
-              ? null
-              : const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xCC202024), Color(0xBB17171B)]),
-          border: Border.all(
-              color: contrast ? Colors.white : const Color(0x55FFFFFF),
-              width: contrast ? 1.2 : 0.7)),
-      child: Material(type: MaterialType.transparency, child: child),
-    );
-    return SizedBox(
-        width: width,
-        height: height,
-        child: ClipRRect(
-            borderRadius: radius,
-            child: contrast
-                ? surface
-                : BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                    child: surface)));
   }
 }
 
