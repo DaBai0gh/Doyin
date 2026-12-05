@@ -25,7 +25,6 @@ class DioDouyinApi extends DouyinApi {
             'Referer': 'https://www.douyin.com/',
             'Accept': 'application/json, text/plain, */*',
             'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
-            'Accept-Encoding': 'gzip, deflate, br',
             'Connection': 'keep-alive',
             'Origin': 'https://www.douyin.com',
             'Sec-Fetch-Dest': 'empty',

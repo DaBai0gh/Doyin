@@ -38,6 +38,10 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
       _running = true;
     });
 
+    // 0) 先把 cookie 同步到位，否则后面读到的都是空
+    final syncOk = await CookieProvider.instance.ensureReady();
+    _add('同步 Cookie', syncOk ? '✅ 已拿到 ttwid' : '❌ 失败');
+
     // 1) 引擎
     _add('Cookie 就绪', CookieProvider.instance.isReady ? '✅ 是' : '❌ 否');
     _add(
@@ -88,10 +92,6 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     _add('WebView 包', '${wv['webviewPackage'] ?? '?'}');
     _add('WebView 版本', '${wv['webviewVersion'] ?? '?'}');
     _add('接受 Cookie', '${wv['acceptCookie'] ?? '?'}');
-
-    // 2.8) 强制同步一次 cookie
-    final ok = await CookieProvider.instance.ensureReady();
-    _add('同步结果', ok ? '✅ 已拿到 ttwid' : '❌ 拿不到，WebView 可能没加载页面');
 
     // 3) 测试请求：热榜
     try {
