@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -85,7 +86,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _Section('本地数据'),
           ListTile(
-            leading: const Icon(Icons.history, size: 20),
+            leading: const AppIcon(AppIcons.history, size: 20),
             title: const Text('观看历史', style: TextStyle(fontSize: 14)),
             subtitle: Text('$_historyCount 条',
                 style: const TextStyle(
@@ -101,7 +102,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.edit_note, size: 20),
+            leading: const AppIcon(AppIcons.edit_note, size: 20),
             title: const Text('草稿箱', style: TextStyle(fontSize: 14)),
             subtitle: Text('$_draftCount 条',
                 style: const TextStyle(
@@ -118,13 +119,13 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _Section('账号'),
           ListTile(
-            leading: const Icon(Icons.login_rounded, size: 20),
+            leading: const AppIcon(AppIcons.login_rounded, size: 20),
             title: const Text('登录抖音', style: TextStyle(fontSize: 14)),
             subtitle: const Text('App 内打开网页版，扫码或手机号，登录后把 cookie 同步给桥',
                 style:
                     TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
-            trailing:
-                const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+            trailing: const AppIcon(AppIcons.chevron_right,
+                color: AppColors.textTertiary),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => const DouyinLoginPage(),
@@ -133,7 +134,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _Section('数据源'),
           ListTile(
-            leading: const Icon(Icons.cable, size: 20),
+            leading: const AppIcon(AppIcons.cable, size: 20),
             title: const Text('当前模式', style: TextStyle(fontSize: 14)),
             subtitle: Text('$_modeLabel · $_endpoint',
                 style: const TextStyle(
@@ -149,7 +150,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.dns_outlined, size: 20),
+            leading: const AppIcon(AppIcons.dns_outlined, size: 20),
             title: const Text('切到真实数据'),
             subtitle: const Text(
               '改 lib/core/env.dart 的 mode 为 bridge，并让 tools/douyin-bridge 跑起来',
@@ -161,7 +162,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _Section('外观'),
           const ListTile(
-            leading: Icon(Icons.palette_outlined, size: 20),
+            leading: AppIcon(AppIcons.palette_outlined, size: 20),
             title: Text('主题', style: TextStyle(fontSize: 14)),
             subtitle: Text('墨影（深墨绿 + 薄荷绿 + 琥珀）',
                 style:
@@ -169,32 +170,32 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _Section('排查'),
           ListTile(
-            leading: const Icon(Icons.monitor_heart_outlined, size: 20),
+            leading: const AppIcon(AppIcons.monitor_heart_outlined, size: 20),
             title: const Text('连接诊断', style: TextStyle(fontSize: 14)),
             subtitle: const Text('刷不出视频时点这里，看是引擎、cookie 还是接口的问题',
                 style:
                     TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
-            trailing:
-                const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+            trailing: const AppIcon(AppIcons.chevron_right,
+                color: AppColors.textTertiary),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const DiagnosticsPage()),
             ),
           ),
           _Section('关于'),
           ListTile(
-            leading: const Icon(Icons.info_outline, size: 20),
+            leading: const AppIcon(AppIcons.info_outline, size: 20),
             title: const Text('版本', style: TextStyle(fontSize: 14)),
             subtitle: const Text('${Const.appName} v1.2 · 第三方客户端',
                 style:
                     TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
           ),
           ListTile(
-            leading: const Icon(Icons.code, size: 20),
+            leading: const AppIcon(AppIcons.code, size: 20),
             title: const Text('源码'),
             subtitle: const Text('github.com/DaBai0gh/Doyin',
                 style:
                     TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
-            trailing: const Icon(Icons.copy, size: 16),
+            trailing: const AppIcon(AppIcons.copy, size: 16),
             onTap: () {
               Clipboard.setData(
                 const ClipboardData(text: 'https://github.com/DaBai0gh/Doyin'),

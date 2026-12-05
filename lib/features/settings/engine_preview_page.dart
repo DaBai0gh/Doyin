@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -66,7 +67,7 @@ class _EnginePreviewPageState extends State<EnginePreviewPage> {
         title: const Text('引擎页面（诊断用）'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, size: 20),
+            icon: const AppIcon(AppIcons.refresh, size: 20),
             onPressed: () => _vc.reload(),
           ),
         ],

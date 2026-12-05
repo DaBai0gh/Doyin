@@ -12,25 +12,38 @@ class MessageController extends ChangeNotifier {
   final List<Conversation> conversations = [];
   final List<NotificationItem> notices = [];
   bool loading = false;
+  String? conversationError;
+  String? noticeError;
 
   int get unreadTotal =>
       conversations.fold(0, (s, c) => s + c.unread) +
       notices.where((n) => n.unread).length;
 
   Future<void> load() async {
+    if (loading) return;
     loading = true;
+    conversationError = null;
+    noticeError = null;
     notifyListeners();
     try {
-      final page = await api.conversations();
-      conversations
-        ..clear()
-        ..addAll(page.items);
-      final ns = await api.notifications();
-      notices
-        ..clear()
-        ..addAll(ns);
-    } catch (_) {
-      // 静默
+      try {
+        final page =
+            await api.conversations().timeout(const Duration(seconds: 20));
+        conversations
+          ..clear()
+          ..addAll(page.items);
+      } catch (_) {
+        conversationError = '私信加载失败，请刷新或重新登录';
+      }
+      try {
+        final ns =
+            await api.notifications().timeout(const Duration(seconds: 20));
+        notices
+          ..clear()
+          ..addAll(ns);
+      } catch (_) {
+        noticeError = '互动通知加载失败，请刷新或重新登录';
+      }
     } finally {
       loading = false;
       notifyListeners();

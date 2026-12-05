@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -116,7 +117,7 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
         title: Text(_hint, style: const TextStyle(fontSize: 14)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, size: 20),
+            icon: const AppIcon(AppIcons.refresh, size: 20),
             tooltip: '重新打开登录框',
             onPressed: () {
               _clicked = false;
@@ -124,7 +125,7 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.check, size: 20),
+            icon: const AppIcon(AppIcons.check, size: 20),
             tooltip: '我已登录',
             onPressed: _check,
           ),
@@ -158,7 +159,7 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.qr_code_2,
+                    const AppIcon(AppIcons.qr_code_2,
                         size: 18, color: AppColors.textSecondary),
                     const SizedBox(width: T.x2),
                     const Expanded(

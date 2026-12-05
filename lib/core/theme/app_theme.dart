@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
+import '../../widgets/app_icon.dart';
 
 class AppTheme {
   AppTheme._();
@@ -34,6 +35,13 @@ class AppTheme {
       brightness: Brightness.dark,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.bg,
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) =>
+            const AppIcon(AppIcons.arrow_back_ios_new),
+        closeButtonIconBuilder: (_) => const AppIcon(AppIcons.close),
+        drawerButtonIconBuilder: (_) => const AppIcon(AppIcons.menu),
+        endDrawerButtonIconBuilder: (_) => const AppIcon(AppIcons.menu),
+      ),
       splashFactory: InkSparkle.splashFactory,
       // 全平台统一 iOS 式转场：支持从屏幕左缘右滑返回
       pageTransitionsTheme: const PageTransitionsTheme(

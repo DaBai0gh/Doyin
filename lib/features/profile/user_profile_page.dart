@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -94,8 +95,8 @@ class _ProfileBodyState extends State<_ProfileBody> {
                     automaticallyImplyLeading: widget.showBack,
                     leading: widget.showBack
                         ? IconButton(
-                            icon: const Icon(
-                              Icons.arrow_back_ios_new,
+                            icon: const AppIcon(
+                              AppIcons.arrow_back_ios_new,
                               size: 18,
                             ),
                             onPressed: () => Navigator.of(context).pop(),
@@ -104,7 +105,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
                     actions: [
                       if (!widget.showBack)
                         IconButton(
-                          icon: const Icon(Icons.edit_outlined, size: 20),
+                          icon: const AppIcon(AppIcons.edit_outlined, size: 20),
                           tooltip: '编辑资料',
                           onPressed: () async {
                             final saved =
@@ -117,11 +118,11 @@ class _ProfileBodyState extends State<_ProfileBody> {
                           },
                         ),
                       const IconButton(
-                        icon: Icon(Icons.ios_share, size: 20),
+                        icon: AppIcon(AppIcons.ios_share, size: 20),
                         onPressed: null,
                       ),
                       const IconButton(
-                        icon: Icon(Icons.more_horiz),
+                        icon: AppIcon(AppIcons.more_horiz),
                         onPressed: null,
                       ),
                     ],
@@ -226,7 +227,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
                       child: SizedBox(
                         height: 220,
                         child: EmptyState(
-                          icon: Icons.videocam_off_outlined,
+                          icon: AppIcons.videocam_off_outlined,
                           text: '这里还没有作品',
                         ),
                       ),
@@ -429,7 +430,8 @@ class _GridTile extends StatelessWidget {
             bottom: 5,
             child: Row(
               children: [
-                const Icon(Icons.play_arrow, size: 13, color: Colors.white),
+                const AppIcon(AppIcons.play_arrow,
+                    size: 13, color: Colors.white),
                 Text(
                   Fmt.count(video.playCount),
                   style: const TextStyle(fontSize: 11, color: Colors.white),

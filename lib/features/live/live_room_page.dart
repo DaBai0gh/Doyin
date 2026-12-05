@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
@@ -137,7 +138,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
               top: MediaQuery.of(context).padding.top + 6,
               left: 6,
               child: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new,
+                icon: const AppIcon(AppIcons.arrow_back_ios_new,
                     color: Colors.white, size: 20),
                 onPressed: () => Navigator.of(context).pop(),
               ),

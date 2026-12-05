@@ -1,3 +1,4 @@
+import 'app_icon.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
@@ -43,8 +44,8 @@ class CoverImage extends StatelessWidget {
           ),
         ),
         alignment: Alignment.center,
-        child: const Icon(
-          Icons.movie_outlined,
+        child: const AppIcon(
+          AppIcons.movie_outlined,
           color: AppColors.textTertiary,
           size: 34,
         ),

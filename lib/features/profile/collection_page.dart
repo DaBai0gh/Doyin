@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -84,7 +85,7 @@ class _CollectionPageState extends State<CollectionPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       EmptyState(
-                        icon: Icons.star_border,
+                        icon: AppIcons.star_border,
                         text: _error != null ? '加载失败' : '还没有收藏的视频',
                       ),
                       const SizedBox(height: 12),
@@ -137,7 +138,7 @@ class _CollectionPageState extends State<CollectionPage> {
                               bottom: 5,
                               child: Row(
                                 children: [
-                                  const Icon(Icons.play_arrow_rounded,
+                                  const AppIcon(AppIcons.play_arrow_rounded,
                                       size: 13, color: Colors.white),
                                   const SizedBox(width: 2),
                                   Text(

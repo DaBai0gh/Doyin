@@ -1,305 +1,340 @@
+import 'app_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
-import '../core/theme/tokens.dart';
 import '../features/auth/douyin_login_page.dart';
+import '../features/profile/local_list_page.dart';
+import '../features/settings/settings_page.dart';
 
 void _openLogin(BuildContext context) => Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const DouyinLoginPage()),
     );
 
-/// 「我的」未登录：照抖音个人主页的骨架来——头像位 + 点击登录 + 数据栏 + 四个 tab
+/// 未登录展示缺失状态，不把未知的账号统计写成 0。
 class MeLoginPage extends StatelessWidget {
   const MeLoginPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.bg,
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 顶部标题
-            const Padding(
-              padding: EdgeInsets.fromLTRB(T.x4, T.x3, T.x4, 0),
-              child: Row(
-                children: [
-                  Icon(Icons.menu, size: 24, color: Colors.white),
-                  Spacer(),
-                  Text('我的',
-                      style:
-                          TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-                  Spacer(),
-                  SizedBox(width: 24),
-                ],
-              ),
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text('我',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+        actions: [
+          IconButton(
+            tooltip: '设置',
+            icon: const AppIcon(AppIcons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsPage()),
             ),
-            const SizedBox(height: T.x5),
-            // 头像 + 点击登录
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: T.x4),
-              child: GestureDetector(
-                onTap: () => _openLogin(context),
-                behavior: HitTestBehavior.opaque,
-                child: Row(
-                  children: [
-                    Container(
-                      width: 82,
-                      height: 82,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.08),
-                        border:
-                            Border.all(color: Colors.white.withOpacity(0.12)),
-                      ),
-                      child: const Icon(Icons.person,
-                          size: 40, color: Colors.white38),
-                    ),
-                    const SizedBox(width: T.x3),
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('点击登录',
-                            style: TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w700)),
-                        SizedBox(height: 6),
-                        Text('登录后看作品、发视频、收消息',
-                            style: TextStyle(
-                                fontSize: 12, color: AppColors.textTertiary)),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: T.x4),
-            // 数据栏
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: T.x4),
-              child: Row(
-                children: [
-                  _Stat(num: '0', label: '关注'),
-                  _Stat(num: '0', label: '粉丝'),
-                  _Stat(num: '0', label: '获赞'),
-                ],
-              ),
-            ),
-            const SizedBox(height: T.x3),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: T.x4),
-              child: Text('登录后展示简介',
-                  style:
-                      TextStyle(fontSize: 12.5, color: AppColors.textTertiary)),
-            ),
-            const SizedBox(height: T.x4),
-            // 四个 tab
-            Container(
-              decoration: const BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: AppColors.divider, width: 0.6),
-                  bottom: BorderSide(color: AppColors.divider, width: 0.6),
-                ),
-              ),
-              child: Row(
-                children: ['作品', '私密', '喜欢', '收藏']
-                    .map((e) => Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 13),
-                            child: Center(
-                              child: Text(e,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: e == '作品'
-                                        ? FontWeight.w700
-                                        : FontWeight.w400,
-                                    color: e == '作品'
-                                        ? Colors.white
-                                        : AppColors.textTertiary,
-                                  )),
-                            ),
-                          ),
-                        ))
-                    .toList(),
-              ),
-            ),
-            // 空态
-            Expanded(
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.videocam_outlined,
-                        size: 46, color: Colors.white.withOpacity(0.16)),
-                    const SizedBox(height: 12),
-                    const Text('登录后展示你的作品',
-                        style: TextStyle(
-                            fontSize: 12.5, color: AppColors.textTertiary)),
-                    const SizedBox(height: 16),
-                    _RedButton(text: '登录抖音', onTap: () => _openLogin(context)),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.num, required this.label});
-  final String num;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: T.x5),
-      child: Row(
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
         children: [
-          Text(num,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          const SizedBox(width: 4),
-          Text(label,
-              style:
-                  const TextStyle(fontSize: 12, color: AppColors.textTertiary)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Semantics(
+                label: '登录抖音账号',
+                button: true,
+                child: InkWell(
+                  onTap: () => _openLogin(context),
+                  borderRadius: BorderRadius.circular(44),
+                  child: Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.surface,
+                      border: Border.all(color: AppColors.divider),
+                    ),
+                    child: const AppIcon(AppIcons.person_outline,
+                        size: 36, color: AppColors.textSecondary),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('还未登录',
+                        style: TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.w700)),
+                    SizedBox(height: 6),
+                    Text('登录后查看你的作品和收藏',
+                        style: TextStyle(
+                            fontSize: 14,
+                            height: 1.5,
+                            color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 28),
+          const Row(
+            children: [
+              _UnknownStat(label: '关注'),
+              _UnknownStat(label: '粉丝'),
+              _UnknownStat(label: '获赞'),
+            ],
+          ),
+          const SizedBox(height: 24),
+          _LoginButton(onPressed: () => _openLogin(context)),
+          const SizedBox(height: 28),
+          const Divider(height: 1),
+          const SizedBox(height: 20),
+          const Text('本地记录',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          _LocalRow(
+            icon: AppIcons.history,
+            title: '观看历史',
+            subtitle: '无需登录，也能找到看过的视频',
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const LocalListPage(drafts: false))),
+          ),
+          _LocalRow(
+            icon: AppIcons.drafts_outlined,
+            title: '草稿箱',
+            subtitle: '保存在这台设备上的草稿',
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const LocalListPage(drafts: true))),
+          ),
+          const SizedBox(height: 28),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('先看视频，再决定',
+                    style:
+                        TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                SizedBox(height: 8),
+                Text('推荐视频无需登录。点赞、关注和账号内容在登录后使用。',
+                    style: TextStyle(
+                        fontSize: 14,
+                        height: 1.6,
+                        color: AppColors.textSecondary)),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// 「消息」未登录：照抖音消息页——分类入口 + 底部登录提示
-class MessagesLoginPage extends StatelessWidget {
-  const MessagesLoginPage({super.key});
-
-  static const _entries = [
-    (Icons.favorite_rounded, '互动消息', Color(0xFFFF5A7E)),
-    (Icons.person_add_alt_1_rounded, '新粉丝', Color(0xFF25F4EE)),
-    (Icons.mode_comment_rounded, '评论和@', Color(0xFF7FB3FF)),
-    (Icons.chat_bubble_rounded, '私信', Color(0xFFFFB020)),
-  ];
+class _UnknownStat extends StatelessWidget {
+  const _UnknownStat({required this.label});
+  final String label;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.bg,
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(T.x4, T.x3, T.x4, T.x2),
-              child: Text('消息',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-            ),
-            // 分类卡片
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: T.x4),
-              child: Row(
-                children: _entries
-                    .map((e) => Expanded(
-                          child: GestureDetector(
-                            onTap: () => _openLogin(context),
-                            behavior: HitTestBehavior.opaque,
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 50,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    color: e.$3.withOpacity(0.14),
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Icon(e.$1, size: 24, color: e.$3),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(e.$2,
-                                    style: const TextStyle(
-                                        fontSize: 11,
-                                        color: AppColors.textSecondary)),
-                              ],
-                            ),
-                          ),
-                        ))
-                    .toList(),
-              ),
-            ),
-            const SizedBox(height: T.x5),
-            const Divider(height: 0.6),
-            Expanded(
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.06),
-                        border:
-                            Border.all(color: Colors.white.withOpacity(0.1)),
-                      ),
-                      child: const Icon(Icons.chat_bubble_outline,
-                          size: 30, color: Colors.white38),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text('登录后查看消息',
-                        style: TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
-                    const Text('私信、评论、点赞都在这儿',
-                        style: TextStyle(
-                            fontSize: 12, color: AppColors.textTertiary)),
-                    const SizedBox(height: 20),
-                    _RedButton(text: '登录抖音', onTap: () => _openLogin(context)),
-                  ],
-                ),
-              ),
-            ),
-          ],
+  Widget build(BuildContext context) => Expanded(
+        child: Semantics(
+          label: '$label，登录后显示',
+          excludeSemantics: true,
+          child: Column(
+            children: [
+              const Text('—',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              Text(label,
+                  style: const TextStyle(
+                      fontSize: 14, color: AppColors.textSecondary)),
+            ],
+          ),
         ),
-      ),
-    );
-  }
+      );
 }
 
-class _RedButton extends StatelessWidget {
-  const _RedButton({required this.text, required this.onTap});
-  final String text;
+class _LocalRow extends StatelessWidget {
+  const _LocalRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+  final String icon;
+  final String title;
+  final String subtitle;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 190,
-        height: 42,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFFFF2C55), Color(0xFFFF5A7E)],
-          ),
-          borderRadius: BorderRadius.circular(21),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.douyinRed.withOpacity(0.32),
-              blurRadius: 16,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        child: Text(text,
+  Widget build(BuildContext context) => ListTile(
+        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        leading: AppIcon(icon, color: AppColors.textSecondary),
+        title: Text(title, style: const TextStyle(fontSize: 16)),
+        subtitle: Text(subtitle,
             style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w700,
-                color: Colors.white)),
-      ),
-    );
-  }
+                fontSize: 13, height: 1.5, color: AppColors.textSecondary)),
+        trailing: const AppIcon(AppIcons.chevron_right, size: 20),
+        onTap: onTap,
+      );
+}
+
+class MessagesLoginPage extends StatelessWidget {
+  const MessagesLoginPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _SocialLoginPage(
+        title: '消息',
+        icon: AppIcons.chat_bubble_outline,
+        headline: '你的消息，都在这里',
+        detail: '登录后查看私信、评论、点赞和新关注。',
+        entries: [
+          (AppIcons.chat_bubble_outline, '私信'),
+          (AppIcons.favorite_border, '互动'),
+          (AppIcons.person_add_outlined, '新关注'),
+        ],
+      );
+}
+
+class FriendsLoginPage extends StatelessWidget {
+  const FriendsLoginPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _SocialLoginPage(
+        title: '朋友',
+        icon: AppIcons.people_outline,
+        headline: '看看关注的人在拍什么',
+        detail: '登录抖音后，在这里继续看他们的最新动态。',
+        entries: [
+          (AppIcons.people_outline, '关注的人'),
+          (AppIcons.videocam_outlined, '视频动态'),
+          (AppIcons.person_add_outlined, '发现朋友'),
+        ],
+      );
+}
+
+class _SocialLoginPage extends StatelessWidget {
+  const _SocialLoginPage({
+    required this.title,
+    required this.icon,
+    required this.headline,
+    required this.detail,
+    required this.entries,
+  });
+  final String title;
+  final String icon;
+  final String headline;
+  final String detail;
+  final List<(String, String)> entries;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: AppColors.bg,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: Text(title,
+              style:
+                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+        ),
+        body: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                  minHeight: (constraints.maxHeight - 130)
+                      .clamp(0.0, double.infinity)),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: entries
+                        .map((entry) => SizedBox(
+                              width: 92,
+                              child: TextButton(
+                                onPressed: () => _openLogin(context),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: AppColors.textPrimary,
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 16),
+                                  backgroundColor: AppColors.surface,
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(18)),
+                                ),
+                                child: Column(
+                                  children: [
+                                    AppIcon(entry.$1, size: 24),
+                                    const SizedBox(height: 10),
+                                    Text(entry.$2,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(fontSize: 13)),
+                                  ],
+                                ),
+                              ),
+                            ))
+                        .toList(),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 48),
+                    child: Column(
+                      children: [
+                        AppIcon(icon, size: 48, color: AppColors.textSecondary),
+                        const SizedBox(height: 24),
+                        Text(headline,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                fontSize: 22, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 12),
+                        Text(detail,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                fontSize: 15,
+                                height: 1.6,
+                                color: AppColors.textSecondary)),
+                        const SizedBox(height: 28),
+                        _LoginButton(onPressed: () => _openLogin(context)),
+                      ],
+                    ),
+                  ),
+                  const Text('推荐视频无需登录，账号消息在登录后显示。',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontSize: 13,
+                          height: 1.5,
+                          color: AppColors.textSecondary)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _LoginButton extends StatelessWidget {
+  const _LoginButton({required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.douyinRed,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(44, 52),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+          ),
+          onPressed: onPressed,
+          child: const Text('登录抖音',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        ),
+      );
 }

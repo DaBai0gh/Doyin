@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -69,7 +70,7 @@ class _LivePageState extends State<LivePage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.live_tv_outlined,
+                      const AppIcon(AppIcons.live_tv_outlined,
                           size: 40, color: Colors.white24),
                       const SizedBox(height: 10),
                       Text(
@@ -142,7 +143,7 @@ class _LivePageState extends State<LivePage> {
                                 top: 6,
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.remove_red_eye,
+                                    const AppIcon(AppIcons.remove_red_eye,
                                         size: 11, color: Colors.white70),
                                     const SizedBox(width: 3),
                                     Text(Fmt.count(r.online),

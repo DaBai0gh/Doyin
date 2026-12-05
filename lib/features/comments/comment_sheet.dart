@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -121,7 +122,7 @@ class _CommentSheetBodyState extends State<_CommentSheetBody> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: IconButton(
-                          icon: const Icon(Icons.close, size: 20),
+                          icon: const AppIcon(AppIcons.close, size: 20),
                           color: AppColors.textSecondary,
                           onPressed: () => Navigator.of(context).pop(),
                         ),
@@ -144,7 +145,7 @@ class _CommentSheetBodyState extends State<_CommentSheetBody> {
                         )
                       : c.comments.isEmpty
                           ? const EmptyState(
-                              icon: Icons.mode_comment_outlined,
+                              icon: AppIcons.mode_comment_outlined,
                               text: '还没有评论，来抢首评',
                             )
                           : ListView.builder(
@@ -312,8 +313,11 @@ class _CommentTile extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: onLike,
-                child: Icon(
-                  comment.isLiked ? Icons.favorite : Icons.favorite_border,
+                child: AppIcon(
+                  comment.isLiked
+                      ? AppIcons.favorite
+                      : AppIcons.favorite_border,
+                  filled: comment.isLiked,
                   size: 16,
                   color:
                       comment.isLiked ? AppColors.like : AppColors.textTertiary,
@@ -389,7 +393,7 @@ class _InputBar extends StatelessWidget {
                         color: Colors.white38,
                       ),
                     )
-                  : const Icon(Icons.send, color: AppColors.douyinRed),
+                  : const AppIcon(AppIcons.send, color: AppColors.douyinRed),
             ),
           ],
         ),

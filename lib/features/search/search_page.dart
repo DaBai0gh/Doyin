@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -61,7 +62,7 @@ class _SearchBodyState extends State<_SearchBody> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+          icon: const AppIcon(AppIcons.arrow_back_ios_new, size: 18),
           onPressed: () => Navigator.of(context).pop(),
         ),
         titleSpacing: 0,
@@ -84,8 +85,8 @@ class _SearchBodyState extends State<_SearchBody> {
             onSubmitted: _submit,
             decoration: const InputDecoration(
               hintText: '搜视频、用户、商品',
-              prefixIcon: Icon(
-                Icons.search,
+              prefixIcon: AppIcon(
+                AppIcons.search,
                 size: 18,
                 color: AppColors.textTertiary,
               ),
@@ -142,8 +143,8 @@ class _SuggestList extends StatelessWidget {
         final s = items[i];
         return ListTile(
           dense: true,
-          leading: const Icon(
-            Icons.search,
+          leading: const AppIcon(
+            AppIcons.search,
             size: 18,
             color: AppColors.textTertiary,
           ),
@@ -175,8 +176,8 @@ class _Discover extends StatelessWidget {
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
               ),
               IconButton(
-                icon: const Icon(
-                  Icons.delete_outline,
+                icon: const AppIcon(
+                  AppIcons.delete_outline,
                   size: 18,
                   color: AppColors.textTertiary,
                 ),
@@ -198,8 +199,8 @@ class _Discover extends StatelessWidget {
         ],
         const Row(
           children: [
-            Icon(
-              Icons.local_fire_department,
+            AppIcon(
+              AppIcons.local_fire_department,
               size: 18,
               color: AppColors.douyinRed,
             ),
@@ -361,7 +362,7 @@ class _Results extends StatelessWidget {
             color: AppColors.surfaceHigh,
             child: Row(
               children: [
-                const Icon(Icons.info_outline,
+                const AppIcon(AppIcons.info_outline,
                     size: 15, color: AppColors.textTertiary),
                 const SizedBox(width: 8),
                 const Expanded(
@@ -514,7 +515,8 @@ class _VideoTile extends StatelessWidget {
               top: 6,
               child: Row(
                 children: [
-                  const Icon(Icons.play_arrow, size: 12, color: Colors.white),
+                  const AppIcon(AppIcons.play_arrow,
+                      size: 12, color: Colors.white),
                   Text(
                     Fmt.count(video.playCount),
                     style: const TextStyle(fontSize: 11),

@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -72,8 +73,8 @@ class _SideDrawer extends StatelessWidget {
                       ),
                       const Spacer(),
                       IconButton(
-                        icon: const Icon(
-                          Icons.close,
+                        icon: const AppIcon(
+                          AppIcons.close,
                           color: AppColors.textSecondary,
                         ),
                         onPressed: () => Navigator.of(context).pop(),
@@ -110,29 +111,29 @@ class _SideDrawer extends StatelessWidget {
                             ),
                           const SizedBox(height: 10),
                           _Item(
-                            icon: Icons.live_tv_outlined,
+                            icon: AppIcons.live_tv_outlined,
                             text: '直播',
                             onTap: () => _push(context, const LivePage()),
                           ),
                           _Item(
-                            icon: Icons.star_border,
+                            icon: AppIcons.star_border,
                             text: '我的收藏',
                             onTap: () => _push(context, const CollectionPage()),
                           ),
                           _Item(
-                            icon: Icons.history,
+                            icon: AppIcons.history,
                             text: '观看历史',
                             onTap: () => _push(
                                 context, const LocalListPage(drafts: false)),
                           ),
                           _Item(
-                            icon: Icons.edit_note,
+                            icon: AppIcons.edit_note,
                             text: '草稿箱',
                             onTap: () => _push(
                                 context, const LocalListPage(drafts: true)),
                           ),
                           _Item(
-                            icon: Icons.people_outline,
+                            icon: AppIcons.people_outline,
                             text: '关注 / 粉丝',
                             onTap: () => _push(
                               context,
@@ -143,7 +144,7 @@ class _SideDrawer extends StatelessWidget {
                           ),
                           const Divider(),
                           _Item(
-                            icon: Icons.settings_outlined,
+                            icon: AppIcons.settings_outlined,
                             text: '设置',
                             onTap: () => _push(context, const SettingsPage()),
                           ),
@@ -217,7 +218,8 @@ class _MeCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+            const AppIcon(AppIcons.chevron_right,
+                color: AppColors.textTertiary),
           ],
         ),
       ),
@@ -233,7 +235,7 @@ void _push(BuildContext context, Widget page) {
 class _Item extends StatelessWidget {
   const _Item({required this.icon, required this.text, this.onTap});
 
-  final IconData icon;
+  final String icon;
   final String text;
   final VoidCallback? onTap;
 
@@ -255,7 +257,7 @@ class _Item extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: AppColors.textSecondary),
+            AppIcon(icon, size: 20, color: AppColors.textSecondary),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -297,7 +299,8 @@ class _LoginCard extends StatelessWidget {
                 color: Colors.white.withOpacity(0.06),
                 border: Border.all(color: Colors.white.withOpacity(0.12)),
               ),
-              child: const Icon(Icons.person_outline, color: Colors.white38),
+              child:
+                  const AppIcon(AppIcons.person_outline, color: Colors.white38),
             ),
             const SizedBox(width: 12),
             const Expanded(
@@ -314,7 +317,8 @@ class _LoginCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+            const AppIcon(AppIcons.chevron_right,
+                color: AppColors.textTertiary),
           ],
         ),
       ),

@@ -1,3 +1,4 @@
+import 'app_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
@@ -10,12 +11,12 @@ class LoginGate extends StatelessWidget {
     super.key,
     this.title = '登录后查看',
     this.hint = '',
-    this.icon = Icons.lock_outline,
+    this.icon = AppIcons.lock_outline,
   });
 
   final String title;
   final String hint;
-  final IconData icon;
+  final String icon;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +58,7 @@ class LoginGate extends StatelessWidget {
                       ),
                       border: Border.all(color: Colors.white.withOpacity(0.14)),
                     ),
-                    child: Icon(icon, size: 36, color: Colors.white54),
+                    child: AppIcon(icon, size: 36, color: Colors.white54),
                   ),
                   const SizedBox(height: T.x5),
                   Text(

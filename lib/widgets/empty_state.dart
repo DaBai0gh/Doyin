@@ -1,3 +1,4 @@
+import 'app_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
@@ -5,12 +6,12 @@ import '../core/theme/app_colors.dart';
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
-    this.icon = Icons.inbox_outlined,
+    this.icon = AppIcons.inbox_outlined,
     required this.text,
     this.action,
   });
 
-  final IconData icon;
+  final String icon;
   final String text;
   final Widget? action;
 
@@ -20,7 +21,7 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: AppColors.textTertiary, size: 44),
+          AppIcon(icon, color: AppColors.textTertiary, size: 44),
           const SizedBox(height: 12),
           Text(
             text,

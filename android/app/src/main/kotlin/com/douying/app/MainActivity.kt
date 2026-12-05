@@ -1,5 +1,10 @@
 package com.douying.app
 
+import android.app.DownloadManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.webkit.CookieManager
@@ -60,6 +65,52 @@ class MainActivity : FlutterActivity() {
                         }
                         info["acceptCookie"] = CookieManager.getInstance().acceptCookie()
                         result.success(info)
+                    }
+                    "shareText" -> {
+                        try {
+                            val text = call.argument<String>("text") ?: ""
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, text)
+                            }
+                            startActivity(Intent.createChooser(intent, "分享作品"))
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("share_error", e.message, null)
+                        }
+                    }
+                    "openUrl" -> {
+                        try {
+                            val url = call.argument<String>("url") ?: ""
+                            val uri = Uri.parse(url)
+                            require(uri.scheme == "https" || uri.scheme == "http")
+                            startActivity(Intent(Intent.ACTION_VIEW, uri))
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("open_error", e.message, null)
+                        }
+                    }
+                    "downloadVideo" -> {
+                        try {
+                            val uri = Uri.parse(call.argument<String>("url") ?: "")
+                            require(uri.scheme == "https")
+                            val id = (call.argument<String>("id") ?: "video")
+                                .replace(Regex("[^a-zA-Z0-9_-]"), "")
+                            val request = DownloadManager.Request(uri).apply {
+                                setTitle("Traces · $id")
+                                setMimeType("video/mp4")
+                                addRequestHeader("Referer", "https://www.douyin.com/")
+                                addRequestHeader("User-Agent", call.argument<String>("ua") ?: "")
+                                val cookie = CookieManager.getInstance().getCookie("https://www.douyin.com")
+                                if (!cookie.isNullOrBlank()) addRequestHeader("Cookie", cookie)
+                                setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                                setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Traces/${id}_${System.currentTimeMillis()}.mp4")
+                            }
+                            val manager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                            result.success(manager.enqueue(request))
+                        } catch (e: Exception) {
+                            result.error("download_error", e.message, null)
+                        }
                     }
                     else -> result.notImplemented()
                 }

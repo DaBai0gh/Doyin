@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// 互动图标。之前用内联 SVG，心形和评论气泡在部分机型上渲染不出来，
-/// 这里换回 Material 字形（形状和抖音非常接近），保证一定能显示。
+import 'app_icon.dart';
+
 enum DyIconType { heart, comment, star, share, play }
 
+/// Feed controls use the same upstream Lucide artwork as the rest of Traces.
 class DouyinIcon extends StatelessWidget {
   const DouyinIcon(
     this.type, {
@@ -20,30 +21,22 @@ class DouyinIcon extends StatelessWidget {
   final bool filled;
   final bool glow;
 
-  IconData get _icon => switch (type) {
-        DyIconType.heart =>
-          filled ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-        DyIconType.comment => filled
-            ? Icons.chat_bubble_rounded
-            : Icons.chat_bubble_outline_rounded,
-        DyIconType.star =>
-          filled ? Icons.star_rounded : Icons.star_border_rounded,
-        DyIconType.share => Icons.reply_rounded,
-        DyIconType.play => Icons.play_arrow_rounded,
+  String get _icon => switch (type) {
+        DyIconType.heart => AppIcons.favorite,
+        DyIconType.comment => AppIcons.mode_comment,
+        DyIconType.star => AppIcons.star_rounded,
+        DyIconType.share => AppIcons.share,
+        DyIconType.play => AppIcons.play_arrow,
       };
 
   @override
-  Widget build(BuildContext context) {
-    final icon = Icon(
-      _icon,
-      size: size,
-      color: color,
-      shadows:
-          glow ? const [Shadow(color: Color(0x99000000), blurRadius: 8)] : null,
-    );
-    // 分享是箭头，抖音朝右，这里水平翻转
-    return type == DyIconType.share
-        ? Transform.flip(flipX: true, child: icon)
-        : icon;
-  }
+  Widget build(BuildContext context) => AppIcon(
+        _icon,
+        size: size,
+        color: color,
+        filled: filled,
+        shadows: glow
+            ? const [Shadow(color: Color(0x99000000), blurRadius: 6)]
+            : null,
+      );
 }

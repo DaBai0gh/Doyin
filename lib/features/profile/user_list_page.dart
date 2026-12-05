@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -83,7 +84,7 @@ class _UserListPageState extends State<UserListPage> {
               ),
             )
           : _users.isEmpty
-              ? const EmptyState(icon: Icons.people_outline, text: '这里还没有人')
+              ? const EmptyState(icon: AppIcons.people_outline, text: '这里还没有人')
               : RefreshIndicator(
                   onRefresh: () => _load(),
                   child: ListView.separated(

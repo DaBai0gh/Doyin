@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -7,12 +8,12 @@ class PlaceholderPage extends StatelessWidget {
   const PlaceholderPage({
     super.key,
     required this.title,
-    this.icon = Icons.construction_outlined,
+    this.icon = AppIcons.construction_outlined,
     this.notes = const [],
   });
 
   final String title;
-  final IconData icon;
+  final String icon;
   final List<String> notes;
 
   @override
@@ -33,7 +34,7 @@ class PlaceholderPage extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: AppColors.primary.withOpacity(0.12),
                 ),
-                child: Icon(icon, size: 38, color: AppColors.primary),
+                child: AppIcon(icon, size: 38, color: AppColors.primary),
               ),
             ),
             const SizedBox(height: 20),
@@ -53,7 +54,7 @@ class PlaceholderPage extends StatelessWidget {
                   children: [
                     const Padding(
                       padding: EdgeInsets.only(top: 6, right: 8),
-                      child: Icon(Icons.circle,
+                      child: AppIcon(AppIcons.circle,
                           size: 5, color: AppColors.textTertiary),
                     ),
                     Expanded(

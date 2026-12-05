@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -17,6 +18,8 @@ import '../search/search_page.dart';
 import '../auth/douyin_login_page.dart';
 import 'video_card.dart';
 import 'widgets/feed_skeleton.dart';
+import 'video_actions.dart';
+import '../music/music_page.dart';
 
 /// 首页：关注 / 推荐 双流，竖向整屏滑动。
 class FeedPage extends StatefulWidget {
@@ -90,8 +93,12 @@ class FeedPageState extends State<FeedPage> {
               child: IndexedStack(
                 index: _tab,
                 children: [
-                  _FeedList(controller: _following),
-                  _FeedList(controller: _recommend),
+                  TickerMode(
+                      enabled: _tab == 0,
+                      child: _FeedList(controller: _following)),
+                  TickerMode(
+                      enabled: _tab == 1,
+                      child: _FeedList(controller: _recommend)),
                 ],
               ),
             ),
@@ -136,7 +143,7 @@ class _TopBar extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: IconButton(
-              icon: const Icon(Icons.menu, color: Colors.white, size: 26),
+              icon: const AppIcon(AppIcons.menu, color: Colors.white, size: 26),
               onPressed: () => showSideDrawer(context),
             ),
           ),
@@ -152,7 +159,8 @@ class _TopBar extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: IconButton(
-              icon: const Icon(Icons.search, color: Colors.white, size: 26),
+              icon:
+                  const AppIcon(AppIcons.search, color: Colors.white, size: 26),
               onPressed: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => const SearchPage())),
             ),
@@ -325,154 +333,16 @@ class _FeedListState extends State<_FeedList> {
     );
   }
 
-  void _showMusic(BuildContext context, VideoItem v) {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (sheetCtx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.graphic_eq,
-                  size: 30, color: AppColors.textSecondary),
-              const SizedBox(height: 10),
-              Text(
-                v.musicTitle ?? '原声 - ${v.author.nickname}',
-                style:
-                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 6),
-              Text('${v.author.nickname} 的作品',
-                  style: const TextStyle(
-                      fontSize: 11.5, color: AppColors.textTertiary)),
-            ],
-          ),
-        ),
-      ),
-    );
+  Future<void> _showMusic(BuildContext context, VideoItem v) async {
+    await Navigator.push(
+        context, MaterialPageRoute(builder: (_) => MusicPage(video: v)));
   }
 
-  void _share(BuildContext context, VideoItem v) {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (sheetCtx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                const _ShareTarget(
-                    icon: Icons.chat_bubble_outline, label: '私信'),
-                _ShareTarget(
-                  icon: Icons.link,
-                  label: '复制链接',
-                  onTap: () {
-                    Clipboard.setData(
-                      ClipboardData(
-                          text: 'https://www.douyin.com/video/${v.id}'),
-                    );
-                    Navigator.of(sheetCtx).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('链接已复制')),
-                    );
-                  },
-                ),
-                const _ShareTarget(
-                    icon: Icons.download_outlined, label: '保存本地'),
-                const _ShareTarget(icon: Icons.flag_outlined, label: '举报'),
-              ],
-            ),
-            const SizedBox(height: 8),
-            const Divider(),
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.thumb_down_alt_outlined, size: 20),
-              title: const Text('不感兴趣', style: TextStyle(fontSize: 14)),
-              subtitle: const Text('减少此类内容', style: TextStyle(fontSize: 11.5)),
-              onTap: () {
-                Navigator.of(sheetCtx).pop();
-                _more(context, v, widget.controller);
-              },
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
+  Future<void> _share(BuildContext context, VideoItem v) =>
+      showVideoShare(context, v);
 
-  void _more(BuildContext context, VideoItem v, FeedController c) {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (sheetCtx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.thumb_down_alt_outlined),
-              title: const Text('不感兴趣'),
-              subtitle: const Text('减少此类内容推荐'),
-              onTap: () {
-                Navigator.pop(sheetCtx);
-                c.notInterested(v);
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(content: Text('已减少类似推荐')));
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.speed),
-              title: const Text('倍速播放'),
-              subtitle: const Text('1.0× / 1.5× / 2.0×'),
-              onTap: () => Navigator.pop(sheetCtx),
-            ),
-            ListTile(
-              leading: const Icon(Icons.flag_outlined),
-              title: const Text('举报'),
-              onTap: () => Navigator.pop(sheetCtx),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ShareTarget extends StatelessWidget {
-  const _ShareTarget({required this.icon, required this.label, this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: AppColors.surfaceHigh,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withOpacity(0.08)),
-            ),
-            child: Icon(icon, color: Colors.white),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style:
-                const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-          ),
-        ],
-      ),
-    );
-  }
+  Future<void> _more(BuildContext context, VideoItem v, FeedController c) =>
+      showVideoMenu(context, v, onNotInterested: () => c.notInterested(v));
 }
 
 String _friendly(String? err) {
@@ -496,8 +366,8 @@ class _FeedEmpty extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            Icons.videocam_off_outlined,
+          const AppIcon(
+            AppIcons.videocam_off_outlined,
             color: Colors.white38,
             size: 46,
           ),

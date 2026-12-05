@@ -16,6 +16,9 @@ class VideoItem {
   final int playCount;
   final User author;
   final String? musicTitle;
+  final String? musicId;
+  final String? musicUrl;
+  final String? musicAuthor;
   final bool isLiked;
   final bool isCollected;
   final List<String> tags;
@@ -34,6 +37,9 @@ class VideoItem {
     this.collectCount = 0,
     this.playCount = 0,
     this.musicTitle,
+    this.musicId,
+    this.musicUrl,
+    this.musicAuthor,
     this.isLiked = false,
     this.isCollected = false,
     this.tags = const [],
@@ -62,6 +68,9 @@ class VideoItem {
         collectCount: collectCount ?? this.collectCount,
         playCount: playCount,
         musicTitle: musicTitle,
+        musicId: musicId,
+        musicUrl: musicUrl,
+        musicAuthor: musicAuthor,
         isLiked: isLiked ?? this.isLiked,
         isCollected: isCollected ?? this.isCollected,
         tags: tags,
@@ -83,6 +92,9 @@ class VideoItem {
           (j['author'] as Map?)?.cast<String, dynamic>() ?? const {},
         ),
         musicTitle: j['music_title']?.toString(),
+        musicId: j['music_id']?.toString(),
+        musicUrl: j['music_url']?.toString(),
+        musicAuthor: j['music_author']?.toString(),
         isLiked: j['is_liked'] == true || j['is_liked'] == 1,
         isCollected: j['is_collected'] == true || j['is_collected'] == 1,
         tags: (j['tags'] as List?)?.map((e) => '$e').toList() ?? const [],

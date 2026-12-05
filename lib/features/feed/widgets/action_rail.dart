@@ -1,3 +1,4 @@
+import '../../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -115,7 +116,8 @@ class _Avatar extends StatelessWidget {
                     color: AppColors.douyinRed,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.add, size: 15, color: Colors.white),
+                  child: const AppIcon(AppIcons.add,
+                      size: 15, color: Colors.white),
                 ),
               ),
             ),
@@ -168,60 +170,77 @@ class _BtnState extends State<_Btn> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  void _down(_) => _press.reverse();
+  void _down(_) {
+    if (!MediaQuery.of(context).disableAnimations) _press.reverse();
+  }
+
   void _up(_) => _press.forward();
 
   void _tap() {
     widget.onTap();
-    _pop.forward(from: 1.0).then((_) => _pop.reverse());
+    if (!MediaQuery.of(context).disableAnimations) {
+      _pop.forward(from: 1.0).then((_) {
+        if (mounted) _pop.reverse();
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      // HIG：控件默认 44x44，这里用 48 宽保证拇指好点
-      onTapDown: _down,
-      onTapUp: _up,
-      onTapCancel: () => _press.forward(),
-      onTap: _tap,
-      child: SizedBox(
-        width: 48,
-        child: Column(
-          children: [
-            ScaleTransition(
-              scale: _press,
-              child: ScaleTransition(
-                scale: _pop,
-                child: DouyinIcon(
-                  widget.type,
-                  size: 34,
-                  color: widget.color,
-                  filled: widget.filled,
+    return Semantics(
+      button: true,
+      label: switch (widget.type) {
+        DyIconType.heart => widget.filled ? '取消点赞' : '点赞',
+        DyIconType.comment => '评论',
+        DyIconType.star => widget.filled ? '取消收藏' : '收藏',
+        DyIconType.share => '分享',
+        DyIconType.play => '播放',
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        // HIG：控件默认 44x44，这里用 48 宽保证拇指好点
+        onTapDown: _down,
+        onTapUp: _up,
+        onTapCancel: () => _press.forward(),
+        onTap: _tap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Column(
+            children: [
+              ScaleTransition(
+                scale: _press,
+                child: ScaleTransition(
+                  scale: _pop,
+                  child: DouyinIcon(
+                    widget.type,
+                    size: 34,
+                    color: widget.color,
+                    filled: widget.filled,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 2),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              transitionBuilder: (child, anim) => SlideTransition(
-                position: Tween(begin: const Offset(0, 0.6), end: Offset.zero)
-                    .animate(anim),
-                child: FadeTransition(opacity: anim, child: child),
-              ),
-              child: Text(
-                widget.text,
-                key: ValueKey(widget.text),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: T.fs12,
-                  fontWeight: FontWeight.w500,
-                  height: 1.2,
-                  shadows: T.scrim,
+              const SizedBox(height: 2),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                transitionBuilder: (child, anim) => SlideTransition(
+                  position: Tween(begin: const Offset(0, 0.6), end: Offset.zero)
+                      .animate(anim),
+                  child: FadeTransition(opacity: anim, child: child),
+                ),
+                child: Text(
+                  widget.text,
+                  key: ValueKey(widget.text),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: T.fs12,
+                    fontWeight: FontWeight.w500,
+                    height: 1.2,
+                    shadows: T.scrim,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -243,6 +262,16 @@ class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
   )..repeat();
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
+
+  @override
   void dispose() {
     _c.dispose();
     super.dispose();
@@ -250,19 +279,24 @@ class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onTap,
-      child: RotationTransition(
-        turns: _c,
-        child: Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0xFF1B1B1B),
-            border: Border.all(color: Colors.white24, width: 6),
+    return Semantics(
+      button: true,
+      label: '原声',
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: RotationTransition(
+          turns: _c,
+          child: Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF1B1B1B),
+              border: Border.all(color: Colors.white24, width: 6),
+            ),
+            child: const AppIcon(AppIcons.music_note,
+                size: 18, color: Colors.white),
           ),
-          child: const Icon(Icons.music_note, size: 18, color: Colors.white),
         ),
       ),
     );

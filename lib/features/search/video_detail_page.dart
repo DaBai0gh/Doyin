@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,6 +8,10 @@ import '../../data/models/video.dart';
 import '../../state/video_pool.dart';
 import '../comments/comment_sheet.dart';
 import '../feed/video_card.dart';
+import '../feed/video_actions.dart';
+import '../music/music_page.dart';
+import '../../state/auth_state.dart';
+import '../auth/douyin_login_page.dart';
 import '../profile/user_profile_page.dart';
 
 /// 从搜索结果/主页封面点进来的沉浸式播放页（竖向继续滑）
@@ -52,7 +57,7 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
       v.copyWith(isLiked: target, diggCount: v.diggCount + (target ? 1 : -1)),
     );
     try {
-      _update(await api.likeVideo(v.id, target));
+      await api.likeVideo(v.id, target);
     } catch (_) {
       _update(v);
     }
@@ -68,10 +73,19 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
       ),
     );
     try {
-      _update(await api.collectVideo(v.id, target));
+      await api.collectVideo(v.id, target);
     } catch (_) {
       _update(v);
     }
+  }
+
+  void _requireLogin(VoidCallback action) {
+    if (context.read<AuthState>().loggedIn) {
+      action();
+      return;
+    }
+    Navigator.push(
+        context, MaterialPageRoute(builder: (_) => const DouyinLoginPage()));
   }
 
   @override
@@ -93,10 +107,10 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                   key: ValueKey(v.id),
                   video: v,
                   active: i == _index,
-                  onLike: () => _like(v),
+                  onLike: () => _requireLogin(() => _like(v)),
                   onComment: () => showCommentSheet(context, video: v),
-                  onCollect: () => _collect(v),
-                  onShare: () {},
+                  onCollect: () => _requireLogin(() => _collect(v)),
+                  onShare: () => showVideoShare(context, v),
                   onFollow: () =>
                       context.read<DouyinApi>().followUser(v.author.uid, true),
                   onOpenProfile: () => Navigator.of(context).push(
@@ -104,9 +118,12 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                       builder: (_) => UserProfilePage(uid: v.author.uid),
                     ),
                   ),
-                  onMore: () {},
-                  onMusic: () {},
-                  onLongPressMenu: () {},
+                  onMore: () => showVideoMenu(context, v),
+                  onMusic: () async {
+                    await Navigator.push(context,
+                        MaterialPageRoute(builder: (_) => MusicPage(video: v)));
+                  },
+                  onLongPressMenu: () => showVideoMenu(context, v),
                 );
               },
             ),
@@ -114,8 +131,8 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
               top: MediaQuery.of(context).padding.top + 4,
               left: 4,
               child: IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_ios_new,
+                icon: const AppIcon(
+                  AppIcons.arrow_back_ios_new,
                   color: Colors.white,
                   size: 20,
                 ),
@@ -156,7 +173,7 @@ class VideoCoverTile extends StatelessWidget {
               bottom: 5,
               child: Row(
                 children: [
-                  Icon(Icons.play_arrow, size: 12, color: Colors.white),
+                  AppIcon(AppIcons.play_arrow, size: 12, color: Colors.white),
                 ],
               ),
             ),

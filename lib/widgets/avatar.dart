@@ -1,3 +1,4 @@
+import 'app_icon.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
@@ -51,7 +52,7 @@ class Avatar extends StatelessWidget {
   Widget _fallback() => Container(
         color: AppColors.surfaceHigh,
         alignment: Alignment.center,
-        child: Icon(Icons.person,
+        child: AppIcon(AppIcons.person,
             size: size * 0.55, color: AppColors.textTertiary),
       );
 }

@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -69,7 +70,7 @@ class _LocalListPageState extends State<LocalListPage> {
             )
           : _items.isEmpty
               ? EmptyState(
-                  icon: widget.drafts ? Icons.edit_note : Icons.history,
+                  icon: widget.drafts ? AppIcons.edit_note : AppIcons.history,
                   text: widget.drafts ? '还没有草稿' : '还没有看过视频',
                 )
               : ListView.separated(
@@ -104,13 +105,14 @@ class _LocalListPageState extends State<LocalListPage> {
                       ),
                       trailing: widget.drafts
                           ? IconButton(
-                              icon: const Icon(Icons.delete_outline, size: 18),
+                              icon: const AppIcon(AppIcons.delete_outline,
+                                  size: 18),
                               onPressed: () async {
                                 await LocalStore.instance.removeDraft(e.id);
                                 _load();
                               },
                             )
-                          : const Icon(Icons.chevron_right,
+                          : const AppIcon(AppIcons.chevron_right,
                               color: AppColors.textTertiary),
                       onTap: widget.drafts
                           ? null

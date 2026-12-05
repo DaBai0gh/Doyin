@@ -100,6 +100,10 @@ class Raw {
       playCount: (stats['play_count'] as num?)?.toInt() ?? 0,
       author: user(j['author']),
       musicTitle: m(j['music'])['title']?.toString(),
+      musicId: m(j['music'])['id_str']?.toString() ??
+          m(j['music'])['id']?.toString(),
+      musicUrl: firstUrl(m(m(j['music'])['play_url'])['url_list']),
+      musicAuthor: m(j['music'])['author']?.toString(),
       isLiked: j['is_liked'] == true || j['is_liked'] == 1,
       isCollected: j['is_collected'] == true || j['is_collected'] == 1,
       tags: tags,

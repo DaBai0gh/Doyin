@@ -8,9 +8,12 @@ import 'package:video_player/video_player.dart';
 import '../../core/constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/theme/navigation_metrics.dart';
 import '../../data/models/video.dart';
 import '../../state/video_pool.dart';
 import '../../widgets/cover_image.dart';
+import '../../widgets/traces_loader.dart';
+import '../../widgets/app_icon.dart';
 import '../../widgets/marquee_text.dart';
 import 'widgets/action_rail.dart';
 import 'widgets/play_progress.dart';
@@ -37,29 +40,87 @@ class VideoCard extends StatefulWidget {
   final VoidCallback onLike;
   final VoidCallback onComment;
   final VoidCallback onCollect;
-  final VoidCallback onShare;
+  final Future<void> Function() onShare;
   final VoidCallback onFollow;
   final VoidCallback onOpenProfile;
   final VoidCallback onMore;
-  final VoidCallback onMusic;
-  final VoidCallback onLongPressMenu;
+  final Future<void> Function() onMusic;
+  final Future<void> Function() onLongPressMenu;
 
   @override
   State<VideoCard> createState() => _VideoCardState();
 }
 
-class _VideoCardState extends State<VideoCard> {
+class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
   VideoPlayerController? _controller;
   bool _failed = false;
   bool _paused = false;
   bool _boosting = false;
   bool _showHeart = false;
-  double _speed = 1.0;
+  PlaySettings? _settings;
+  bool _visible = true;
+  bool _modalOpen = false;
+  bool _inForeground = WidgetsBinding.instance.lifecycleState == null ||
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+  double get _speed => _settings?.speed ?? 1.0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final settings = context.read<PlaySettings>();
+    if (_settings != settings) {
+      _settings?.removeListener(_applySettings);
+      _settings = settings;
+      settings.addListener(_applySettings);
+    }
+    _visible = TickerMode.of(context);
+    if (!_visible) {
+      _controller?.pause();
+    } else if (widget.active && !_modalOpen) {
+      _resume();
+    }
+  }
+
+  void _applySettings() {
+    _controller?.setVolume(_settings!.muted ? 0 : 1);
+    _controller?.setPlaybackSpeed(_boosting ? Const.longPressSpeed : _speed);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _inForeground = state == AppLifecycleState.resumed;
+    if (!_inForeground) {
+      _controller?.pause();
+    } else if (widget.active && _visible && !_paused && !_modalOpen) {
+      _resume();
+    }
+  }
+
+  Future<void> _runModal(Future<void> Function() action) async {
+    final wasPlaying = _controller?.value.isPlaying ?? false;
+    _modalOpen = true;
+    await _controller?.pause();
+    try {
+      await action();
+    } finally {
+      _modalOpen = false;
+      if (mounted && widget.active && _visible && wasPlaying) _resume();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _settings?.removeListener(_applySettings);
+    _controller?.pause();
+    super.dispose();
   }
 
   @override
@@ -97,23 +158,20 @@ class _VideoCardState extends State<VideoCard> {
 
   void _resume() {
     final c = _controller;
-    if (c == null) return;
+    if (c == null || !_visible || _modalOpen || !_inForeground) return;
     final settings = context.read<PlaySettings>();
     c.setVolume(settings.muted ? 0 : 1);
     c.setPlaybackSpeed(_boosting ? Const.longPressSpeed : _speed);
-    if (settings.autoPlay) {
-      c.play();
-      if (_paused) setState(() => _paused = false);
-    }
+    if (settings.autoPlay && !_paused) c.play();
   }
 
   void _togglePause() {
     final c = _controller;
     if (c == null) return;
-    setState(() => _paused = !_paused);
+    setState(() => _paused = c.value.isPlaying);
     if (_paused) {
       c.pause();
-    } else {
+    } else if (_visible && widget.active && _inForeground) {
       c.play();
     }
   }
@@ -130,6 +188,7 @@ class _VideoCardState extends State<VideoCard> {
   @override
   Widget build(BuildContext context) {
     final v = widget.video;
+    final baseline = NavigationMetrics.progressBaseline(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
@@ -144,15 +203,26 @@ class _VideoCardState extends State<VideoCard> {
         _togglePause();
       },
       onDoubleTap: _onDoubleTap,
-      onLongPressStart: (_) {
-        setState(() => _boosting = true);
-        _controller?.setPlaybackSpeed(Const.longPressSpeed);
+      onLongPressStart: (d) {
+        final width = context.size?.width ?? MediaQuery.sizeOf(context).width;
+        if (d.localPosition.dx > width * 0.80) {
+          HapticFeedback.selectionClick();
+          setState(() => _boosting = true);
+          _controller?.setPlaybackSpeed(Const.longPressSpeed);
+        } else {
+          HapticFeedback.lightImpact();
+          _runModal(widget.onLongPressMenu);
+        }
       },
       onLongPressEnd: (_) {
+        if (!_boosting) return;
         setState(() => _boosting = false);
         _controller?.setPlaybackSpeed(_speed);
-        // 长按松手才弹菜单，普通点击不会
-        widget.onLongPressMenu();
+      },
+      onLongPressCancel: () {
+        if (!_boosting) return;
+        setState(() => _boosting = false);
+        _controller?.setPlaybackSpeed(_speed);
       },
       onHorizontalDragEnd: (d) {
         if ((d.primaryVelocity ?? 0) > 450) widget.onOpenProfile();
@@ -172,27 +242,28 @@ class _VideoCardState extends State<VideoCard> {
             Positioned(
               left: T.gutter,
               right: T.railWidth,
-              bottom: 78,
+              bottom: baseline + 28,
               child: _VideoMeta(
                 video: v,
                 onOpenProfile: widget.onOpenProfile,
-                onMusic: widget.onMusic,
+                onMusic: () => _runModal(widget.onMusic),
+                onOptions: () => _runModal(widget.onLongPressMenu),
               ),
             ),
 
             // ---------- 右侧互动 ----------
             Positioned(
               right: 4,
-              bottom: 92,
+              bottom: baseline + 42,
               child: ActionRail(
                 video: v,
                 onLike: widget.onLike,
                 onComment: widget.onComment,
                 onCollect: widget.onCollect,
-                onShare: widget.onShare,
+                onShare: () => _runModal(widget.onShare),
                 onFollow: widget.onFollow,
                 onOpenProfile: widget.onOpenProfile,
-                onMusic: widget.onMusic,
+                onMusic: () => _runModal(widget.onMusic),
               ),
             ),
 
@@ -200,8 +271,8 @@ class _VideoCardState extends State<VideoCard> {
             if (_paused && _controller != null)
               const IgnorePointer(
                 child: Center(
-                  child: Icon(
-                    Icons.play_arrow_rounded,
+                  child: AppIcon(
+                    AppIcons.play_arrow_rounded,
                     size: 84,
                     color: Colors.white70,
                   ),
@@ -239,10 +310,17 @@ class _VideoCardState extends State<VideoCard> {
             // ---------- 进度条（贴在悬浮底栏上沿，不被遮）----------
             if (_controller != null)
               Positioned(
-                left: 0,
-                right: 0,
-                bottom: 74,
-                child: PlayProgress(controller: _controller!),
+                left: 12,
+                right: 12,
+                bottom: baseline - 22,
+                child: PlayProgress(
+                    controller: _controller!,
+                    canResume: () =>
+                        widget.active &&
+                        _visible &&
+                        _inForeground &&
+                        !_modalOpen &&
+                        !_paused),
               ),
           ],
         ),
@@ -257,23 +335,13 @@ class _VideoCardState extends State<VideoCard> {
         fit: StackFit.expand,
         children: [
           CoverImage(url: v.cover),
-          if (!_failed)
-            const Center(
-              child: SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white38,
-                ),
-              ),
-            ),
+          if (!_failed) const Center(child: TracesLoader(size: 100)),
           if (_failed)
             const Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.wifi_off, color: Colors.white54, size: 36),
+                  AppIcon(AppIcons.wifi_off, color: Colors.white54, size: 36),
                   SizedBox(height: 8),
                   Text(
                     '视频加载失败，点一下重试',
@@ -285,19 +353,15 @@ class _VideoCardState extends State<VideoCard> {
         ],
       );
     }
-    // 竖屏（含方形）铺满裁切；横屏按原始比例居中，不裁画面
-    final ar = c.value.size.width / c.value.size.height;
-    final landscape = ar > 1.05;
-    return Center(
-      child: AspectRatio(
-        aspectRatio: ar,
+    // 保持原比例，按容器铺满；横屏视频也覆盖全屏，多余画面裁切。
+    return SizedBox.expand(
+      child: ClipRect(
         child: FittedBox(
-          fit: landscape ? BoxFit.contain : BoxFit.cover,
+          fit: BoxFit.cover,
           child: SizedBox(
-            width: c.value.size.width,
-            height: c.value.size.height,
-            child: VideoPlayer(c),
-          ),
+              width: c.value.size.width,
+              height: c.value.size.height,
+              child: VideoPlayer(c)),
         ),
       ),
     );
@@ -332,11 +396,13 @@ class _VideoMeta extends StatelessWidget {
     required this.video,
     required this.onOpenProfile,
     required this.onMusic,
+    required this.onOptions,
   });
 
   final VideoItem video;
   final VoidCallback onOpenProfile;
   final VoidCallback onMusic;
+  final VoidCallback onOptions;
 
   @override
   Widget build(BuildContext context) {
@@ -370,26 +436,36 @@ class _VideoMeta extends StatelessWidget {
           ),
         ),
         const SizedBox(height: T.x2),
-        GestureDetector(
-          onTap: onMusic,
-          child: Row(
-            children: [
-              const Icon(Icons.music_note, size: 14, color: Colors.white),
-              const SizedBox(width: 4),
-              Expanded(
-                child: MarqueeText(
-                  text: video.musicTitle ?? '原声 - ${video.author.nickname}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: T.fs12,
-                    height: 1.2,
-                    shadows: T.scrim,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        Row(children: [
+          Expanded(
+              child: Semantics(
+                  button: true,
+                  label: '试听原声',
+                  child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onMusic,
+                      child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          child: Row(children: [
+                            const AppIcon(AppIcons.music_note,
+                                size: 16, color: Colors.white),
+                            const SizedBox(width: 6),
+                            Expanded(
+                                child: MarqueeText(
+                                    text: video.musicTitle ??
+                                        '原声 - ${video.author.nickname}',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: T.fs12,
+                                        height: 1.2,
+                                        shadows: T.scrim))),
+                          ]))))),
+          IconButton(
+              tooltip: '播放选项',
+              onPressed: onOptions,
+              icon: const AppIcon(AppIcons.more_horiz,
+                  size: 20, color: Colors.white)),
+        ]),
       ],
     );
   }
@@ -417,6 +493,10 @@ class _HeartBurstState extends State<_HeartBurst>
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) {
+      return const AppIcon(AppIcons.favorite,
+          filled: true, color: AppColors.like, size: 100);
+    }
     return AnimatedBuilder(
       animation: _c,
       builder: (context, _) {
@@ -425,8 +505,8 @@ class _HeartBurstState extends State<_HeartBurst>
           opacity: (1 - _c.value).clamp(0.0, 1.0),
           child: Transform.scale(
             scale: 0.4 + t * 0.9,
-            child: const Icon(
-              Icons.favorite,
+            child: const AppIcon(
+              AppIcons.favorite,
               color: AppColors.like,
               size: 120,
               shadows: [Shadow(color: Colors.black26, blurRadius: 12)],

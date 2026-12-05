@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-/// 和 Android 原生打交道的通道，目前只有读 cookie。
+/// Android cookie、系统分享和下载通道。
 class DeviceBridge {
   DeviceBridge._();
   static const _ch = MethodChannel('douying/device');
@@ -24,6 +24,16 @@ class DeviceBridge {
       return {};
     }
   }
+
+  static Future<void> shareText(String text) =>
+      _ch.invokeMethod<void>('shareText', {'text': text});
+
+  static Future<void> openUrl(String url) =>
+      _ch.invokeMethod<void>('openUrl', {'url': url});
+
+  /// 返回系统下载任务编号；最终结果由下载通知显示。
+  static Future<int?> downloadVideo(String url, String id, String ua) =>
+      _ch.invokeMethod<int>('downloadVideo', {'url': url, 'id': id, 'ua': ua});
 
   static Future<void> flush() async {
     try {

@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,7 +8,8 @@ import '../../data/models/message.dart';
 import '../../state/message_controller.dart';
 import '../../widgets/avatar.dart';
 import '../../widgets/cover_image.dart';
-import '../../widgets/empty_state.dart';
+import '../../widgets/traces_loader.dart';
+import '../profile/user_profile_page.dart';
 import 'chat_page.dart';
 
 class MessagesPage extends StatefulWidget {
@@ -22,8 +24,9 @@ class _MessagesPageState extends State<MessagesPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final c = context.read<MessageController>();
-      if (c.conversations.isEmpty) c.load();
+      if (c.conversations.isEmpty && !c.loading) c.load();
     });
   }
 
@@ -33,198 +36,340 @@ class _MessagesPageState extends State<MessagesPage> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
+        backgroundColor: AppColors.bg,
         appBar: AppBar(
-          title: const Text('消息'),
+          automaticallyImplyLeading: false,
+          title: const Text('消息',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+          actions: [
+            IconButton(
+              tooltip: '刷新消息',
+              onPressed: c.loading ? null : c.load,
+              icon: const AppIcon(AppIcons.refresh),
+            ),
+            PopupMenuButton<String>(
+              tooltip: '消息选项',
+              icon: const AppIcon(AppIcons.more_horiz),
+              onSelected: (_) => c.markAllNoticesRead(),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'read', child: Text('将互动通知标为已读')),
+              ],
+            ),
+            const SizedBox(width: 8),
+          ],
           bottom: const TabBar(
-            isScrollable: false,
-            labelPadding: EdgeInsets.zero,
             labelColor: AppColors.textPrimary,
-            unselectedLabelColor: AppColors.textTertiary,
-            indicatorColor: Colors.white,
-            dividerColor: Colors.transparent,
-            labelStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            unselectedLabelColor: AppColors.textSecondary,
+            indicatorColor: AppColors.textPrimary,
+            indicatorWeight: 2,
+            indicatorSize: TabBarIndicatorSize.label,
+            dividerColor: AppColors.divider,
+            labelStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             unselectedLabelStyle: TextStyle(fontSize: 16),
             tabs: [
-              Tab(height: 40, text: '私信'),
-              Tab(height: 40, text: '互动'),
-              Tab(height: 40, text: '关注'),
+              Tab(height: 48, text: '私信'),
+              Tab(height: 48, text: '互动'),
+              Tab(height: 48, text: '新关注'),
             ],
           ),
         ),
-        body: c.loading && c.conversations.isEmpty
-            ? const Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white38,
-                  ),
-                ),
-              )
-            : TabBarView(
-                children: [
-                  _ConversationList(controller: c),
-                  _NoticeList(controller: c),
-                  _FollowList(controller: c),
-                ],
-              ),
+        body: TabBarView(
+          children: [
+            _ConversationList(controller: c),
+            _NoticeList(controller: c),
+            _FollowList(controller: c),
+          ],
+        ),
       ),
     );
   }
 }
 
+class _MessageEmpty extends StatelessWidget {
+  const _MessageEmpty({
+    required this.controller,
+    required this.icon,
+    required this.title,
+    required this.detail,
+  });
+  final MessageController controller;
+  final String icon;
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => RefreshIndicator(
+          onRefresh: controller.load,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 110),
+            children: [
+              SizedBox(height: (box.maxHeight * .16).clamp(0.0, 100.0)),
+              if (controller.loading)
+                const Center(child: TracesLoader(size: 100))
+              else ...[
+                AppIcon(icon, size: 44, color: AppColors.textSecondary),
+                const SizedBox(height: 24),
+                Text(
+                    controller.conversationError ??
+                        controller.noticeError ??
+                        title,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 12),
+                Text(detail,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.6,
+                        color: AppColors.textSecondary)),
+                const SizedBox(height: 24),
+                Center(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(120, 48)),
+                    onPressed: controller.load,
+                    icon: const AppIcon(AppIcons.refresh, size: 20),
+                    label: const Text('重新加载'),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+}
+
 class _ConversationList extends StatelessWidget {
   const _ConversationList({required this.controller});
-
   final MessageController controller;
 
   @override
   Widget build(BuildContext context) {
     if (controller.conversations.isEmpty) {
-      return const EmptyState(icon: Icons.chat_bubble_outline, text: '还没有私信');
+      return _MessageEmpty(
+        controller: controller,
+        icon: AppIcons.chat_bubble_outline,
+        title: '暂无可显示的私信',
+        detail: '下拉刷新消息。账号会话加载后会显示在这里。',
+      );
     }
-    return ListView.separated(
-      itemCount: controller.conversations.length,
-      separatorBuilder: (_, __) => const Divider(height: 0.5, indent: 74),
-      itemBuilder: (context, i) {
-        final conv = controller.conversations[i];
-        return ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 6,
-          ),
-          leading: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Avatar(url: conv.peer.avatar, size: 48),
-              if (conv.unread > 0)
-                Positioned(
-                  right: -4,
-                  top: -2,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
-                      vertical: 1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.douyinRed,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '${conv.unread}',
-                      style: const TextStyle(fontSize: 10, color: Colors.white),
+    return RefreshIndicator(
+      onRefresh: controller.load,
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
+        itemCount: controller.conversations.length,
+        separatorBuilder: (_, __) =>
+            const Divider(height: 1, indent: 72, color: AppColors.divider),
+        itemBuilder: (context, i) {
+          final conv = controller.conversations[i];
+          return InkWell(
+            onTap: () {
+              controller.markConversationRead(conv.sessionId);
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => ChatPage(conversation: conv)));
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 18),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Avatar(url: conv.peer.avatar, size: 54),
+                      if (conv.unread > 0)
+                        Positioned(
+                          right: -4,
+                          top: -4,
+                          child: Semantics(
+                            label: '${conv.unread} 条未读消息',
+                            child: Container(
+                              constraints: const BoxConstraints(
+                                  minWidth: 20, minHeight: 20),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 2),
+                              decoration: BoxDecoration(
+                                  color: AppColors.douyinRed,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                      color: AppColors.bg, width: 2)),
+                              child: Text(
+                                conv.unread > 99 ? '99+' : '${conv.unread}',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(conv.peer.nickname,
+                            style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: conv.unread > 0
+                                    ? FontWeight.w700
+                                    : FontWeight.w500)),
+                        const SizedBox(height: 6),
+                        Text(conv.lastText,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 14,
+                                height: 1.5,
+                                color: AppColors.textSecondary)),
+                        const SizedBox(height: 6),
+                        Text(Fmt.timeAgo(conv.updateTime),
+                            style: const TextStyle(
+                                fontSize: 12, color: AppColors.textSecondary)),
+                      ],
                     ),
                   ),
-                ),
-            ],
-          ),
-          title: Text(
-            conv.peer.nickname,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
-          ),
-          subtitle: Text(
-            conv.lastText,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppColors.textTertiary,
+                ],
+              ),
             ),
-          ),
-          trailing: Text(
-            Fmt.timeAgo(conv.updateTime),
-            style: const TextStyle(fontSize: 11, color: AppColors.textTertiary),
-          ),
-          onTap: () {
-            controller.markConversationRead(conv.sessionId);
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => ChatPage(conversation: conv)),
-            );
-          },
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
 
 class _NoticeList extends StatelessWidget {
   const _NoticeList({required this.controller});
-
   final MessageController controller;
 
   @override
   Widget build(BuildContext context) {
     final items = controller.notices;
     if (items.isEmpty) {
-      return const EmptyState(icon: Icons.notifications_none, text: '还没有互动通知');
+      return _MessageEmpty(
+        controller: controller,
+        icon: AppIcons.notifications_none,
+        title: '暂无可显示的互动',
+        detail: '点赞、评论和提及的通知加载后会显示在这里。',
+      );
     }
-    return ListView.builder(
-      itemCount: items.length,
-      itemBuilder: (context, i) {
-        final n = items[i];
-        return ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 4,
-          ),
-          leading: Avatar(url: n.user.avatar, size: 44),
-          title: Row(
-            children: [
-              Flexible(
-                child: Text(
-                  n.user.nickname,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14.5),
+    return RefreshIndicator(
+      onRefresh: controller.load,
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
+        itemCount: items.length,
+        separatorBuilder: (_, __) =>
+            const Divider(height: 1, indent: 68, color: AppColors.divider),
+        itemBuilder: (context, i) {
+          final n = items[i];
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 50,
+                  height: 50,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(25),
+                    onTap: () => _openProfile(context, n.user.uid),
+                    child: Semantics(
+                      label: '查看 ${n.user.nickname} 的主页',
+                      button: true,
+                      child: Avatar(url: n.user.avatar, size: 50),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Icon(_iconOf(n.type), size: 13, color: AppColors.douyinRed),
-            ],
-          ),
-          subtitle: Text(
-            n.text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppColors.textTertiary,
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(n.user.nickname,
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        children: [
+                          AppIcon(_iconOf(n.type),
+                              size: 16, color: AppColors.textSecondary),
+                          Text(_labelOf(n.type),
+                              style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary)),
+                          if (n.unread)
+                            const Text('未读',
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.douyinCyan)),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(n.text,
+                          style: const TextStyle(
+                              fontSize: 14,
+                              height: 1.5,
+                              color: AppColors.textSecondary)),
+                      const SizedBox(height: 8),
+                      Text(Fmt.timeAgo(n.time),
+                          style: const TextStyle(
+                              fontSize: 12, color: AppColors.textSecondary)),
+                    ],
+                  ),
+                ),
+                if (n.cover != null && n.cover!.isNotEmpty) ...[
+                  const SizedBox(width: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 48,
+                      height: 64,
+                      child: CoverImage(url: n.cover!),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ),
-          trailing: n.cover == null
-              ? Text(
-                  Fmt.timeAgo(n.time),
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textTertiary,
-                  ),
-                )
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: SizedBox(
-                    width: 42,
-                    height: 56,
-                    child: CoverImage(url: n.cover!),
-                  ),
-                ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
-  IconData _iconOf(NoticeType t) => switch (t) {
-        NoticeType.like => Icons.favorite,
-        NoticeType.comment => Icons.mode_comment,
-        NoticeType.at => Icons.alternate_email,
-        NoticeType.follow => Icons.person_add,
-        NoticeType.system => Icons.campaign_outlined,
+  String _iconOf(NoticeType t) => switch (t) {
+        NoticeType.like => AppIcons.favorite_border,
+        NoticeType.comment => AppIcons.mode_comment_outlined,
+        NoticeType.at => AppIcons.alternate_email,
+        NoticeType.follow => AppIcons.person_add_outlined,
+        NoticeType.system => AppIcons.campaign_outlined,
+      };
+
+  String _labelOf(NoticeType t) => switch (t) {
+        NoticeType.like => '点赞',
+        NoticeType.comment => '评论',
+        NoticeType.at => '提及你',
+        NoticeType.follow => '关注',
+        NoticeType.system => '系统通知',
       };
 }
 
+void _openProfile(BuildContext context, String uid) => Navigator.of(context)
+    .push(MaterialPageRoute(builder: (_) => UserProfilePage(uid: uid)));
+
 class _FollowList extends StatelessWidget {
   const _FollowList({required this.controller});
-
   final MessageController controller;
 
   @override
@@ -232,33 +377,41 @@ class _FollowList extends StatelessWidget {
     final follows =
         controller.notices.where((n) => n.type == NoticeType.follow).toList();
     if (follows.isEmpty) {
-      return const EmptyState(icon: Icons.person_add_alt, text: '还没有新的关注');
+      return _MessageEmpty(
+        controller: controller,
+        icon: AppIcons.person_add_outlined,
+        title: '暂无可显示的新关注',
+        detail: '新的关注通知加载后会显示在这里。',
+      );
     }
-    return ListView.separated(
-      itemCount: follows.length,
-      separatorBuilder: (_, __) => const Divider(height: 0.5, indent: 74),
-      itemBuilder: (context, i) {
-        final f = follows[i];
-        return ListTile(
-          leading: Avatar(url: f.user.avatar, size: 46),
-          title: Text(f.user.nickname, style: const TextStyle(fontSize: 15)),
-          subtitle: Text(
-            Fmt.timeAgo(f.time),
-            style: const TextStyle(fontSize: 12, color: AppColors.textTertiary),
-          ),
-          trailing: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-            decoration: BoxDecoration(
-              color: AppColors.douyinRed,
-              borderRadius: BorderRadius.circular(999),
+    return RefreshIndicator(
+      onRefresh: controller.load,
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
+        itemCount: follows.length,
+        separatorBuilder: (_, __) =>
+            const Divider(height: 1, indent: 68, color: AppColors.divider),
+        itemBuilder: (context, i) {
+          final f = follows[i];
+          return ListTile(
+            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+            leading: Avatar(url: f.user.avatar, size: 50),
+            title: Text(f.user.nickname,
+                style:
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+            subtitle: Text('${Fmt.timeAgo(f.time)} · 关注了你',
+                style: const TextStyle(
+                    fontSize: 13, height: 1.5, color: AppColors.textSecondary)),
+            onTap: () => _openProfile(context, f.user.uid),
+            trailing: const SizedBox(
+              width: 44,
+              height: 44,
+              child: AppIcon(AppIcons.chevron_right, size: 20),
             ),
-            child: const Text(
-              '回关',
-              style: TextStyle(fontSize: 12.5, color: Colors.white),
-            ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

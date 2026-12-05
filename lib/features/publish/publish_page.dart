@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -120,7 +121,7 @@ class _PublishPageState extends State<PublishPage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.close, size: 20),
+          icon: const AppIcon(AppIcons.close, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text('发布'),
@@ -225,17 +226,17 @@ class _PublishPageState extends State<PublishPage> {
                     TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
           ),
           ListTile(
-            leading: const Icon(Icons.music_note, size: 20),
+            leading: const AppIcon(AppIcons.music_note, size: 20),
             title: const Text('添加音乐', style: TextStyle(fontSize: 14)),
-            trailing:
-                const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+            trailing: const AppIcon(AppIcons.chevron_right,
+                color: AppColors.textTertiary),
             onTap: () {},
           ),
           ListTile(
-            leading: const Icon(Icons.location_on_outlined, size: 20),
+            leading: const AppIcon(AppIcons.location_on_outlined, size: 20),
             title: const Text('添加位置', style: TextStyle(fontSize: 14)),
-            trailing:
-                const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+            trailing: const AppIcon(AppIcons.chevron_right,
+                color: AppColors.textTertiary),
             onTap: () {},
           ),
         ],
@@ -261,13 +262,13 @@ class _MediaBox extends StatelessWidget {
       return Column(
         children: [
           _PickButton(
-            icon: Icons.photo_library_outlined,
+            icon: AppIcons.photo_library_outlined,
             label: '相册',
             onTap: () => onPick(ImageSource.gallery),
           ),
           const SizedBox(height: 8),
           _PickButton(
-            icon: Icons.videocam_outlined,
+            icon: AppIcons.videocam_outlined,
             label: '拍摄',
             onTap: () => onPick(ImageSource.camera),
           ),
@@ -318,8 +319,8 @@ class _MediaBox extends StatelessWidget {
                     color: Colors.black54,
                     shape: BoxShape.circle,
                   ),
-                  child:
-                      const Icon(Icons.refresh, size: 13, color: Colors.white),
+                  child: const AppIcon(AppIcons.refresh,
+                      size: 13, color: Colors.white),
                 ),
               ),
             ),
@@ -348,7 +349,7 @@ class _PickButton extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final String icon;
   final String label;
   final VoidCallback onTap;
 
@@ -367,7 +368,7 @@ class _PickButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 20, color: AppColors.textSecondary),
+            AppIcon(icon, size: 20, color: AppColors.textSecondary),
             const SizedBox(height: 4),
             Text(label,
                 style: const TextStyle(

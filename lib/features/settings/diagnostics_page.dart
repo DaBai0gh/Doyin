@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -131,7 +132,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
         title: const Text('连接诊断'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, size: 20),
+            icon: const AppIcon(AppIcons.refresh, size: 20),
             onPressed: _running ? null : _run,
           ),
         ],
@@ -187,7 +188,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const EnginePreviewPage()),
             ),
-            icon: const Icon(Icons.open_in_new, size: 16),
+            icon: const AppIcon(AppIcons.open_in_new, size: 16),
             label: const Text('打开引擎页面（看它到底加载了什么）'),
           ),
           if (_rows.isNotEmpty) ...[
@@ -201,7 +202,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                   const SnackBar(content: Text('已复制，可直接发给我')),
                 );
               },
-              icon: const Icon(Icons.copy, size: 16),
+              icon: const AppIcon(AppIcons.copy, size: 16),
               label: const Text('复制诊断结果'),
             ),
           ],

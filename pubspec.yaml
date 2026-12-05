@@ -1,7 +1,7 @@
 name: douying
 description: Traces — 短视频客户端（Flutter）：沉浸式竖屏、液态玻璃导航。
 publish_to: "none"
-version: 4.1.0+41
+version: 4.2.0+42
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -27,3 +27,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/icons/

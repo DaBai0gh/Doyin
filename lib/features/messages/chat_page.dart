@@ -1,3 +1,4 @@
+import '../../widgets/app_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -105,7 +106,8 @@ class _ChatPageState extends State<ChatPage> {
           ],
         ),
         actions: const [
-          IconButton(icon: Icon(Icons.more_horiz, size: 20), onPressed: null),
+          IconButton(
+              icon: AppIcon(AppIcons.more_horiz, size: 20), onPressed: null),
         ],
       ),
       body: Column(
@@ -163,7 +165,8 @@ class _ChatPageState extends State<ChatPage> {
                   const SizedBox(width: 8),
                   IconButton(
                     onPressed: _sending ? null : _send,
-                    icon: const Icon(Icons.send, color: AppColors.douyinRed),
+                    icon: const AppIcon(AppIcons.send,
+                        color: AppColors.douyinRed),
                   ),
                 ],
               ),

@@ -1,0 +1,416 @@
+{
+  "package": "lucide-static",
+  "version": "0.468.0",
+  "source": "https://github.com/lucide-icons/lucide",
+  "icons": [
+    {
+      "name": "activity",
+      "bytes": 426,
+      "sha256": "df8e413c714521cc3d424bd7af3c1644d63409f7e0a7dec75ff0fa48aa6daedb",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/activity.svg"
+    },
+    {
+      "name": "arrow-left",
+      "bytes": 344,
+      "sha256": "e31ed0af85ffbed2b54f78f37af197c3b84b24e776cba1d27613d6a9ad555a16",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/arrow-left.svg"
+    },
+    {
+      "name": "arrow-right",
+      "bytes": 344,
+      "sha256": "12b97a4d2821da556ce7df95f89df46deb94aa711d46b36a848be0de0ac2a7f0",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/arrow-right.svg"
+    },
+    {
+      "name": "at-sign",
+      "bytes": 378,
+      "sha256": "1e3f9279c8cf429484dcc4541aeb41bb6238ee710d72c3f36ce8f3dc8fe64b9d",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/at-sign.svg"
+    },
+    {
+      "name": "audio-lines",
+      "bytes": 432,
+      "sha256": "7638aa2c2d65637b48406acd993f48be10343f9f1f941c85a4eb6415c94f7100",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/audio-lines.svg"
+    },
+    {
+      "name": "bell",
+      "bytes": 469,
+      "sha256": "129a018bd5025fc992a510e9c95e7868300d888b69c38c69a3466d310919ea13",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/bell.svg"
+    },
+    {
+      "name": "bookmark",
+      "bytes": 355,
+      "sha256": "241aeb7d7e27ff9bd3ffca766820c9c080418d62b0bfb0e56458ed3ec48316c4",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/bookmark.svg"
+    },
+    {
+      "name": "cable",
+      "bytes": 568,
+      "sha256": "a380f341b7560d14da0814b4c981ffc4e2b5903a397ebeade8418e477edf1f4f",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/cable.svg"
+    },
+    {
+      "name": "check",
+      "bytes": 316,
+      "sha256": "538432eec072ceeccf5a7aacf347a2ad2bff9937d203dbd0b4f4245d7accd93c",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/check.svg"
+    },
+    {
+      "name": "chevron-left",
+      "bytes": 322,
+      "sha256": "a185985349089649d06747570c72f47fe1f5eb293a9a0f11278f6442b0b9d25c",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/chevron-left.svg"
+    },
+    {
+      "name": "chevron-right",
+      "bytes": 322,
+      "sha256": "fea488a3b60fd7738bbbf8ca98826ef5c0381347c5fd1048d45ee70a75a51cfe",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/chevron-right.svg"
+    },
+    {
+      "name": "circle",
+      "bytes": 322,
+      "sha256": "a5dbd7b81b08245e8d7c036b336564b3ba7a396c9b8cc89725a210fff16cadaf",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/circle.svg"
+    },
+    {
+      "name": "circle-check",
+      "bytes": 357,
+      "sha256": "d48c0901de2262e9f7c0566b5ad3893eafeab509715be6ac4e3b449f15d9260b",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/circle-check.svg"
+    },
+    {
+      "name": "clapperboard",
+      "bytes": 499,
+      "sha256": "224cb71ed1af4457af00ecb3d4a6279d52c774275428f8f976f92e140239cd02",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/clapperboard.svg"
+    },
+    {
+      "name": "code",
+      "bytes": 363,
+      "sha256": "17b813d1875654ab07fe637519ea11efd45f28f9ef39444545fd0e1f93fef5d1",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/code.svg"
+    },
+    {
+      "name": "construction",
+      "bytes": 519,
+      "sha256": "6c8671d05f6dd64822fc66b6c7ac70f4a325ca316119b6d09287f43e416038f0",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/construction.svg"
+    },
+    {
+      "name": "copy",
+      "bytes": 415,
+      "sha256": "6828c476979a7e4d5ae3ac726f8fadbcab066ec53299b7f8422cda321a60a841",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/copy.svg"
+    },
+    {
+      "name": "download",
+      "bytes": 428,
+      "sha256": "f68a21e11115edc0aef51ac6f8f4618e14d2b92055f1cb9f5d670efc696bea85",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/download.svg"
+    },
+    {
+      "name": "ellipsis",
+      "bytes": 392,
+      "sha256": "c223eec545dc86e0de4c672e621550b391198ca97b8eabbe043613c3332d48b1",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/ellipsis.svg"
+    },
+    {
+      "name": "external-link",
+      "bytes": 417,
+      "sha256": "15432d67349662d1427ca5b8cc52d4152a9a893a251a842a817de1974a6b5766",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/external-link.svg"
+    },
+    {
+      "name": "eye",
+      "bytes": 435,
+      "sha256": "7a23c549710b70c9eb1324540260943190190ef309e9f3604726a42c85f9b552",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/eye.svg"
+    },
+    {
+      "name": "flag",
+      "bytes": 398,
+      "sha256": "6375a99e38ebdf6acbf91652626d080e457de0888a414ef9bab91abf6cc3e449",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/flag.svg"
+    },
+    {
+      "name": "flame",
+      "bytes": 470,
+      "sha256": "144ec9d994ffee707781b8be67bd7bbb0f87d85010b37956d7bd86909053590b",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/flame.svg"
+    },
+    {
+      "name": "forward",
+      "bytes": 369,
+      "sha256": "6bd949a1980382e7563f823debdecf9478074fe5d39bd039b63205d3275a4275",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/forward.svg"
+    },
+    {
+      "name": "gauge",
+      "bytes": 355,
+      "sha256": "a22fdaacbb9457c59f0e2882558f613071850d677e6f60fed0157e87ba7125ef",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/gauge.svg"
+    },
+    {
+      "name": "headphones",
+      "bytes": 429,
+      "sha256": "d6d7afb9a29cf52cf10569f3a073e03ce0cac56a1704d7e67cde7c487f6476a4",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/headphones.svg"
+    },
+    {
+      "name": "heart",
+      "bytes": 437,
+      "sha256": "3e0ea938f896725eb5d9f1440bec881671761a6864f8d0eb1948065f3de99aae",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/heart.svg"
+    },
+    {
+      "name": "history",
+      "bytes": 403,
+      "sha256": "682b5fc882578a3bdaac72c72fc27709cb806b61c2d1d51194327b31dde7f239",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/history.svg"
+    },
+    {
+      "name": "images",
+      "bytes": 477,
+      "sha256": "227ecd32c946cc2266a0b5a401b2fba56cb8a92a8119a560c541a2e0f78ebb78",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/images.svg"
+    },
+    {
+      "name": "inbox",
+      "bytes": 465,
+      "sha256": "ff0f36d93e60684f3a1e6613180bf0a2b5523328ba6ab61066f8d4e6fe1849f3",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/inbox.svg"
+    },
+    {
+      "name": "info",
+      "bytes": 370,
+      "sha256": "8b0a0b5641a875a2e0d8c04080c55cf6c1808c1f76477acb89958e8da00ba5a1",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/info.svg"
+    },
+    {
+      "name": "link",
+      "bytes": 435,
+      "sha256": "4032cd46290556330c5438075a1502b7e0355ec0369f851fb2d51098a2e7d82a",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/link.svg"
+    },
+    {
+      "name": "lock",
+      "bytes": 385,
+      "sha256": "70e0b54d18b82ef7fdd7c626f969fd3783c1c40de0ce205d9ee42b1fc5b7a2a3",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/lock.svg"
+    },
+    {
+      "name": "log-in",
+      "bytes": 426,
+      "sha256": "cacfde26dd3e1f015fc684a37b5b1ef1d7436815d0ca40a899600bcd55980364",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/log-in.svg"
+    },
+    {
+      "name": "log-out",
+      "bytes": 425,
+      "sha256": "3f28d1eedd9a71ec6933578fc1b7cd21c56618e8b9b8339e55bfc133b4eb6bee",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/log-out.svg"
+    },
+    {
+      "name": "mail",
+      "bytes": 394,
+      "sha256": "8a4e4461fb1db38072eb90fa532c6b17bcd4d774951f65b6fc02c63aab547dee",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/mail.svg"
+    },
+    {
+      "name": "map-pin",
+      "bytes": 438,
+      "sha256": "ad781fbeaaa4c67a1a0c2144c6b3472877fc06c2dddf230bffcbe61a6adce984",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/map-pin.svg"
+    },
+    {
+      "name": "megaphone",
+      "bytes": 371,
+      "sha256": "ebdb880d7460c4eb4f590faca7933b1560a4abbc2edbf7cd8ffb602cc7b15340",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/megaphone.svg"
+    },
+    {
+      "name": "menu",
+      "bytes": 408,
+      "sha256": "a8da12c1e9b80d9f70001e957ab7e8464d9ad676975702f07d86da8fb47ecdf3",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/menu.svg"
+    },
+    {
+      "name": "message-circle",
+      "bytes": 340,
+      "sha256": "f62830d9fbbbf697e53555398d31a342ddec8dd008d707f21cd90bb19befcc87",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/message-circle.svg"
+    },
+    {
+      "name": "music-2",
+      "bytes": 349,
+      "sha256": "31ab5e4734d47168088089ebe6634c5dfab5cb874e006bb5e4d68217b54686e4",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/music-2.svg"
+    },
+    {
+      "name": "notebook-pen",
+      "bytes": 603,
+      "sha256": "4723725b43bd649181f37fd32669650ccd8babacd3a7fae698a0e1bfbc92fe33",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/notebook-pen.svg"
+    },
+    {
+      "name": "palette",
+      "bytes": 755,
+      "sha256": "290ec7c113d3cbb6d62d5d074ff41df3c79420eb287a23d12a0891d299e75776",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/palette.svg"
+    },
+    {
+      "name": "pause",
+      "bytes": 390,
+      "sha256": "7babb01e85dae42b66c9b1e399cd1c50380d3d9a586ff025685bcc45e726fea9",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/pause.svg"
+    },
+    {
+      "name": "pencil",
+      "bytes": 455,
+      "sha256": "5ab7033f164ff2813af748eaaa5cb104f04534bde78b53d90016b1465769e575",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/pencil.svg"
+    },
+    {
+      "name": "play",
+      "bytes": 326,
+      "sha256": "f0cab5b458fdf5e5d5d1a8aeb3d368ccab337cc578b1f8081807b8e39f68f1a1",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/play.svg"
+    },
+    {
+      "name": "plus",
+      "bytes": 332,
+      "sha256": "b29207ee8f5cc0e829c0bab2e5b223fc88687599c6bd40b94ba35f52327615d6",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/plus.svg"
+    },
+    {
+      "name": "qr-code",
+      "bytes": 699,
+      "sha256": "8bdc29119b31bc6ead9d1c05315cc548ef52e9ce2a7a67e2b8ad4990bdb616d1",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/qr-code.svg"
+    },
+    {
+      "name": "rotate-cw",
+      "bytes": 380,
+      "sha256": "2c2c5d1f147e829f431182eee79d8d74e81aedcf8177f9e1878a4180ec990a9c",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/rotate-cw.svg"
+    },
+    {
+      "name": "search",
+      "bytes": 351,
+      "sha256": "e11a04d51c122a8a759211424920efc65fa36b7ab06237c34ef90317d920ddf9",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/search.svg"
+    },
+    {
+      "name": "send",
+      "bytes": 469,
+      "sha256": "c12c313d7409cb0e3c98aa07562e6e49dd5359dbcfe54692a0263a7eb57a8194",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/send.svg"
+    },
+    {
+      "name": "server",
+      "bytes": 491,
+      "sha256": "79d35cfc84d50721362703231bc113ad6af6efe5c441d556d447f3ae516004c5",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/server.svg"
+    },
+    {
+      "name": "settings",
+      "bytes": 904,
+      "sha256": "ceea1a72d04b112291222ba9ad0779a12d47d816079fe4174900c724f360b55c",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/settings.svg"
+    },
+    {
+      "name": "share",
+      "bytes": 422,
+      "sha256": "497f803c0ace6eb23872652cf58a3b29f78e50e6570d1fffa67d2b70ab9b7d68",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/share.svg"
+    },
+    {
+      "name": "star",
+      "bytes": 664,
+      "sha256": "8169933b68b55d52313fd768386a435038f77dcc49acd198fb5afa965b26ce8b",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/star.svg"
+    },
+    {
+      "name": "thumbs-down",
+      "bytes": 482,
+      "sha256": "70b27b5fa0fbbeec3cef01b091c10aed31357e52389edc1dc85d8cbda6a7813f",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/thumbs-down.svg"
+    },
+    {
+      "name": "trash-2",
+      "bytes": 499,
+      "sha256": "9268a35cfb4f9d852c3d13f2c91476dd067c21c20e2bcdb0093fd93fd0bf34b7",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/trash-2.svg"
+    },
+    {
+      "name": "tv",
+      "bytes": 380,
+      "sha256": "f8186154e6748a2934321e584916e028a92a73b339f7460232df8d509271caee",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/tv.svg"
+    },
+    {
+      "name": "user-round",
+      "bytes": 361,
+      "sha256": "d7390d374551a27503c64a6c4232753f0f5ad5dc03aefa760b52c9347e5474c3",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/user-round.svg"
+    },
+    {
+      "name": "user-round-plus",
+      "bytes": 418,
+      "sha256": "5ec2786744518457711dda9d94b3f41cca5b745e735382b41c03d8b789a575fd",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/user-round-plus.svg"
+    },
+    {
+      "name": "user-round-x",
+      "bytes": 418,
+      "sha256": "e3e40a254cf01c6b2388830fe3789069570f62794a2715490155242f93011e79",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/user-round-x.svg"
+    },
+    {
+      "name": "users",
+      "bytes": 458,
+      "sha256": "b3ed379df6aea1aa451ff4bbf8b2884c210849ed30fc220484eced85f5d53c2c",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/users.svg"
+    },
+    {
+      "name": "video",
+      "bytes": 427,
+      "sha256": "1b8fa7df8d5021d963a8ce39c4ebcd368df02d1e9d777fc302138c020b09bd22",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/video.svg"
+    },
+    {
+      "name": "video-off",
+      "bytes": 467,
+      "sha256": "f67d620bacc7a62d74f212545147818a98d95c5cdaf44622b6416a4dad4a3803",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/video-off.svg"
+    },
+    {
+      "name": "volume-2",
+      "bytes": 556,
+      "sha256": "915b847fcee9bba25e4b5fbe8f78305ad3d22c903a51c239c57ca1c248c904e5",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/volume-2.svg"
+    },
+    {
+      "name": "volume-x",
+      "bytes": 556,
+      "sha256": "d7b89f29c19570bce3baaabdc2b117f83380354b4f7a26828cc805fecf59d846",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/volume-x.svg"
+    },
+    {
+      "name": "wifi-off",
+      "bytes": 574,
+      "sha256": "5f24ae9cce012628ea9e37c7ffb98fce78c3ddc2e170d5087b86d2c457f0428a",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/wifi-off.svg"
+    },
+    {
+      "name": "x",
+      "bytes": 333,
+      "sha256": "0f38855d9d5775c10960ae53e46b745f77914b43f78c43bf8abc39f4d5e06de1",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/x.svg"
+    }
+  ],
+  "variants": "*-filled.svg: original upstream geometry, root fill=currentColor only"
+}
