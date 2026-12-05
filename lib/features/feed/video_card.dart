@@ -285,12 +285,20 @@ class _VideoCardState extends State<VideoCard> {
         ],
       );
     }
-    return FittedBox(
-      fit: BoxFit.cover,
-      child: SizedBox(
-        width: c.value.size.width,
-        height: c.value.size.height,
-        child: VideoPlayer(c),
+    // 竖屏（含方形）铺满裁切；横屏按原始比例居中，不裁画面
+    final ar = c.value.size.width / c.value.size.height;
+    final landscape = ar > 1.05;
+    return Center(
+      child: AspectRatio(
+        aspectRatio: ar,
+        child: FittedBox(
+          fit: landscape ? BoxFit.contain : BoxFit.cover,
+          child: SizedBox(
+            width: c.value.size.width,
+            height: c.value.size.height,
+            child: VideoPlayer(c),
+          ),
+        ),
       ),
     );
   }

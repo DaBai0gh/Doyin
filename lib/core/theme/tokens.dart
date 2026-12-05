@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// 统一的排版尺度。所有页面只用这里的值，避免各页各写一套间距。
+/// 统一的排版尺度。所有页面只用这里的值。
+/// 主网格 8pt（x2=8, x4=16, x6=24, x8=32），x1=4 只用于图标与文字的细缝。
 class T {
   T._();
 
   // 间距（4 的倍数）
-  static const double x1 = 4;
+  static const double x1 = 4;   // 半格
   static const double x2 = 8;
   static const double x3 = 12;
   static const double x4 = 16;

@@ -98,7 +98,7 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
-class _BottomBar extends StatelessWidget {
+class _BottomBar extends StatefulWidget {
   const _BottomBar({
     required this.index,
     required this.unread,
@@ -110,38 +110,83 @@ class _BottomBar extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   @override
+  State<_BottomBar> createState() => _BottomBarState();
+}
+
+class _BottomBarState extends State<_BottomBar> {
+  /// 长按拖动时预览要切到哪个 tab（null = 没在拖）
+  int? _preview;
+
+  static const _slots = [0, 1, 3, 4]; // 对应首页/朋友/消息/我
+
+  void _dragTo(double dx, double width) {
+    final slot = (dx / (width / 4)).floor().clamp(0, 3);
+    final target = _slots[slot];
+    if (_preview != target) {
+      HapticFeedback.selectionClick();
+      setState(() => _preview = target);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final active = _preview ?? widget.index;
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
       child: Row(
         children: [
-          // 左侧：玻璃胶囊（4 个 tab）
           Expanded(
-            child: _Glass(
-              radius: 30,
-              height: 56,
-              child: Row(
-                children: [
-                  _NavItem(
-                      label: '首页', selected: index == 0, onTap: () => onTap(0)),
-                  _NavItem(
-                      label: '朋友', selected: index == 1, onTap: () => onTap(1)),
-                  _NavItem(
-                      label: '消息',
-                      selected: index == 3,
-                      badge: unread,
-                      onTap: () => onTap(3)),
-                  _NavItem(
-                      label: '我', selected: index == 4, onTap: () => onTap(4)),
-                ],
-              ),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  // 长按后手指横move 直接选，松手生效
+                  onLongPressStart: (d) =>
+                      _dragTo(d.localPosition.dx, box.maxWidth),
+                  onLongPressMoveUpdate: (d) =>
+                      _dragTo(d.localPosition.dx, box.maxWidth),
+                  onLongPressEnd: (_) {
+                    final t = _preview;
+                    setState(() => _preview = null);
+                    if (t != null) {
+                      HapticFeedback.mediumImpact();
+                      widget.onTap(t);
+                    }
+                  },
+                  child: _Glass(
+                    radius: 30,
+                    height: 56,
+                    child: Row(
+                      children: [
+                        _NavItem(
+                            label: '首页',
+                            selected: active == 0,
+                            onTap: () => widget.onTap(0)),
+                        _NavItem(
+                            label: '朋友',
+                            selected: active == 1,
+                            onTap: () => widget.onTap(1)),
+                        _NavItem(
+                          label: '消息',
+                          selected: active == 3,
+                          badge: widget.unread,
+                          onTap: () => widget.onTap(3),
+                        ),
+                        _NavItem(
+                            label: '我',
+                            selected: active == 4,
+                            onTap: () => widget.onTap(4)),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(width: 8),
-          // 右侧：独立玻璃方块（发布）
           GestureDetector(
-            onTap: () => onTap(2),
+            onTap: () => widget.onTap(2),
             child: _Glass(
               radius: 18,
               height: 56,

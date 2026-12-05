@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/constants.dart';
 import '../data/api/douyin_api.dart';
 import '../data/models/search.dart';
 import '../data/models/user.dart';
@@ -26,8 +27,12 @@ class DiscoverController extends ChangeNotifier {
   String? _cursor;
   final List<String> history = [];
 
-  /// 未登录时抖音拒绝搜索（status_code 2483），这时用热榜词兜底
+  /// 未登录时抖音拒绝搜索（status_code 2483）。降级方案：
+  /// 1) 联想词接口不需要登录，用它做输入提示
+  /// 2) 在已拉到的推荐流里本地搜索，给出真实视频
   bool needLogin = false;
+  bool _corpusLoaded = false;
+  final List<VideoItem> _corpus = [];
 
   Future<void> loadHot() async {
     if (hot.isNotEmpty || loadingHot) return;
@@ -84,12 +89,37 @@ class DiscoverController extends ChangeNotifier {
       users.addAll(up.items);
       needLogin = false;
     } catch (e) {
-      // 2483 = 未登录，抖音不让搜
+      // 2483 = 未登录，抖音不让搜 → 转本地搜索
       needLogin = '$e'.contains('2483') || '$e'.contains('登录');
+      await _searchLocal(kw);
     } finally {
       searching = false;
       notifyListeners();
     }
+  }
+
+  /// 未登录降级：在推荐流里按标题/标签/作者过滤
+  Future<void> _searchLocal(String kw) async {
+    if (!_corpusLoaded) {
+      _corpusLoaded = true;
+      try {
+        final seen = <String>{};
+        for (var round = 0; round < 4; round++) {
+          final page = await api.feed(type: FeedType.recommend, count: 20);
+          for (final v in page.items) {
+            if (seen.add(v.id)) _corpus.add(v);
+          }
+          if (_corpus.length >= 60) break;
+        }
+      } catch (_) {}
+    }
+    final k = kw.toLowerCase();
+    videos.addAll(_corpus.where((v) =>
+        v.desc.toLowerCase().contains(k) ||
+        v.author.nickname.toLowerCase().contains(k) ||
+        v.tags.any((t) => t.toLowerCase().contains(k))));
+    // 本地没命中就把整批推荐流给出去，至少不是空白
+    if (videos.isEmpty) videos.addAll(_corpus.take(20));
   }
 
   Future<void> loadMore() async {

@@ -366,7 +366,7 @@ class _Results extends StatelessWidget {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
-                    '抖音要求登录后才能搜索，登录后结果更全',
+                    '未登录只在推荐流里搜；登录后可搜全站',
                     style:
                         TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
