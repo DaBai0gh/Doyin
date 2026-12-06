@@ -45,7 +45,8 @@ class _TracesLoaderState extends State<TracesLoader>
   @override
   Widget build(BuildContext context) {
     // 调用点传的是 100~120，直接当直径会很占地方；夹到 44~72
-    final d = widget.size.clamp(44.0, 72.0);
+    // 尺寸再大也只是空转，统一压到 28~40，看起来才像抖音的缓冲圈
+    final d = widget.size.clamp(28.0, 40.0);
     final stroke = widget.strokeWidth ?? (d <= 48 ? 2.4 : 2.8);
     return SizedBox(
       width: d,

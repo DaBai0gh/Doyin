@@ -71,7 +71,7 @@ class ActionRail extends StatelessWidget {
           onTap: onShare,
         ),
         const SizedBox(height: 16),
-        _Disc(onTap: onMusic),
+        _Disc(onTap: onMusic, avatar: video.author.avatar),
       ],
     );
   }
@@ -269,8 +269,9 @@ class _BtnState extends State<_Btn> with TickerProviderStateMixin {
 }
 
 class _Disc extends StatefulWidget {
-  const _Disc({required this.onTap});
+  const _Disc({required this.onTap, required this.avatar});
   final VoidCallback onTap;
+  final String avatar;
 
   @override
   State<_Disc> createState() => _DiscState();
@@ -308,15 +309,14 @@ class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
         child: RotationTransition(
           turns: _c,
           child: Container(
-            width: 40,
-            height: 40,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: const Color(0xFF1B1B1B),
-              border: Border.all(color: Colors.white24, width: 5),
+              border: Border.all(color: Colors.white24, width: 4),
             ),
-            child: const AppIcon(AppIcons.music_note,
-                size: 13, color: Colors.white),
+            child: ClipOval(child: Avatar(url: widget.avatar, size: 32)),
           ),
         ),
       ),

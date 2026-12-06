@@ -244,7 +244,7 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
             Positioned(
               left: T.gutter,
               right: T.railWidth,
-              bottom: navTop + 30,
+              bottom: navTop + 34,
               child: _VideoMeta(
                 video: v,
                 onOpenProfile: widget.onOpenProfile,
@@ -314,7 +314,7 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
               Positioned(
                 left: 12,
                 right: 12,
-                bottom: navTop + 2,
+                bottom: navTop + 10,
                 child: PlayProgress(
                     controller: _controller!,
                     canResume: () =>
@@ -454,8 +454,8 @@ class _VideoMeta extends StatelessWidget {
             video.author.nickname,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: T.fs15,
-              fontWeight: FontWeight.w600,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
               height: 1.2,
               shadows: T.scrim,
             ),

@@ -236,9 +236,7 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                                           label: _labels[i],
                                           button: true,
                                           selected: activeSlot == i,
-                                          child: InkWell(
-                                            borderRadius: BorderRadius.circular(
-                                                height / 2),
+                                          child: _Pressable(
                                             onTap: () =>
                                                 widget.onTap(_slots[i]),
                                             child: SizedBox(
@@ -317,7 +315,7 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                     height: height,
                     child: RefractiveGlass(
                       radius: height / 2,
-                      tint: const Color(0x33FFFFFF),
+                      tint: const Color(0x4D000000),
                       blur: 3,
                       refractionHeight: 14,
                       refractionAmount: 16,
@@ -328,7 +326,7 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                           customBorder: const CircleBorder(),
                           onTap: () => widget.onTap(2),
                           child: const Center(
-                            child: AppIcon(AppIcons.add_rounded, size: 24),
+                            child: AppIcon(AppIcons.add_rounded, size: 20),
                           ),
                         ),
                       ),
@@ -362,6 +360,47 @@ class _Indicator extends StatelessWidget {
         boxShadow: const [
           BoxShadow(color: Color(0x1FFFFFFF), blurRadius: 10),
         ],
+      ),
+    );
+  }
+}
+
+/// 抖音式按压：按下 0.92 + 轻震动，松手回弹，没有水波纹。
+class _Pressable extends StatefulWidget {
+  const _Pressable({required this.child, required this.onTap});
+
+  final Widget child;
+  final VoidCallback onTap;
+
+  @override
+  State<_Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<_Pressable> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down == v) return;
+    setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.of(context).disableAnimations;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) {
+        HapticFeedback.selectionClick();
+        _set(true);
+      },
+      onTapCancel: () => _set(false),
+      onTapUp: (_) => _set(false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _down && !reduce ? .93 : 1,
+        duration: Duration(milliseconds: _down ? 70 : 180),
+        curve: _down ? Curves.easeOut : Curves.easeOutBack,
+        child: widget.child,
       ),
     );
   }

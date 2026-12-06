@@ -98,18 +98,6 @@ class _CommentSheetBodyState extends State<_CommentSheetBody> {
             ),
             child: Column(
               children: [
-                // 顶部把手 + 标题
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
                 SizedBox(
                   height: 34,
                   child: Stack(

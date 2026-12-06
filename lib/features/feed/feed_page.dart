@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants.dart';
-import '../../core/theme/app_colors.dart';
 import '../../data/api/douyin_api.dart';
 import '../../data/local/local_store.dart';
 import '../../state/auth_state.dart';
@@ -288,27 +287,15 @@ class _FeedListState extends State<_FeedList> {
   }
 
   /// 需要登录才能做的操作：未登录就提示并给入口
+  /// 未登录直接进授权页（不要弹提示条）
   void _requireLogin(BuildContext context, VoidCallback action) {
-    final auth = context.read<AuthState>();
-    if (auth.loggedIn) {
+    if (context.read<AuthState>().loggedIn) {
       action();
       return;
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: const Text('登录后才能操作'),
-          duration: const Duration(seconds: 3),
-          action: SnackBarAction(
-            label: '去登录',
-            textColor: AppColors.douyinCyan,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const DouyinLoginPage()),
-            ),
-          ),
-        ),
-      );
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const DouyinLoginPage()),
+    );
   }
 
   void _openComments(BuildContext context, VideoItem v, FeedController c) {
