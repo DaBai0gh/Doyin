@@ -1,20 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../widgets/app_icon.dart';
-
-/// 抖音原版样式的底部导航。
+/// 抖音原版底栏：只有文字，中间一个方形描边的加号按钮。
 ///
-/// 结构（照抖音原版）：
-///   首页 | 朋友 | ＋ | 消息 | 我
-/// - 整条贴底、占满宽度，不再做成悬浮胶囊；
-/// - 四个 tab 是「图标 + 12 号文字」上下排列；
-/// - 中间是**白色圆角方块 + 黑色加号**的发布按钮（抖音原版就是这个样子）；
-/// - 选中态：图标和文字变纯白、图标轻微放大；未选中 62% 白；
-/// - 顶部一条 0.5px 分隔线，背景用近黑半透明，不抢视频。
-///
-/// 无障碍：每格 56 高、整格可点；每个 tab 有 label/selected/button 语义；
-/// 降低动效时不缩放。
+/// 布局：首页 | 朋友 | [＋] | 消息 | 我，五等分，贴底满宽，背景纯黑不透明。
+/// 加号是**空心方形**：白色 1.6px 描边的圆角方框，里面一个白色细加号，不填充。
 class TracesNavBar extends StatelessWidget {
   const TracesNavBar({
     super.key,
@@ -28,34 +18,30 @@ class TracesNavBar extends StatelessWidget {
   final int unread;
   final ValueChanged<int> onTap;
 
-  static const _items = <_NavItem>[
-    _NavItem(0, '首页', AppIcons.dy_home),
-    _NavItem(1, '朋友', AppIcons.dy_friends),
-    _NavItem(3, '消息', AppIcons.dy_msg),
-    _NavItem(4, '我', AppIcons.dy_me),
+  static const _tabs = <(int, String)>[
+    (0, '首页'),
+    (1, '朋友'),
+    (3, '消息'),
+    (4, '我'),
   ];
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0xF20A0A0C),
-        border: Border(
-          top: BorderSide(color: Colors.white.withOpacity(.08), width: .5),
-        ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: bottom > 0 ? bottom : 6),
+    return ColoredBox(
+      color: const Color(0xFF000000),
+      child: SafeArea(
+        top: false,
+        minimum: EdgeInsets.only(bottom: bottom > 0 ? 0 : 6),
         child: SizedBox(
-          height: 56,
+          height: 54,
           child: Row(
             children: [
-              _tab(context, _items[0]),
-              _tab(context, _items[1]),
+              _tab(context, _tabs[0]),
+              _tab(context, _tabs[1]),
               _publish(context),
-              _tab(context, _items[2]),
-              _tab(context, _items[3]),
+              _tab(context, _tabs[2]),
+              _tab(context, _tabs[3]),
             ],
           ),
         ),
@@ -63,89 +49,58 @@ class TracesNavBar extends StatelessWidget {
     );
   }
 
-  Widget _tab(BuildContext context, _NavItem item) {
-    final selected = index == item.slot;
-    final reduce = MediaQuery.of(context).disableAnimations;
+  Widget _tab(BuildContext context, (int, String) item) {
+    final (slot, label) = item;
+    final selected = index == slot;
     return Expanded(
       child: Semantics(
         button: true,
         selected: selected,
-        label: item.label,
+        label: label,
         child: InkResponse(
           onTap: () {
             HapticFeedback.selectionClick();
-            onTap(item.slot);
+            onTap(slot);
           },
-          radius: 36,
+          radius: 40,
           containedInkWell: false,
           highlightColor: Colors.transparent,
           splashColor: Colors.transparent,
           child: SizedBox(
-            height: 56,
+            height: 54,
             child: Stack(
-              clipBehavior: Clip.none,
               children: [
                 Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AnimatedScale(
-                        scale: selected && !reduce ? 1.08 : 1,
-                        duration: const Duration(milliseconds: 180),
-                        curve: Curves.easeOut,
-                        child: AppIcon(
-                          item.icon,
-                          size: 24,
-                          color: selected
-                              ? Colors.white
-                              : Colors.white.withOpacity(.62),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        item.label,
-                        style: TextStyle(
-                          fontSize: 11,
-                          height: 1.1,
-                          color: selected
-                              ? Colors.white
-                              : Colors.white.withOpacity(.62),
-                          fontWeight:
-                              selected ? FontWeight.w600 : FontWeight.w400,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: selected ? 16 : 15,
+                      height: 1.2,
+                      color: selected
+                          ? Colors.white
+                          : Colors.white.withOpacity(.62),
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      letterSpacing: .2,
+                    ),
                   ),
                 ),
-                if (item.slot == 3 && unread > 0)
+                if (slot == 3 && unread > 0)
                   Positioned(
-                    top: 8,
+                    top: 10,
                     left: 0,
                     right: 0,
                     child: Center(
                       child: Transform.translate(
-                        offset: const Offset(12, 0),
+                        offset: const Offset(24, 0),
                         child: Semantics(
+                          container: true,
                           label: '$unread 条未读消息',
                           child: Container(
-                            constraints: const BoxConstraints(minWidth: 16),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 4, vertical: 1),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFE2C55),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                  color: const Color(0xFF0A0A0C), width: 1.2),
-                            ),
-                            child: Text(
-                              unread > 99 ? '99+' : '$unread',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 9,
-                                height: 1.3,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            width: 7,
+                            height: 7,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFFE2C55),
+                              shape: BoxShape.circle,
                             ),
                           ),
                         ),
@@ -170,25 +125,14 @@ class TracesNavBar extends StatelessWidget {
             HapticFeedback.mediumImpact();
             onTap(2);
           },
-          radius: 32,
+          radius: 40,
           containedInkWell: false,
           highlightColor: Colors.transparent,
           splashColor: Colors.transparent,
           child: SizedBox(
-            height: 56,
+            height: 54,
             child: Center(
-              child: Container(
-                width: 46,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: const Center(
-                  child:
-                      AppIcon(AppIcons.dy_plus, size: 20, color: Colors.black),
-                ),
-              ),
+              child: _HollowPlus(),
             ),
           ),
         ),
@@ -197,9 +141,41 @@ class TracesNavBar extends StatelessWidget {
   }
 }
 
-class _NavItem {
-  const _NavItem(this.slot, this.label, this.icon);
-  final int slot;
-  final String label;
-  final String icon;
+/// 空心方形 + 细加号：方框白色描边，内部不填充。
+class _HollowPlus extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 30,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: Colors.white, width: 1.6),
+      ),
+      child: Center(
+        child: SizedBox(
+          width: 16,
+          height: 16,
+          child: CustomPaint(painter: _PlusPainter()),
+        ),
+      ),
+    );
+  }
+}
+
+class _PlusPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    canvas.drawLine(Offset(cx, 0), Offset(cx, size.height), paint);
+    canvas.drawLine(Offset(0, cy), Offset(size.width, cy), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

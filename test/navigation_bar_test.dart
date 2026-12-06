@@ -42,11 +42,12 @@ void main() {
     expect(selected, [3, 2]);
   });
 
-  testWidgets('unread badge shows a count', (tester) async {
+  testWidgets('unread shows as a dot on the message tab', (tester) async {
     await tester.pumpWidget(
       _host(TracesNavBar(index: 0, unread: 7, onTap: (_) {})),
     );
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('7'), findsOneWidget);
+    // 新版底栏是文字 tab，未读用小红点而不是数字
+    expect(find.bySemanticsLabel(RegExp(r'7\s*条未读消息')), findsOneWidget);
   });
 }

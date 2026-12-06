@@ -5,27 +5,26 @@ import '../../data/api/device_bridge.dart';
 import '../../widgets/app_icon.dart';
 import 'douyin_login_page.dart';
 
-/// 未登录时展示的登录页。
+/// 未登录时的登录页（白色）。
 ///
-/// 背景是白色（用户明确要求），排版按抖音的登录页来：
-/// 大标题 + 一句说明 + 主按钮 + 其他登录方式 + 协议。
+/// 结构照着抖音登录页：
+/// - 左上关闭；
+/// - 大标题 + 一句「为什么需要登录」；
+/// - 一个主操作（手机号）+ 两个次要方式（网页 / App 授权）；
+/// - 底部协议与说明。
 ///
-/// 三种方式都接真实链路：
-/// - 手机号登录：走抖音官方网页登录页（可输手机号/验证码），这是目前唯一
-///   能真正拿到 session 的路径；
-/// - 网页登录：同一套 WebView，只是入口文案不同；
-/// - 抖音 App 登录：拉起抖音客户端的授权深链，装了就跳，没装就给提示。
+/// 三种方式都是真实链路：
+/// - 手机号 / 网页：进抖音官方登录页，输手机号或扫码，成功后写回本机 cookie；
+/// - App 授权：拉起抖音客户端深链，装了就跳，没装给提示。
 class TracesLoginPage extends StatelessWidget {
   const TracesLoginPage({super.key, this.reason});
 
-  /// 为什么被带到这里，例如「登录后看消息」
   final String? reason;
 
   Future<void> _webLogin(BuildContext context) async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const DouyinLoginPage()),
     );
-    if (context.mounted) Navigator.of(context).maybePop();
   }
 
   Future<void> _appLogin(BuildContext context) async {
@@ -43,30 +42,28 @@ class TracesLoginPage extends StatelessWidget {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const AppIcon(AppIcons.close,
-                        size: 22, color: Color(0xFF111114)),
-                    tooltip: '关闭',
-                  ),
-                  const Spacer(),
-                ],
+              Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  tooltip: '关闭',
+                  icon: const AppIcon(AppIcons.close,
+                      size: 22, color: Color(0xFF111114)),
+                ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               const Text(
                 '登录 Traces',
                 style: TextStyle(
-                  fontSize: 28,
-                  height: 1.2,
+                  fontSize: 30,
+                  height: 1.15,
                   fontWeight: FontWeight.w700,
+                  letterSpacing: -.6,
                   color: Color(0xFF111114),
-                  letterSpacing: -.4,
                 ),
               ),
               const SizedBox(height: 10),
@@ -78,26 +75,23 @@ class TracesLoginPage extends StatelessWidget {
                   color: Color(0xFF5A5A63),
                 ),
               ),
-              const SizedBox(height: 32),
-              _PrimaryButton(
-                label: '手机号登录',
-                onTap: () => _webLogin(context),
-              ),
+              const SizedBox(height: 30),
+              _Primary(label: '手机号登录', onTap: () => _webLogin(context)),
               const SizedBox(height: 12),
-              _GhostButton(
+              _Secondary(
                 label: '用抖音网页登录',
                 icon: AppIcons.qr_code_2,
                 onTap: () => _webLogin(context),
               ),
               const SizedBox(height: 12),
-              _GhostButton(
+              _Secondary(
                 label: '打开抖音 App 授权',
                 icon: AppIcons.open_in_new,
                 onTap: () => _appLogin(context),
               ),
               const Spacer(),
               const Text(
-                '登录即表示同意《用户协议》和《隐私政策》。\nTraces 是第三方客户端，登录凭据只保存在本机。',
+                '登录即表示同意《用户协议》和《隐私政策》\nTraces 是第三方客户端，登录凭据只保存在本机',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
@@ -113,33 +107,31 @@ class TracesLoginPage extends StatelessWidget {
   }
 }
 
-class _PrimaryButton extends StatelessWidget {
-  const _PrimaryButton({required this.label, required this.onTap});
-
+class _Primary extends StatelessWidget {
+  const _Primary({required this.label, required this.onTap});
   final String label;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 52,
-      child: FilledButton(
-        onPressed: onTap,
-        style: FilledButton.styleFrom(
-          backgroundColor: AppColors.douyinRed,
-          foregroundColor: Colors.white,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+  Widget build(BuildContext context) => SizedBox(
+        height: 52,
+        child: FilledButton(
+          onPressed: onTap,
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.douyinRed,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999)),
+            textStyle:
+                const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          child: Text(label),
         ),
-        child: Text(label),
-      ),
-    );
-  }
+      );
 }
 
-class _GhostButton extends StatelessWidget {
-  const _GhostButton({
+class _Secondary extends StatelessWidget {
+  const _Secondary({
     required this.label,
     required this.icon,
     required this.onTap,
@@ -150,22 +142,21 @@ class _GhostButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 52,
-      child: OutlinedButton.icon(
-        onPressed: onTap,
-        icon: AppIcon(icon, size: 20, color: const Color(0xFF111114)),
-        label: Text(label),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFF111114),
-          backgroundColor: const Color(0xFFF4F4F6),
-          side: BorderSide.none,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+  Widget build(BuildContext context) => SizedBox(
+        height: 52,
+        child: OutlinedButton.icon(
+          onPressed: onTap,
+          icon: AppIcon(icon, size: 20, color: const Color(0xFF111114)),
+          label: Text(label),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: const Color(0xFF111114),
+            backgroundColor: const Color(0xFFF4F4F6),
+            side: BorderSide.none,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999)),
+            textStyle:
+                const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+          ),
         ),
-      ),
-    );
-  }
+      );
 }

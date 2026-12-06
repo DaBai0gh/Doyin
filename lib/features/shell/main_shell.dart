@@ -64,6 +64,10 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final unread = context.watch<MessageController>().unreadTotal;
+    final loggedIn = context.watch<AuthState>().loggedIn;
+
+    // 登录门页要占满整屏：这三个 tab 未登录时不显示底栏
+    final hideBar = !loggedIn && _index != 0;
 
     return Scaffold(
       extendBody: true,
@@ -110,11 +114,13 @@ class _MainShellState extends State<MainShell> {
           ),
         ],
       ),
-      bottomNavigationBar: TracesNavBar(
-        index: _index,
-        unread: unread,
-        onTap: _onTap,
-      ),
+      bottomNavigationBar: hideBar
+          ? null
+          : TracesNavBar(
+              index: _index,
+              unread: unread,
+              onTap: _onTap,
+            ),
     );
   }
 }

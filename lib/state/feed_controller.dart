@@ -59,6 +59,7 @@ class FeedController extends ChangeNotifier {
         final page =
             await api.feed(type: type, cursor: _cursor, count: Const.pageSize);
         for (final v in page.items) {
+          if (!_playable(v)) continue; // 黑卡直接跳过
           if (seen.add(v.id)) _videos.add(v);
         }
         _cursor = page.cursor;
@@ -89,7 +90,9 @@ class FeedController extends ChangeNotifier {
         final page =
             await api.feed(type: type, cursor: _cursor, count: Const.pageSize);
         _cursor = page.cursor;
-        final fresh = page.items.where((e) => !seen.contains(e.id)).toList();
+        final fresh = page.items
+            .where((e) => !seen.contains(e.id) && _playable(e))
+            .toList();
         for (final v in fresh) {
           seen.add(v.id);
           _videos.add(v);
@@ -164,6 +167,9 @@ class FeedController extends ChangeNotifier {
     if (text.contains('429')) return '操作太频繁，等一会再试';
     return '操作没成功，稍后再试';
   }
+
+  /// 一条作品至少要有视频地址或图片，否则卡片只能显示「加载失败」
+  bool _playable(VideoItem v) => v.playUrl.isNotEmpty || v.images.isNotEmpty;
 
   /// 关注/取关：先本地翻状态（红加号立刻消失），失败再回滚。
   Future<void> toggleFollow(VideoItem v) async {
