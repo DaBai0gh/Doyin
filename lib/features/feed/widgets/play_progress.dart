@@ -97,7 +97,7 @@ class _PlayProgressState extends State<PlayProgress> {
                           height: 44,
                           child: Stack(
                               clipBehavior: Clip.none,
-                              alignment: Alignment.centerLeft,
+                              alignment: Alignment.bottomLeft,
                               children: [
                                 if (_dragging)
                                   Positioned(

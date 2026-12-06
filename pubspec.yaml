@@ -19,6 +19,10 @@ dependencies:
   image_picker: ^1.1.2
   webview_flutter: ^4.10.0
   flutter_svg: ^2.0.14
+  liquid_glass_widgets:
+    git:
+      url: https://github.com/David1024Smith/liquid_glass_widgets
+      ref: main
 
 dev_dependencies:
   flutter_test:

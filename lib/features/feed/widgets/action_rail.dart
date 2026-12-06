@@ -68,7 +68,7 @@ class ActionRail extends StatelessWidget {
           text: Fmt.count(video.shareCount),
           onTap: onShare,
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         _Disc(onTap: onMusic),
       ],
     );
@@ -110,14 +110,14 @@ class _Avatar extends StatelessWidget {
               child: GestureDetector(
                 onTap: onFollow,
                 child: Container(
-                  width: 21,
-                  height: 21,
+                  width: 19,
+                  height: 19,
                   decoration: const BoxDecoration(
                     color: AppColors.douyinRed,
                     shape: BoxShape.circle,
                   ),
                   child: const AppIcon(AppIcons.add,
-                      size: 15, color: Colors.white),
+                      size: 13, color: Colors.white),
                 ),
               ),
             ),
@@ -150,16 +150,16 @@ class _Btn extends StatefulWidget {
 class _BtnState extends State<_Btn> with TickerProviderStateMixin {
   late final AnimationController _press = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 110),
-    lowerBound: 0.82,
+    duration: const Duration(milliseconds: 70),
+    lowerBound: 0.88,
     upperBound: 1.0,
     value: 1.0,
   );
   late final AnimationController _pop = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 380),
+    duration: const Duration(milliseconds: 200),
     lowerBound: 1.0,
-    upperBound: 1.42,
+    upperBound: 1.22,
     value: 1.0,
   );
 
@@ -287,15 +287,15 @@ class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
         child: RotationTransition(
           turns: _c,
           child: Container(
-            width: 46,
-            height: 46,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: const Color(0xFF1B1B1B),
-              border: Border.all(color: Colors.white24, width: 6),
+              border: Border.all(color: Colors.white24, width: 5),
             ),
             child: const AppIcon(AppIcons.music_note,
-                size: 18, color: Colors.white),
+                size: 13, color: Colors.white),
           ),
         ),
       ),

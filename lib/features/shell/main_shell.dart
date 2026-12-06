@@ -12,7 +12,7 @@ import '../../widgets/login_pages.dart';
 import '../../widgets/traces_loader.dart';
 import '../../widgets/app_icon.dart';
 import '../../core/theme/navigation_metrics.dart';
-import '../../widgets/liquid_glass.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../friends/friends_page.dart';
 import '../feed/feed_page.dart';
 import '../messages/messages_page.dart';
@@ -130,30 +130,43 @@ class TracesNavigationBar extends StatefulWidget {
 }
 
 class _TracesNavigationBarState extends State<TracesNavigationBar> {
+  /// Apple 液态玻璃：厚一点、折射强一点，边缘才有可读的折射带。
+  static const _glassSettings = LiquidGlassSettings(
+    thickness: 22,
+    blur: 12,
+    refractiveIndex: 1.42,
+    chromaticAberration: .012,
+    lightIntensity: .55,
+    saturation: 1.4,
+  );
+
+  /// 发布按钮是品牌红玻璃，透光率低一些，白加号才够清楚。
+  static const _publishGlassSettings = LiquidGlassSettings(
+    thickness: 26,
+    blur: 10,
+    refractiveIndex: 1.5,
+    glassColor: Color(0x8CFE2C55),
+    lightIntensity: .7,
+    saturation: 1.6,
+  );
+
   static const _slots = [0, 1, 3, 4];
   static const _labels = ['首页', '朋友', '消息', '我'];
 
   int? _preview;
-  double? _finger; // 长按拖动时手指相对导航条的横向位置 0..1
 
   void _dragTo(double x, double width) {
     if (width <= 0) return;
     final ratio = (x / width).clamp(0.0, 1.0);
     final slot = (ratio * 4).floor().clamp(0, 3);
-    final changed = _preview != _slots[slot];
-    setState(() {
-      _finger = ratio;
-      _preview = _slots[slot];
-    });
-    if (changed) HapticFeedback.selectionClick();
+    if (_preview == _slots[slot]) return;
+    HapticFeedback.selectionClick();
+    setState(() => _preview = _slots[slot]);
   }
 
   void _endDrag() {
     final next = _preview;
-    setState(() {
-      _preview = null;
-      _finger = null;
-    });
+    setState(() => _preview = null);
     if (next != null) widget.onTap(next);
   }
 
@@ -186,16 +199,14 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                             _dragTo(d.localPosition.dx, box.maxWidth),
                         onLongPressMoveUpdate: (d) =>
                             _dragTo(d.localPosition.dx, box.maxWidth),
-                        onLongPressCancel: () => setState(() {
-                          _preview = null;
-                          _finger = null;
-                        }),
+                        onLongPressCancel: () =>
+                            setState(() => _preview = null),
                         onLongPressEnd: (_) => _endDrag(),
-                        child: LiquidGlassSurface(
-                          radius: height / 2,
-                          blur: 22,
-                          specular:
-                              _finger == null ? null : Offset(_finger!, .42),
+                        child: LiquidGlass.withOwnLayer(
+                          glassContainsChild: true,
+                          settings: _glassSettings,
+                          shape: LiquidRoundedSuperellipse(
+                              borderRadius: height / 2),
                           child: Stack(
                             children: [
                               AnimatedPositioned(
@@ -211,7 +222,7 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                                 width: slotWidth,
                                 top: 0,
                                 bottom: 0,
-                                child: LiquidGlassDroplet(
+                                child: _Indicator(
                                   width: slotWidth - 14,
                                   height: height - 14,
                                   stretch: _preview == null ? 0 : .8,
@@ -303,15 +314,16 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                   child: SizedBox(
                     width: height,
                     height: height,
-                    child: LiquidGlassSurface(
-                      radius: height / 2,
-                      blur: 18,
-                      tint: AppColors.douyinRed,
+                    child: LiquidGlass.withOwnLayer(
+                      glassContainsChild: true,
+                      settings: _publishGlassSettings,
+                      shape: LiquidRoundedSuperellipse(
+                          borderRadius: height / 2),
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: () => widget.onTap(2),
                         child: const Center(
-                          child: AppIcon(AppIcons.add_rounded, size: 26),
+                          child: AppIcon(AppIcons.add_rounded, size: 20),
                         ),
                       ),
                     ),
@@ -320,6 +332,43 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 选中态的玻璃指示器：轻微拉长 / 压扁，内部再叠一层高光。
+class _Indicator extends StatelessWidget {
+  const _Indicator({
+    required this.width,
+    required this.height,
+    required this.stretch,
+  });
+
+  final double width;
+  final double height;
+  final double stretch;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = width * (1 + .12 * stretch);
+    return Center(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        width: w,
+        height: height * (1 - .05 * stretch),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(height),
+          color: Colors.white.withOpacity(.16),
+          border: Border.all(color: Colors.white.withOpacity(.34), width: .8),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.white.withOpacity(.10 + .10 * stretch),
+              blurRadius: 10 + 8 * stretch,
+            ),
+          ],
         ),
       ),
     );

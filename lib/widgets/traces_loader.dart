@@ -2,13 +2,17 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Traces 的品牌加载动画：两条音迹像声波一样流动，
-/// 青 → 紫 → 洋红的渐变，和启动图标同一套语言。
+/// 加载动画：抖音那种转圈。
+/// 一个暗色圆底 + 一段白色圆弧匀速扫过，尾端带一点渐隐，
+/// 看着就是「正在缓冲」，不是 App 自己的品牌动画。
 class TracesLoader extends StatefulWidget {
-  const TracesLoader({super.key, this.size = 120, this.strokeWidth = 5});
+  const TracesLoader({super.key, this.size = 120, this.strokeWidth});
 
+  /// 圆的直径
   final double size;
-  final double strokeWidth;
+
+  /// 线宽，默认按直径算
+  final double? strokeWidth;
 
   @override
   State<TracesLoader> createState() => _TracesLoaderState();
@@ -18,8 +22,19 @@ class _TracesLoaderState extends State<TracesLoader>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  )..repeat();
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _c.stop();
+      _c.value = 0.25;
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
 
   @override
   void dispose() {
@@ -29,106 +44,75 @@ class _TracesLoaderState extends State<TracesLoader>
 
   @override
   Widget build(BuildContext context) {
+    // 调用点传的是 100~120，直接当直径会很占地方；夹到 44~72
+    final d = widget.size.clamp(44.0, 72.0);
+    final stroke = widget.strokeWidth ??
+        (d <= 48 ? 2.4 : 2.8);
     return SizedBox(
-      width: widget.size,
-      height: widget.size * 0.7,
+      width: d,
+      height: d,
       child: AnimatedBuilder(
         animation: _c,
         builder: (context, _) => CustomPaint(
-          painter: _TracePainter(
-            t: _c.value,
-            strokeWidth: widget.strokeWidth,
-          ),
+          painter: _DouyinSpinPainter(turns: _c.value, stroke: stroke),
         ),
       ),
     );
   }
 }
 
-class _TracePainter extends CustomPainter {
-  _TracePainter({required this.t, required this.strokeWidth});
+class _DouyinSpinPainter extends CustomPainter {
+  _DouyinSpinPainter({required this.turns, required this.stroke});
 
-  final double t;
-  final double strokeWidth;
-
-  static const _colors = [
-    Color(0xFF25F4EE),
-    Color(0xFF4A7DFF),
-    Color(0xFF9B4DFF),
-    Color(0xFFFF2C85),
-  ];
+  final double turns;
+  final double stroke;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final phase = t * 2 * math.pi;
+    final rect = Offset.zero & size;
+    final radius = (math.min(size.width, size.height) - stroke) / 2;
+    final center = rect.center;
 
-    Path wave(double amp, double freq, double offsetY, double phaseShift) {
-      final p = Path();
-      for (var x = 0.0; x <= w; x += 2) {
-        final u = x / w;
-        // 主波 + 二次谐波，做出圆润的回环感
-        final y = offsetY +
-            math.sin(u * freq * 2 * math.pi + phase + phaseShift) * amp +
-            math.sin(u * freq * 4 * math.pi + phase * 1.4 + phaseShift) *
-                amp *
-                0.28;
-        if (x == 0) {
-          p.moveTo(x, y);
-        } else {
-          p.lineTo(x, y);
-        }
-      }
-      return p;
-    }
-
-    final rect = Rect.fromLTWH(0, 0, w, h);
-    final shader = const LinearGradient(colors: _colors).createShader(rect);
-
-    // 后面一条更淡的波，制造纵深
-    final back = wave(h * 0.16, 0.9, h * 0.52, math.pi * 0.8);
-    canvas.drawPath(
-      back,
-      Paint()
-        ..color = _colors[0].withOpacity(0.35)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth * 0.7
-        ..strokeCap = StrokeCap.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-    );
-
-    // 主线：先用模糊画一层光，再画实线
-    final front = wave(h * 0.22, 1.15, h * 0.5, 0);
-    canvas.drawPath(
-      front,
-      Paint()
-        ..shader = shader
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth * 2.2
-        ..strokeCap = StrokeCap.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
-    );
-    canvas.drawPath(
-      front,
-      Paint()
-        ..shader = shader
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // 沿波线跑动的亮珠
-    final headX = (t * 1.6 % 1.0) * w;
-    final hy =
-        h * 0.5 + math.sin(headX / w * 1.15 * 2 * math.pi + phase) * h * 0.22;
+    // 底：半透明黑圆，视频上也能看清
     canvas.drawCircle(
-      Offset(headX, hy),
-      strokeWidth * 1.1,
-      Paint()..color = Colors.white.withOpacity(0.9),
+      center,
+      radius + stroke / 2,
+      Paint()..color = const Color(0x59000000),
     );
+
+    // 轨道
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = const Color(0x33FFFFFF),
+    );
+
+    // 转动的弧：约 300°，末端渐隐，和抖音缓冲圈一致
+    final sweep = math.pi * 1.62;
+    final start = turns * math.pi * 2 - math.pi / 2;
+    const segments = 28;
+    for (var i = 0; i < segments; i++) {
+      final t0 = i / segments;
+      final t1 = (i + 1) / segments;
+      final alpha = math.pow(t0, 1.8).toDouble();
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        start + sweep * t0,
+        sweep * (t1 - t0) + 0.02,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..strokeCap = StrokeCap.round
+          ..color = Colors.white.withOpacity(0.15 + 0.85 * alpha),
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _TracePainter old) => old.t != t;
+  bool shouldRepaint(covariant _DouyinSpinPainter old) =>
+      old.turns != turns || old.stroke != stroke;
 }

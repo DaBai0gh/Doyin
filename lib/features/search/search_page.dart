@@ -85,11 +85,16 @@ class _SearchBodyState extends State<_SearchBody> {
             onSubmitted: _submit,
             decoration: const InputDecoration(
               hintText: '搜视频、用户、商品',
-              prefixIcon: AppIcon(
-                AppIcons.search,
-                size: 18,
-                color: AppColors.textTertiary,
+              prefixIcon: Padding(
+                padding: const EdgeInsets.only(left: 12, right: 8),
+                child: AppIcon(
+                  AppIcons.search,
+                  size: 16,
+                  color: AppColors.textTertiary,
+                ),
               ),
+              prefixIconConstraints:
+                  const BoxConstraints(minWidth: 36, minHeight: 36),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,

@@ -172,4 +172,5 @@ abstract final class AppIcons {
   static const star = 'star';
   static const drafts_outlined = 'notebook-pen';
   static const person_add_outlined = 'user-round-plus';
+  static const play_triangle = 'play-triangle';
 }

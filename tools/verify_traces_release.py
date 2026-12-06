@@ -30,7 +30,7 @@ assert application.attrib[ns + 'label'] == 'Traces'
 assert application.attrib[ns + 'icon'] == '@mipmap/ic_launcher'
 assert 'const WebEngineHost()' in (ROOT / 'lib/features/shell/main_shell.dart').read_text()
 assert 'BoxFit.cover' in (ROOT / 'lib/features/feed/video_card.dart').read_text()
-assert 'NavigationMetrics.progressBaseline(context)' in (ROOT / 'lib/features/feed/video_card.dart').read_text()
+assert 'NavigationMetrics.barHeight(context)' in (ROOT / 'lib/features/feed/video_card.dart').read_text()
 assert 'canResume' in (ROOT / 'lib/features/feed/widgets/play_progress.dart').read_text()
 assert 'assets/icons/' in (ROOT / 'pubspec.yaml').read_text()
 print(json.dumps({'status': 'passed', 'aliases': len(aliases), 'used_aliases': len(used),

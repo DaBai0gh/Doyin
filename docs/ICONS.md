@@ -2,18 +2,17 @@
 
 ## 来源
 
-Traces 的显式界面图标统一采用 [Lucide](https://lucide.dev/) 的官方 SVG，不再混用 Material 字形，也没有手绘路径。
+Traces 的显式界面图标统一采用字节跳动开源的 [IconPark](https://github.com/bytedance/iconpark) 官方 SVG，不再混用 Material 字形，也没有手绘路径。
 
-- 固定资源版本：`lucide-static 0.468.0`。
-- 上游仓库：[lucide-icons/lucide](https://github.com/lucide-icons/lucide)。
-- 下载路径：`https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/<name>.svg`。
+- 上游仓库：[bytedance/iconpark](https://github.com/bytedance/iconpark)。
+- 下载路径：`https://raw.githubusercontent.com/bytedance/iconpark/master/source/<分类>/<name>.svg`。
 - 资源随安装包打包，显示图标不依赖联网。
-- 上游主许可为 **ISC**；Feather 衍生图标另适用 **MIT**。完整原文保存在 [LICENSE.txt](../assets/icons/LICENSE.txt)，没有把所有图标误称为 MIT。
+- 许可为 **Apache License 2.0**，原文见 [LICENSE.txt](../assets/icons/LICENSE.txt)。
 - [sources.json](../assets/icons/sources.json) 保存每个原始 SVG 的 URL、字节数和 SHA-256，用于复核版本及来源。
 
 ## 视觉语言
 
-统一采用官方的 24 × 24 viewBox、2 单位描边、圆角端点与圆角连接。点赞、评论、收藏、分享分别使用 `heart`、`message-circle`、`star`、`forward`。选中点赞/收藏沿用同一个上游几何，仅将根元素 `fill="none"` 改为 `fill="currentColor"`；四份 `*-filled.svg` 变体没有新增或修改路径。
+IconPark 原图是 48 × 48、4px 描边；本地统一缩到 24 × 24、2px 描边，并按缩放后的边界做 1 单位留白。这样在 34px 显示时描边约 2.8px，和之前 Lucide 的视觉重量一致，不会出现「同一个界面里图标忽大忽小」。点赞、评论、收藏、分享分别使用 `heart`、`message-circle`、`star`、`forward`。选中点赞/收藏沿用同一个上游几何，只把填充打开；`*-filled.svg` 变体没有改动任何路径。
 
 图标仅负责表达图形。触控区域由外层控件提供，图标显示尺寸不等于触控尺寸。纯图标按钮通过外层 `tooltip`/`Semantics` 或 `AppIcon.semanticLabel` 添加朗读标签；装饰性图标默认不进入朗读树。
 
@@ -44,4 +43,4 @@ const AppIcon(
 
 ## 验证
 
-本轮已通过 XML 解析逐个校验 72 份 SVG 的格式、24 × 24 viewBox 和资源存在性；95 个初始兼容名称覆盖旧引用，新增页面名称通过别名补齐。定向 Dart 分析未发现类型错误或警告。实际设备上的渲染与触控仍需随父任务 APK 做截图验收。
+本轮已通过 XML 解析逐个校验 73 份 SVG 的格式、24 × 24 viewBox 和资源存在性；95 个初始兼容名称覆盖旧引用，新增页面名称通过别名补齐。定向 Dart 分析未发现类型错误或警告。实际设备上的渲染与触控仍需随父任务 APK 做截图验收。

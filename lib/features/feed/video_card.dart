@@ -188,7 +188,8 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final v = widget.video;
-    final baseline = NavigationMetrics.progressBaseline(context);
+    final navTop =
+        NavigationMetrics.barHeight(context) + NavigationMetrics.safeBottom(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
@@ -242,7 +243,7 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
             Positioned(
               left: T.gutter,
               right: T.railWidth,
-              bottom: baseline + 28,
+              bottom: navTop + 64,
               child: _VideoMeta(
                 video: v,
                 onOpenProfile: widget.onOpenProfile,
@@ -254,7 +255,7 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
             // ---------- 右侧互动 ----------
             Positioned(
               right: 4,
-              bottom: baseline + 42,
+              bottom: navTop + 66,
               child: ActionRail(
                 video: v,
                 onLike: widget.onLike,
@@ -272,7 +273,7 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
               const IgnorePointer(
                 child: Center(
                   child: AppIcon(
-                    AppIcons.play_arrow_rounded,
+                    AppIcons.play_triangle,
                     size: 84,
                     color: Colors.white70,
                   ),
@@ -312,7 +313,7 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
               Positioned(
                 left: 12,
                 right: 12,
-                bottom: baseline - 22,
+                bottom: navTop + 12,
                 child: PlayProgress(
                     controller: _controller!,
                     canResume: () =>
