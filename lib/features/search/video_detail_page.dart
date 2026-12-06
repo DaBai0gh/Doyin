@@ -9,6 +9,7 @@ import '../../state/video_pool.dart';
 import '../comments/comment_sheet.dart';
 import '../feed/video_card.dart';
 import '../feed/video_actions.dart';
+import '../feed/ai_summary_sheet.dart';
 import '../music/music_page.dart';
 import '../../state/auth_state.dart';
 import '../auth/douyin_login_page.dart';
@@ -137,6 +138,37 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                   size: 20,
                 ),
                 onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            // 详情页的 AI 总结入口：图文作品同样能总结，不依赖 playUrl
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 4,
+              right: 8,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  backgroundColor: Colors.black.withOpacity(.35),
+                  foregroundColor: Colors.white,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  minimumSize: const Size(0, 36),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                onPressed: () {
+                  final v = _list[_index];
+                  showAiSummary(
+                    context,
+                    v,
+                    sourceLabel:
+                        v.isImagePost ? '依据图文文案与前 10 条评论提炼' : '依据文案与前 10 条评论提炼',
+                  );
+                },
+                icon: const AppIcon(AppIcons.info_outline, size: 16),
+                label: const Text(
+                  'AI 总结',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
               ),
             ),
           ],

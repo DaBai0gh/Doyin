@@ -12,19 +12,26 @@ import '../../widgets/traces_loader.dart';
 ///
 /// 文案和热门评论一起交给 [Summarizer]：本机有云端配置就走云端，
 /// 没配置就走本地提炼，都不需要联网也能出结果。
-Future<void> showAiSummary(BuildContext context, VideoItem video) {
+Future<void> showAiSummary(
+  BuildContext context,
+  VideoItem video, {
+  String? sourceLabel,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
-    builder: (_) => _AiSummarySheet(video: video),
+    builder: (_) => _AiSummarySheet(video: video, sourceLabel: sourceLabel),
   );
 }
 
 class _AiSummarySheet extends StatefulWidget {
-  const _AiSummarySheet({required this.video});
+  const _AiSummarySheet({required this.video, this.sourceLabel});
   final VideoItem video;
+
+  /// 底部那行小字，默认是「依据文案与前 10 条评论提炼」
+  final String? sourceLabel;
 
   @override
   State<_AiSummarySheet> createState() => _AiSummarySheetState();
@@ -148,7 +155,9 @@ class _AiSummarySheetState extends State<_AiSummarySheet> {
                   ),
               const SizedBox(height: 6),
               Text(
-                _points == null && !_failed ? '正在读文案和评论' : '依据文案与前 10 条评论提炼',
+                _points == null && !_failed
+                    ? '正在读文案和评论'
+                    : (widget.sourceLabel ?? '依据文案与前 10 条评论提炼'),
                 style: const TextStyle(
                   fontSize: 12,
                   color: Color(0xFF8A8A93),

@@ -66,6 +66,9 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
   double get _speed => _settings?.speed ?? 1.0;
 
+  /// 横滑起手位置（做边缘保护）
+  double _dragStartX = 0;
+
   @override
   void initState() {
     super.initState();
@@ -206,9 +209,14 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
         _togglePause();
       },
       onDoubleTap: _onDoubleTap,
+      // 手势分区（照着抖音的体感，也借鉴 PiliPlus 的手势门控）：
+      // 上半屏长按 = 2 倍速（画面轻微放大给出「在动」的反馈）
+      // 下半屏长按 = 弹操作菜单
+      // 这样和「横滑进主页」「双击点赞」不会互相抢。
       onLongPressStart: (d) {
-        final width = context.size?.width ?? MediaQuery.sizeOf(context).width;
-        if (d.localPosition.dx > width * 0.80) {
+        final size = context.size;
+        final height = size?.height ?? MediaQuery.sizeOf(context).height;
+        if (d.localPosition.dy < height * 0.62) {
           HapticFeedback.selectionClick();
           setState(() => _boosting = true);
           _controller?.setPlaybackSpeed(Const.longPressSpeed);
@@ -227,7 +235,12 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
         setState(() => _boosting = false);
         _controller?.setPlaybackSpeed(_speed);
       },
+      onHorizontalDragStart: (d) {
+        _dragStartX = d.globalPosition.dx;
+      },
       onHorizontalDragEnd: (d) {
+        // 25px 边缘留白：从屏幕边缘起手时不抢系统返回手势
+        if (_dragStartX < 25) return;
         if ((d.primaryVelocity ?? 0) > 450) widget.onOpenProfile();
       },
       child: Container(
@@ -236,7 +249,13 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
           fit: StackFit.expand,
           children: [
             // ---------- 画面 ----------
-            _buildPlayer(v),
+            // 长按 2 倍速时轻微放大，给「正在加速」的视觉反馈（抖音同款）
+            AnimatedScale(
+              scale: _boosting ? 1.02 : 1,
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+              child: _buildPlayer(v),
+            ),
 
             // ---------- 顶部/底部渐隐遮罩，保证文字可读 ----------
             const IgnorePointer(child: _Scrim()),

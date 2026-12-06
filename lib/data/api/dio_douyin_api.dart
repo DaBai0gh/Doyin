@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../../core/constants.dart';
@@ -501,6 +503,123 @@ class DioDouyinApi extends DouyinApi {
     final items = _l(j['notice_list']).map(Raw.notice).toList();
     return type == null ? items : items.where((e) => e.type == type).toList();
   }
+
+  /// 取某个直播间的 HLS 播放地址。
+  ///
+  /// Web 端两个入口都试：`/webcast/room/web/enter/` 和 `/webcast/room/enter/`。
+  /// 流地址藏得比较深，三种形态都要认：
+  /// 1. `stream_url.hls_pull_url_map`（map，直接取 FULL_HD1/HD1/SD1…）
+  /// 2. `pull_data.stream_data`（**字符串里套 JSON**，要再 decode 一次）
+  /// 3. 上面两种都没有时，从 `stream_url.pull_data` 里找 m3u8
+  ///
+  /// 拿不到就返回 null，绝不编一个地址出来。
+  Future<String?> liveStreamUrl(String webRid) async {
+    if (webRid.isEmpty) return null;
+    const paths = ['/webcast/room/web/enter/', '/webcast/room/enter/'];
+    for (final path in paths) {
+      try {
+        final j = await _get(path, {
+          'web_rid': webRid,
+          'aid': 6383,
+          'device_platform': 'web',
+          'browser_language': 'zh-CN',
+          'browser_platform': 'Win32',
+          'browser_name': 'Chrome',
+          'browser_version': '131.0.0.0',
+        });
+        final url = _pickHlsFromRoom(j);
+        if (url != null) return url;
+      } catch (_) {
+        // 换下一个入口
+      }
+    }
+    return null;
+  }
+
+  /// 从任意一层的房间数据里捞出 m3u8
+  String? _pickHlsFromRoom(Map<String, dynamic> j) {
+    final room = _roomNode(j);
+    if (room.isEmpty) return null;
+
+    // 1) hls_pull_url_map
+    final hlsMap = _m(_m(room['stream_url'])['hls_pull_url_map']);
+    for (final key in ['FULL_HD1', 'HD1', 'SD1', 'SD2', 'ORIGIN']) {
+      final v = hlsMap[key];
+      if (v is String && v.contains('.m3u8')) return v;
+    }
+    for (final v in hlsMap.values) {
+      if (v is String && v.contains('.m3u8')) return v;
+    }
+
+    // 2) pull_data.stream_data —— 字符串里是 JSON
+    final pullData = room['pull_data'];
+    final rawStream = pullData is Map ? pullData['stream_data'] : null;
+    if (rawStream is String && rawStream.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawStream);
+        final url = _hlsFromQualities(decoded);
+        if (url != null) return url;
+      } catch (_) {
+        // 不是 JSON 就跳过
+      }
+    }
+
+    // 3) stream_url.pull_data 里直接给
+    final pull = _m(room['stream_url'])['pull_data'];
+    if (pull is String && pull.contains('.m3u8')) {
+      final match = RegExp(r'https?://[^"\s]+?\.m3u8[^"\s]*').firstMatch(pull);
+      if (match != null) return _normalize(match.group(0)!);
+    }
+
+    return null;
+  }
+
+  Map<String, dynamic> _roomNode(Map<String, dynamic> j) {
+    final data = j['data'];
+    if (data is Map) {
+      final inner = data['data'];
+      if (inner is List && inner.isNotEmpty) return _m(inner.first);
+      if (inner is Map) return _m(inner);
+      if (data['room'] != null) return _m(data['room']);
+      return _m(data);
+    }
+    if (data is List && data.isNotEmpty) return _m(data.first);
+    return const {};
+  }
+
+  String? _hlsFromQualities(dynamic decoded) {
+    if (decoded is! Map) return null;
+    final data = decoded['data'];
+    final qualities = data is Map ? data['qualities'] : null;
+    if (qualities is! List) return null;
+    // 画质从高到低
+    const order = ['origin', 'uhd', 'hd', 'sd', 'ld'];
+    for (final key in order) {
+      for (final q in qualities) {
+        final item = _m(q);
+        if ('${item['name'] ?? item['quality'] ?? ''}'.toLowerCase() != key) {
+          continue;
+        }
+        final info = _m(item['stream_info']);
+        final main = info['main'];
+        if (main is Map) {
+          final hls = main['hls'];
+          if (hls is String && hls.isNotEmpty) return _normalize(hls);
+        }
+      }
+    }
+    // 没对上名字就退第一个有 hls 的
+    for (final q in qualities) {
+      final main = _m(_m(q)['stream_info'])['main'];
+      if (main is Map) {
+        final hls = main['hls'];
+        if (hls is String && hls.isNotEmpty) return _normalize(hls);
+      }
+    }
+    return null;
+  }
+
+  String _normalize(String url) => url.startsWith('//') ? 'https:$url' : url;
 
   @override
   Future<List<LiveRoom>> liveFeed({int count = 10}) async {

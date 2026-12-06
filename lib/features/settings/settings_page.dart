@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../app.dart';
 import '../../core/constants.dart';
 import '../../core/env.dart';
 import '../../core/theme/app_colors.dart';
@@ -10,6 +11,7 @@ import '../auth/douyin_login_page.dart';
 import 'diagnostics_page.dart';
 import '../../data/local/local_store.dart';
 import '../../state/video_pool.dart';
+import '../../widgets/app_icon.dart' show AppIcon;
 
 /// 设置：播放、缓存、数据源、关于
 class SettingsPage extends StatefulWidget {
@@ -22,11 +24,57 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   int _historyCount = 0;
   int _draftCount = 0;
+  final TextEditingController _aiBase = TextEditingController();
+  final TextEditingController _aiKey = TextEditingController();
+  bool _aiLoaded = false;
 
   @override
   void initState() {
     super.initState();
     _refreshCounts();
+    _loadAi();
+  }
+
+  @override
+  void dispose() {
+    _aiBase.dispose();
+    _aiKey.dispose();
+    super.dispose();
+  }
+
+  /// AI 配置只在第一次打开时读一次，避免每次重建覆盖用户正在输入的内容
+  Future<void> _loadAi() async {
+    if (_aiLoaded) return;
+    _aiLoaded = true;
+    final base = await LocalStore.instance.getText('ai_base_url');
+    final key = await LocalStore.instance.getText('ai_api_key');
+    if (!mounted) return;
+    setState(() {
+      _aiBase.text = base ?? '';
+      _aiKey.text = key ?? '';
+    });
+  }
+
+  Future<void> _saveAi() async {
+    await LocalStore.instance.setText('ai_base_url', _aiBase.text.trim());
+    await LocalStore.instance.setText('ai_api_key', _aiKey.text.trim());
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content:
+            Text(_aiBase.text.trim().isEmpty ? '已保存：只用本地提炼' : '已保存：优先用云端总结'),
+      ),
+    );
+  }
+
+  /// 清 cookie：LocalStore 里那份缓存是启动时读的那份，
+  /// 内存里还有一份要等重启才换，所以这里把话说清楚。
+  Future<void> _clearCookie() async {
+    await LocalStore.instance.setText('cookie_cache', '');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('已清除本地 cookie 缓存，重启 App 后生效')),
+    );
   }
 
   Future<void> _refreshCounts() async {
@@ -161,12 +209,56 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           _Section('外观'),
-          const ListTile(
-            leading: AppIcon(AppIcons.palette_outlined, size: 20),
-            title: Text('主题', style: TextStyle(fontSize: 14)),
-            subtitle: Text('墨影（深墨绿 + 薄荷绿 + 琥珀）',
-                style:
-                    TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
+          _ThemePicker(controller: context.watch<ThemeController>()),
+          _Section('AI 总结'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _aiBase,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  decoration: const InputDecoration(
+                    hintText: '接口地址，例如 https://api.openai.com/v1',
+                    prefixIcon: AppIcon(AppIcons.link, size: 18),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _aiKey,
+                  obscureText: true,
+                  autocorrect: false,
+                  decoration: const InputDecoration(
+                    hintText: 'API Key（留空就只用本地提炼）',
+                    prefixIcon: AppIcon(AppIcons.lock_outline, size: 18),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        '填了就优先走云端模型，失败自动回本地提炼。不填完全不联网。',
+                        style: TextStyle(fontSize: 11.5),
+                      ),
+                    ),
+                    FilledButton(onPressed: _saveAi, child: const Text('保存')),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          _Section('登录状态'),
+          ListTile(
+            leading: const AppIcon(AppIcons.logout, size: 20),
+            title: const Text('清除登录 Cookie', style: TextStyle(fontSize: 14)),
+            subtitle:
+                const Text('清掉本地缓存，重启后重新登录', style: TextStyle(fontSize: 11.5)),
+            trailing: TextButton(
+              onPressed: _clearCookie,
+              child: const Text('清除'),
+            ),
           ),
           _Section('排查'),
           ListTile(
@@ -227,6 +319,90 @@ class _Section extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: AppColors.primary,
           letterSpacing: 0.6,
+        ),
+      ),
+    );
+  }
+}
+
+/// 主题三选一：跟随系统 / 浅色 / 深色
+class _ThemePicker extends StatelessWidget {
+  const _ThemePicker({required this.controller});
+
+  final ThemeController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    const options = <(ThemeMode, String)>[
+      (ThemeMode.system, '跟随系统'),
+      (ThemeMode.light, '浅色'),
+      (ThemeMode.dark, '深色'),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Row(
+        children: [
+          for (final (mode, label) in options)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: _Choice(
+                  label: label,
+                  selected: controller.mode == mode,
+                  onTap: () => controller.setMode(mode),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context);
+    final dark = scheme.brightness == Brightness.dark;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 44,
+          decoration: BoxDecoration(
+            color: selected
+                ? (dark ? const Color(0x2EFFFFFF) : const Color(0xFFE6E6EA))
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected
+                  ? (dark ? const Color(0x59FFFFFF) : const Color(0xFF111114))
+                  : (dark ? const Color(0x1FFFFFFF) : const Color(0xFFE6E6EA)),
+            ),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: dark ? Colors.white : const Color(0xFF111114),
+              ),
+            ),
+          ),
         ),
       ),
     );
