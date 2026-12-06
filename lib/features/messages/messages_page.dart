@@ -96,34 +96,47 @@ class _MessageEmpty extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(24, 32, 24, 110),
             children: [
-              SizedBox(height: (box.maxHeight * .16).clamp(0.0, 100.0)),
+              SizedBox(height: (box.maxHeight * .18).clamp(0.0, 120.0)),
               if (controller.loading)
-                const Center(child: TracesLoader(size: 100))
+                const Center(child: TracesLoader(size: 36))
               else ...[
-                AppIcon(icon, size: 44, color: AppColors.textSecondary),
-                const SizedBox(height: 24),
-                Text(
-                    controller.conversationError ??
-                        controller.noticeError ??
-                        title,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 12),
-                Text(detail,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontSize: 14,
-                        height: 1.6,
-                        color: AppColors.textSecondary)),
-                const SizedBox(height: 24),
+                // 空态规范：图标 48 / 标题 17 w600 / 正文 13 #8A8A93 / 按钮 44
                 Center(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(120, 48)),
-                    onPressed: controller.load,
-                    icon: const AppIcon(AppIcons.refresh, size: 20),
-                    label: const Text('重新加载'),
+                  child:
+                      AppIcon(icon, size: 48, color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  controller.conversationError ??
+                      controller.noticeError ??
+                      title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    height: 1.3,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  detail,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.5,
+                    color: Color(0xFF8A8A93),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: SizedBox(
+                    height: 44,
+                    child: OutlinedButton.icon(
+                      onPressed: controller.load,
+                      icon: const AppIcon(AppIcons.refresh, size: 18),
+                      label: const Text('重新加载'),
+                    ),
                   ),
                 ),
               ],

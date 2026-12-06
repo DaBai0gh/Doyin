@@ -456,21 +456,39 @@ class _ProfileStatus extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (loading)
-            const TracesLoader(size: 100)
+            const TracesLoader(size: 36)
           else
             const AppIcon(AppIcons.videocam_outlined,
-                size: 40, color: AppColors.textSecondary),
+                size: 48, color: AppColors.textSecondary),
           const SizedBox(height: 16),
-          Text(text,
+          Text(
+            loading ? '正在加载' : text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: loading ? 13 : 17,
+              height: 1.4,
+              fontWeight: loading ? FontWeight.w500 : FontWeight.w600,
+              color: loading ? const Color(0xFF8A8A93) : AppColors.textPrimary,
+            ),
+          ),
+          if (!loading) ...[
+            const SizedBox(height: 12),
+            Text(
+              '下拉或点下面的按钮重试',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontSize: 15, height: 1.5, color: AppColors.textSecondary)),
-          if (!loading) ...[
-            const SizedBox(height: 20),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(minimumSize: const Size(120, 48)),
-              onPressed: onRetry,
-              child: const Text('重新加载'),
+                fontSize: 13,
+                height: 1.4,
+                color: Color(0xFF8A8A93),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 44,
+              child: FilledButton(
+                onPressed: onRetry,
+                child: const Text('重新加载'),
+              ),
             ),
           ],
         ],

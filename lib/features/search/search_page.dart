@@ -281,7 +281,7 @@ class _HotRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
             SizedBox(
@@ -454,11 +454,11 @@ class _VideoResults extends StatelessWidget {
       return const EmptyState(text: '没有找到相关视频');
     }
     return GridView.builder(
-      padding: const EdgeInsets.all(2),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        mainAxisSpacing: 2,
-        crossAxisSpacing: 2,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
         childAspectRatio: 0.72,
       ),
       itemCount: c.videos.length,
@@ -546,7 +546,8 @@ class _UserResults extends StatelessWidget {
     if (c.users.isEmpty) return const EmptyState(text: '没有找到相关用户');
     return ListView.separated(
       itemCount: c.users.length,
-      separatorBuilder: (_, __) => const Divider(height: 0.5, indent: 70),
+      separatorBuilder: (_, __) =>
+          const Divider(height: 0.5, indent: 68, endIndent: 16),
       itemBuilder: (context, i) {
         final u = c.users[i];
         return ListTile(
