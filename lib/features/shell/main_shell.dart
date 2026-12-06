@@ -223,9 +223,9 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                                 top: 0,
                                 bottom: 0,
                                 child: _Indicator(
-                                  width: slotWidth - 14,
-                                  height: height - 14,
-                                  stretch: _preview == null ? 0 : .8,
+                                  width: slotWidth,
+                                  height: height,
+                                  stretch: 0,
                                 ),
                               ),
                               Row(
@@ -343,32 +343,26 @@ class _Indicator extends StatelessWidget {
   const _Indicator({
     required this.width,
     required this.height,
-    required this.stretch,
+    this.stretch = 0,
   });
 
   final double width;
   final double height;
+
+  /// 预留：拖动时可以拉长一点，目前保持与格子等大
   final double stretch;
 
   @override
   Widget build(BuildContext context) {
-    final w = width * (1 + .12 * stretch);
-    return Center(
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOut,
-        width: w,
-        height: height * (1 - .05 * stretch),
+    // 选中背景与所在的 tab 格子同尺寸，边缘和格子对齐
+    return SizedBox(
+      width: width,
+      height: height,
+      child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(height),
-          color: Colors.white.withOpacity(.16),
+          borderRadius: BorderRadius.circular(height / 2),
+          color: Colors.white.withOpacity(.18),
           border: Border.all(color: Colors.white.withOpacity(.34), width: .8),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.white.withOpacity(.10 + .10 * stretch),
-              blurRadius: 10 + 8 * stretch,
-            ),
-          ],
         ),
       ),
     );
