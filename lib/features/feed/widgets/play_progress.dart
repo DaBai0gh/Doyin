@@ -94,7 +94,7 @@ class _PlayProgressState extends State<PlayProgress> {
                         if (resume && _mayResume) widget.controller.play();
                       },
                       child: SizedBox(
-                          height: 44,
+                          height: 28,
                           child: Stack(
                               clipBehavior: Clip.none,
                               alignment: Alignment.bottomLeft,
@@ -103,7 +103,7 @@ class _PlayProgressState extends State<PlayProgress> {
                                   Positioned(
                                       left: 0,
                                       right: 0,
-                                      bottom: 44,
+                                      bottom: 30,
                                       child: Center(
                                           child: DecoratedBox(
                                               decoration: BoxDecoration(

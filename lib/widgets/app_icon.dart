@@ -81,9 +81,9 @@ abstract final class AppIcons {
   static const arrow_back_ios_new = 'chevron-left';
   static const cable = 'cable';
   static const campaign_outlined = 'megaphone';
-  static const chat_bubble_outline = 'message-circle';
-  static const chat_bubble_outline_rounded = 'message-circle';
-  static const chat_bubble_rounded = 'message-circle';
+  static const chat_bubble_outline = 'message';
+  static const chat_bubble_outline_rounded = 'message';
+  static const chat_bubble_rounded = 'message';
   static const check = 'check';
   static const chevron_right = 'chevron-right';
   static const circle = 'circle';
@@ -114,9 +114,9 @@ abstract final class AppIcons {
   static const lock_outline = 'lock';
   static const login_rounded = 'log-in';
   static const menu = 'menu';
-  static const mode_comment = 'message-circle';
-  static const mode_comment_outlined = 'message-circle';
-  static const mode_comment_rounded = 'message-circle';
+  static const mode_comment = 'message';
+  static const mode_comment_outlined = 'message';
+  static const mode_comment_rounded = 'message';
   static const monitor_heart_outlined = 'activity';
   static const more_horiz = 'ellipsis';
   static const movie_outlined = 'clapperboard';
@@ -168,7 +168,7 @@ abstract final class AppIcons {
   static const arrow_forward = 'arrow-right';
   static const arrow_back = 'arrow-left';
   static const mail_outline = 'mail';
-  static const chat_bubble = 'message-circle';
+  static const chat_bubble = 'message';
   static const star = 'star';
   static const drafts_outlined = 'notebook-pen';
   static const person_add_outlined = 'user-round-plus';

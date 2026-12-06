@@ -46,8 +46,7 @@ class _TracesLoaderState extends State<TracesLoader>
   Widget build(BuildContext context) {
     // 调用点传的是 100~120，直接当直径会很占地方；夹到 44~72
     final d = widget.size.clamp(44.0, 72.0);
-    final stroke = widget.strokeWidth ??
-        (d <= 48 ? 2.4 : 2.8);
+    final stroke = widget.strokeWidth ?? (d <= 48 ? 2.4 : 2.8);
     return SizedBox(
       width: d,
       height: d,

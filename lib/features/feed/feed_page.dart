@@ -143,7 +143,7 @@ class _TopBar extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: IconButton(
-              icon: const AppIcon(AppIcons.menu, color: Colors.white, size: 26),
+              icon: const AppIcon(AppIcons.menu, color: Colors.white, size: 22),
               onPressed: () => showSideDrawer(context),
             ),
           ),
@@ -160,7 +160,7 @@ class _TopBar extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: IconButton(
               icon:
-                  const AppIcon(AppIcons.search, color: Colors.white, size: 26),
+                  const AppIcon(AppIcons.search, color: Colors.white, size: 20),
               onPressed: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => const SearchPage())),
             ),

@@ -409,6 +409,46 @@ class DioDouyinApi extends DouyinApi {
     return userVideos(meUser.secUid, tab: UserFeedTab.collect, cursor: cursor);
   }
 
+  /// 关注列表：抖音 Web 端 `/aweme/v1/web/user/following/list/`
+  @override
+  Future<PageResult<User>> following(String uid, {String? cursor}) async {
+    final j = await _get('/aweme/v1/web/user/following/list/', {
+      'sec_user_id': uid,
+      'max_time': cursor ?? '',
+      'count': 20,
+      'offset': 0,
+      'source_type': 4,
+    });
+    return _userPage(j, 'followings');
+  }
+
+  /// 粉丝列表：`/aweme/v1/web/user/follower/list/`
+  @override
+  Future<PageResult<User>> followers(String uid, {String? cursor}) async {
+    final j = await _get('/aweme/v1/web/user/follower/list/', {
+      'sec_user_id': uid,
+      'max_time': cursor ?? '',
+      'count': 20,
+      'offset': 0,
+      'source_type': 4,
+    });
+    return _userPage(j, 'followers');
+  }
+
+  PageResult<User> _userPage(Map<String, dynamic> j, String key) {
+    final raw = _l(j[key]).isEmpty ? _l(j['data']) : _l(j[key]);
+    final items = raw
+        .map((e) => Raw.user((e is Map ? e['user'] : null) ?? e))
+        .where((u) => u.uid.isNotEmpty)
+        .toList();
+    final more = j['has_more'] == 1 || j['has_more'] == true;
+    return PageResult(
+      items: items,
+      cursor: more ? j['max_time']?.toString() : null,
+      hasMore: more,
+    );
+  }
+
   @override
   Future<PageResult<Conversation>> conversations({String? cursor}) async {
     final j = await _get('/aweme/v1/web/im/conversation/list/', {
