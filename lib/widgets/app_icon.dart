@@ -181,4 +181,10 @@ abstract final class AppIcons {
   static const dy_share = 'dy_share';
   static const dy_plus = 'dy_plus';
   static const dy_music = 'dy_music';
+  static const dy_home = 'dy_home';
+  static const dy_friends = 'dy_friends';
+  static const dy_msg = 'dy_msg';
+  static const dy_me = 'dy_me';
+  static const dy_play = 'dy_play';
+  static const dy_search = 'dy_search';
 }

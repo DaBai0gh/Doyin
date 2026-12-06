@@ -28,8 +28,15 @@ class DeviceBridge {
   static Future<void> shareText(String text) =>
       _ch.invokeMethod<void>('shareText', {'text': text});
 
-  static Future<void> openUrl(String url) =>
-      _ch.invokeMethod<void>('openUrl', {'url': url});
+  /// 返回是否成功交给系统打开；失败说明没有应用能处理这个链接。
+  static Future<bool> openUrl(String url) async {
+    try {
+      await _ch.invokeMethod<void>('openUrl', {'url': url});
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   /// 返回系统下载任务编号；最终结果由下载通知显示。
   static Future<int?> downloadVideo(String url, String id, String ua) =>

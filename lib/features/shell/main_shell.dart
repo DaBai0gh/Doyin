@@ -6,11 +6,10 @@ import 'package:provider/provider.dart';
 
 import '../../state/auth_state.dart';
 import '../../state/message_controller.dart';
-import '../../widgets/login_gate.dart';
-import '../../widgets/login_pages.dart';
 import '../../widgets/traces_loader.dart';
 import '../../widgets/refractive_glass.dart';
 import 'package:kyant_glass/kyant_glass.dart';
+import '../auth/traces_login_page.dart';
 import '../friends/friends_page.dart';
 import '../feed/feed_page.dart';
 import '../messages/messages_page.dart';
@@ -84,7 +83,6 @@ class _MainShellState extends State<MainShell> {
                         enabled: _index == 1,
                         child: const _Gated(
                           child: FriendsPage(),
-                          customGate: FriendsLoginPage(),
                           title: '登录后看朋友',
                           hint: '朋友动态需要先登录抖音',
                         )),
@@ -93,7 +91,6 @@ class _MainShellState extends State<MainShell> {
                         enabled: _index == 3,
                         child: const _Gated(
                           child: MessagesPage(),
-                          customGate: MessagesLoginPage(),
                           title: '登录后看消息',
                           hint: '私信和互动通知需要先登录抖音',
                         )),
@@ -103,7 +100,6 @@ class _MainShellState extends State<MainShell> {
                           child: MePage(),
                           title: '登录后查看',
                           hint: '',
-                          customGate: MeLoginPage(),
                         )),
                   ],
                 ),
@@ -128,13 +124,11 @@ class _Gated extends StatelessWidget {
     required this.child,
     required this.title,
     required this.hint,
-    this.customGate,
   });
 
   final Widget child;
   final String title;
   final String hint;
-  final Widget? customGate;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +140,8 @@ class _Gated extends StatelessWidget {
       );
     }
     if (!auth.loggedIn) {
-      return customGate ?? LoginGate(title: title, hint: hint);
+      // 三个页面没登录时都弹同一张白色登录页，理由文案各不相同
+      return TracesLoginPage(reason: hint.isEmpty ? title : hint);
     }
     return child;
   }
