@@ -4,7 +4,8 @@ import 'app_icon.dart';
 
 enum DyIconType { heart, comment, star, share, play }
 
-/// Feed controls use the same upstream Lucide artwork as the rest of Traces.
+/// 互动区用字节 IconPark 的字形，和抖音自家图标同源；
+/// 其他界面图标仍是 Lucide，两者描边都是 2px，粗细一致不会打架。
 class DouyinIcon extends StatelessWidget {
   const DouyinIcon(
     this.type, {
@@ -22,10 +23,10 @@ class DouyinIcon extends StatelessWidget {
   final bool glow;
 
   String get _icon => switch (type) {
-        DyIconType.heart => AppIcons.favorite,
-        DyIconType.comment => AppIcons.mode_comment,
-        DyIconType.star => AppIcons.star_rounded,
-        DyIconType.share => AppIcons.share,
+        DyIconType.heart => AppIcons.dy_like,
+        DyIconType.comment => AppIcons.dy_comment,
+        DyIconType.star => AppIcons.dy_star,
+        DyIconType.share => AppIcons.dy_share,
         DyIconType.play => AppIcons.play_arrow,
       };
 

@@ -187,7 +187,7 @@ class _TracesNavBarState extends State<TracesNavBar> {
                   width: height,
                   height: height,
                   child: const Center(
-                    child: AppIcon(AppIcons.add, size: 24),
+                    child: AppIcon(AppIcons.dy_plus, size: 26),
                   ),
                 ),
               ),

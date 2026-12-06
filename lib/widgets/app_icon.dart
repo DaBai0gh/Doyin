@@ -174,4 +174,11 @@ abstract final class AppIcons {
   static const drafts_outlined = 'notebook-pen';
   static const person_add_outlined = 'user-round-plus';
   static const play_triangle = 'play';
+  // 字节 IconPark 的抖音同源字形（点赞/评论/收藏/分享/加号/音符）
+  static const dy_like = 'dy_like';
+  static const dy_comment = 'dy_comment';
+  static const dy_star = 'dy_star';
+  static const dy_share = 'dy_share';
+  static const dy_plus = 'dy_plus';
+  static const dy_music = 'dy_music';
 }
