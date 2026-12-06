@@ -10,7 +10,8 @@ import '../../state/message_controller.dart';
 import '../../widgets/login_gate.dart';
 import '../../widgets/login_pages.dart';
 import '../../widgets/traces_loader.dart';
-import '../../widgets/glass_bar.dart';
+import '../../widgets/refractive_glass.dart';
+import 'package:kyant_glass/kyant_glass.dart';
 import '../../widgets/app_icon.dart';
 import '../../core/theme/navigation_metrics.dart';
 import '../friends/friends_page.dart';
@@ -29,6 +30,8 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  /// 全 App 共用的玻璃背景：评论面板、预览卡都折射这一层
+  final KyantBackdropController _glassBackdrop = KyantBackdropController();
   int _index = 0;
   final GlobalKey<FeedPageState> _feedKey = GlobalKey<FeedPageState>();
   DateTime _lastTap = DateTime.fromMillisecondsSinceEpoch(0);
@@ -69,45 +72,55 @@ class _MainShellState extends State<MainShell> {
       extendBody: true,
       body: Stack(
         children: [
-          IndexedStack(
-            index: _index,
-            children: [
-              TickerMode(enabled: _index == 0, child: FeedPage(key: _feedKey)),
-              TickerMode(
-                  enabled: _index == 1,
-                  child: const _Gated(
-                    child: FriendsPage(),
-                    customGate: FriendsLoginPage(),
-                    title: '登录后看朋友',
-                    hint: '朋友动态需要先登录抖音',
-                  )),
-              const SizedBox.shrink(), // 占位：发布是抬起的按钮
-              TickerMode(
-                  enabled: _index == 3,
-                  child: const _Gated(
-                    child: MessagesPage(),
-                    customGate: MessagesLoginPage(),
-                    title: '登录后看消息',
-                    hint: '私信和互动通知需要先登录抖音',
-                  )),
-              TickerMode(
-                  enabled: _index == 4,
-                  child: const _Gated(
-                    child: MePage(),
-                    title: '登录后查看',
-                    hint: '',
-                    customGate: MeLoginPage(),
-                  )),
-            ],
+          // 背景层：供浮在上面的面板做真实折射
+          GlassBackdropHost(
+            controller: _glassBackdrop,
+            child: Stack(
+              children: [
+                IndexedStack(
+                  index: _index,
+                  children: [
+                    TickerMode(
+                        enabled: _index == 0, child: FeedPage(key: _feedKey)),
+                    TickerMode(
+                        enabled: _index == 1,
+                        child: const _Gated(
+                          child: FriendsPage(),
+                          customGate: FriendsLoginPage(),
+                          title: '登录后看朋友',
+                          hint: '朋友动态需要先登录抖音',
+                        )),
+                    const SizedBox.shrink(), // 占位：发布是抬起的按钮
+                    TickerMode(
+                        enabled: _index == 3,
+                        child: const _Gated(
+                          child: MessagesPage(),
+                          customGate: MessagesLoginPage(),
+                          title: '登录后看消息',
+                          hint: '私信和互动通知需要先登录抖音',
+                        )),
+                    TickerMode(
+                        enabled: _index == 4,
+                        child: const _Gated(
+                          child: MePage(),
+                          title: '登录后查看',
+                          hint: '',
+                          customGate: MeLoginPage(),
+                        )),
+                  ],
+                ),
+                // ⚠️ 隐藏 WebView：所有 cookie 由它生成，不能删
+                const WebEngineHost(),
+              ],
+            ),
           ),
-          // ⚠️ 隐藏 WebView：所有 cookie 由它生成，不能删
-          const WebEngineHost(),
         ],
       ),
       bottomNavigationBar: TracesNavigationBar(
         index: _index,
         unread: unread,
         onTap: _onTap,
+        backdrop: _glassBackdrop,
       ),
     );
   }
@@ -119,11 +132,15 @@ class TracesNavigationBar extends StatefulWidget {
     required this.index,
     required this.unread,
     required this.onTap,
+    this.backdrop,
   });
 
   final int index;
   final int unread;
   final ValueChanged<int> onTap;
+
+  /// 折射用的背景源；拿不到就退回普通模糊
+  final KyantBackdrop? backdrop;
 
   @override
   State<TracesNavigationBar> createState() => _TracesNavigationBarState();
@@ -181,97 +198,110 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                         onLongPressCancel: () =>
                             setState(() => _preview = null),
                         onLongPressEnd: (_) => _endDrag(),
-                        child: GlassPill(
-                          height: height,
-                          child: Stack(
-                            children: [
-                              // 极淡暗纱：亮画面上白字也能读（HIG 的动态对比）
-                              const Positioned.fill(
-                                child: ColoredBox(color: Color(0x22000000)),
-                              ),
-                              // 选中态：第二块玻璃，正好套住当前 tab
-                              AnimatedPositioned(
-                                duration: reduceMotion
-                                    ? Duration.zero
-                                    : const Duration(milliseconds: 140),
-                                curve: Curves.easeOutCubic,
-                                left: activeSlot * slotWidth + 4,
-                                width: slotWidth - 8,
-                                top: 4,
-                                bottom: 4,
-                                // 选中态：叠一层更亮的玻璃，正好套住整格
-                                child: const _Indicator(),
-                              ),
-                              Row(
-                                children: [
-                                  for (var i = 0; i < 4; i++)
-                                    Expanded(
-                                      child: Semantics(
-                                        label: _labels[i],
-                                        button: true,
-                                        selected: activeSlot == i,
-                                        child: InkWell(
-                                          borderRadius:
-                                              BorderRadius.circular(height / 2),
-                                          onTap: () => widget.onTap(_slots[i]),
-                                          child: SizedBox(
-                                            height: height,
-                                            child: Center(
-                                              child: Stack(
-                                                clipBehavior: Clip.none,
-                                                children: [
-                                                  Text(
-                                                    _labels[i],
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                      letterSpacing: .2,
-                                                      fontWeight:
-                                                          activeSlot == i
-                                                              ? FontWeight.w700
-                                                              : FontWeight.w500,
-                                                      color: highContrast &&
-                                                              activeSlot == i
-                                                          ? Colors.black
-                                                          : Colors.white,
-                                                      shadows: const [
-                                                        Shadow(
-                                                            blurRadius: 6,
-                                                            color: Color(
-                                                                0x8A000000)),
-                                                      ],
+                        child: RefractiveGlass(
+                          radius: height / 2,
+                          tint: const Color(0x26FFFFFF),
+                          blur: 3,
+                          refractionHeight: 16,
+                          refractionAmount: 14,
+                          dispersion: .45,
+                          highlight: .55,
+                          backdrop: widget.backdrop,
+                          child: SizedBox(
+                            height: height,
+                            child: Stack(
+                              children: [
+                                // 极淡暗纱：亮画面上白字也能读（HIG 的动态对比）
+                                const Positioned.fill(
+                                  child: ColoredBox(color: Color(0x22000000)),
+                                ),
+                                // 选中态：第二块玻璃，正好套住当前 tab
+                                AnimatedPositioned(
+                                  duration: reduceMotion
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 140),
+                                  curve: Curves.easeOutCubic,
+                                  left: activeSlot * slotWidth + 4,
+                                  width: slotWidth - 8,
+                                  top: 4,
+                                  bottom: 4,
+                                  // 选中态：叠一层更亮的玻璃，正好套住整格
+                                  child: const _Indicator(),
+                                ),
+                                Row(
+                                  children: [
+                                    for (var i = 0; i < 4; i++)
+                                      Expanded(
+                                        child: Semantics(
+                                          label: _labels[i],
+                                          button: true,
+                                          selected: activeSlot == i,
+                                          child: InkWell(
+                                            borderRadius: BorderRadius.circular(
+                                                height / 2),
+                                            onTap: () =>
+                                                widget.onTap(_slots[i]),
+                                            child: SizedBox(
+                                              height: height,
+                                              child: Center(
+                                                child: Stack(
+                                                  clipBehavior: Clip.none,
+                                                  children: [
+                                                    Text(
+                                                      _labels[i],
+                                                      style: TextStyle(
+                                                        fontSize: 14,
+                                                        letterSpacing: .2,
+                                                        fontWeight:
+                                                            activeSlot == i
+                                                                ? FontWeight
+                                                                    .w700
+                                                                : FontWeight
+                                                                    .w500,
+                                                        color: highContrast &&
+                                                                activeSlot == i
+                                                            ? Colors.black
+                                                            : Colors.white,
+                                                        shadows: const [
+                                                          Shadow(
+                                                              blurRadius: 6,
+                                                              color: Color(
+                                                                  0x8A000000)),
+                                                        ],
+                                                      ),
                                                     ),
-                                                  ),
-                                                  if (i == 2 &&
-                                                      widget.unread > 0)
-                                                    Positioned(
-                                                      top: -4,
-                                                      right: -9,
-                                                      child: Semantics(
-                                                        label:
-                                                            '${widget.unread}条未读消息',
-                                                        child: Container(
-                                                          width: 7,
-                                                          height: 7,
-                                                          decoration:
-                                                              const BoxDecoration(
-                                                            color: AppColors
-                                                                .douyinRed,
-                                                            shape:
-                                                                BoxShape.circle,
+                                                    if (i == 2 &&
+                                                        widget.unread > 0)
+                                                      Positioned(
+                                                        top: -4,
+                                                        right: -9,
+                                                        child: Semantics(
+                                                          label:
+                                                              '${widget.unread}条未读消息',
+                                                          child: Container(
+                                                            width: 7,
+                                                            height: 7,
+                                                            decoration:
+                                                                const BoxDecoration(
+                                                              color: AppColors
+                                                                  .douyinRed,
+                                                              shape: BoxShape
+                                                                  .circle,
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
-                                                    ),
-                                                ],
+                                                  ],
+                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                ],
-                              ),
-                            ],
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       );
@@ -285,13 +315,21 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                   child: SizedBox(
                     width: height,
                     height: height,
-                    child: GlassPill(
-                      height: height,
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => widget.onTap(2),
-                        child: const Center(
-                          child: AppIcon(AppIcons.add_rounded, size: 24),
+                    child: RefractiveGlass(
+                      radius: height / 2,
+                      tint: const Color(0x33FFFFFF),
+                      blur: 3,
+                      refractionHeight: 14,
+                      refractionAmount: 16,
+                      backdrop: widget.backdrop,
+                      child: SizedBox(
+                        height: height,
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => widget.onTap(2),
+                          child: const Center(
+                            child: AppIcon(AppIcons.add_rounded, size: 24),
+                          ),
                         ),
                       ),
                     ),

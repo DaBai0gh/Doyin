@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -243,7 +244,7 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
             Positioned(
               left: T.gutter,
               right: T.railWidth,
-              bottom: navTop + 18,
+              bottom: navTop + 30,
               child: _VideoMeta(
                 video: v,
                 onOpenProfile: widget.onOpenProfile,
@@ -313,7 +314,7 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
               Positioned(
                 left: 12,
                 right: 12,
-                bottom: navTop + 6,
+                bottom: navTop + 2,
                 child: PlayProgress(
                     controller: _controller!,
                     canResume: () =>
@@ -354,17 +355,53 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
         ],
       );
     }
-    // 保持原比例，按容器铺满；横屏视频也覆盖全屏，多余画面裁切。
-    return SizedBox.expand(
-      child: ClipRect(
-        child: FittedBox(
-          fit: BoxFit.cover,
-          child: SizedBox(
-              width: c.value.size.width,
-              height: c.value.size.height,
-              child: VideoPlayer(c)),
+    // 视频严格按自己的比例显示，绝不裁掉画面。
+    // 不是 9:16 的素材（横屏、正方形、4:5）上下会留空，
+    // 空的地方用同一帧放大模糊填满，和抖音的处理一致。
+    final videoAspect = c.value.size.width / c.value.size.height;
+    final screenAspect = MediaQuery.sizeOf(context).aspectRatio; // 宽 / 高
+    final matchesScreen = (videoAspect - screenAspect).abs() < 0.02;
+
+    final video = SizedBox(
+      width: c.value.size.width,
+      height: c.value.size.height,
+      child: VideoPlayer(c),
+    );
+
+    if (matchesScreen) {
+      return SizedBox.expand(
+        child: ClipRect(
+          child: FittedBox(fit: BoxFit.cover, child: video),
         ),
-      ),
+      );
+    }
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // 背景：同一画面放大裁切 + 高斯模糊，避免上下出现纯黑块
+        ClipRect(
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+            child: FittedBox(
+              fit: BoxFit.cover,
+              child: SizedBox(
+                width: c.value.size.width,
+                height: c.value.size.height,
+                child: VideoPlayer(c),
+              ),
+            ),
+          ),
+        ),
+        const ColoredBox(color: Color(0x66000000)),
+        // 前景：完整画面，比例不变
+        Center(
+          child: AspectRatio(
+            aspectRatio: videoAspect,
+            child: video,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:douying/features/shell/main_shell.dart';
-import 'package:douying/widgets/glass_bar.dart';
+import 'package:douying/widgets/refractive_glass.dart';
 
 Widget _host(Widget bar) => MaterialApp(
       home: Scaffold(
@@ -21,7 +21,7 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 400));
     // 底栏一块 + 发布按钮一块
-    expect(find.byType(GlassPill), findsNWidgets(2));
+    expect(find.byType(RefractiveGlass), findsNWidgets(2));
     expect(find.text('首页'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
