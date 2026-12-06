@@ -35,6 +35,7 @@ class VideoCard extends StatefulWidget {
     required this.onMore,
     required this.onMusic,
     required this.onLongPressMenu,
+    this.onSkip,
   });
 
   final VideoItem video;
@@ -49,6 +50,9 @@ class VideoCard extends StatefulWidget {
   final Future<void> Function() onMusic;
   final Future<void> Function() onLongPressMenu;
 
+  /// 没有可播放地址时翻到下一条
+  final VoidCallback? onSkip;
+
   @override
   State<VideoCard> createState() => _VideoCardState();
 }
@@ -56,6 +60,7 @@ class VideoCard extends StatefulWidget {
 class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
   VideoPlayerController? _controller;
   bool _failed = false;
+  bool _noUrl = false;
   bool _paused = false;
   bool _boosting = false;
   bool _showHeart = false;
@@ -147,7 +152,13 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
   Future<void> _load() async {
     final url = widget.video.playUrl;
     if (url.isEmpty) {
-      if (mounted) setState(() => _failed = true);
+      // 没有地址的条目重试也没用，单独标出来
+      if (mounted) {
+        setState(() {
+          _failed = true;
+          _noUrl = true;
+        });
+      }
       return;
     }
     try {
@@ -361,18 +372,39 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
         fit: StackFit.expand,
         children: [
           CoverImage(url: v.cover),
-          if (!_failed) const Center(child: TracesLoader(size: 100)),
+          if (!_failed) const Center(child: TracesLoader(size: 36)),
           if (_failed)
-            const Center(
+            Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppIcon(AppIcons.wifi_off, color: Colors.white54, size: 36),
-                  SizedBox(height: 8),
-                  Text(
-                    '视频加载失败，点一下重试',
-                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                  AppIcon(
+                    _noUrl ? AppIcons.videocam_off_outlined : AppIcons.wifi_off,
+                    color: Colors.white54,
+                    size: 36,
                   ),
+                  const SizedBox(height: 10),
+                  Text(
+                    _noUrl ? '这条作品没有可播放地址' : '视频加载失败，点一下重试',
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                  if (_noUrl)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: TextButton(
+                        onPressed: widget.onSkip,
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          backgroundColor: Colors.white24,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 18, vertical: 8),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(999)),
+                        ),
+                        child:
+                            const Text('下一条', style: TextStyle(fontSize: 13)),
+                      ),
+                    ),
                 ],
               ),
             ),

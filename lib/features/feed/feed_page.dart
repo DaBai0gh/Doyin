@@ -280,6 +280,17 @@ class _FeedListState extends State<_FeedList> {
                 _requireLogin(context, () => _follow(context, v, c)),
             onOpenProfile: () => _openProfile(context, v),
             onMore: () => _more(context, v, c),
+            onSkip: () {
+              // 没有播放地址的条目，直接翻到下一条
+              final next = (i + 1).clamp(0, videos.length - 1);
+              if (next != i) {
+                _pageController?.animateToPage(
+                  next,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                );
+              }
+            },
           );
         },
       ),
