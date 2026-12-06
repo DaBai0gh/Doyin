@@ -7,7 +7,8 @@
 - 长按：画面中部打开作品/播放菜单；右侧边缘临时 2×，结束或取消恢复。菜单可选择 0.5× / 1× / 1.5× / 2×、静音、分享、本次隐藏、打开原作品举报。不把本地隐藏说成远端推荐策略已修改。
 - 原声：解析接口真实 `music.id/title/author/play_url`，可试听/暂停/拖动；缺少独立音轨时明确试听当前作品声音。无虚构同款作品列表。
 - 搜索/主页详情播放页复用同一套分享、原声、长按流程，修复点赞/收藏返回对象覆盖播放 URL 的问题。
-- 底栏是真正的 Liquid Glass 近似（`lib/widgets/liquid_glass.dart`），不是普通磨砂：
+- 底栏改用 [David1024Smith/liquid_glass_widgets](https://github.com/David1024Smith/liquid_glass_widgets)（MIT）的 `LiquidGlass` + `LiquidRoundedSuperellipse`：shader 折射、色散、果冻指示器。选中背景与所在 tab 格子等宽等高，边缘对齐，不再缩进或拉伸。删除自研实现（`lib/widgets/liquid_glass.dart`）。
+- 上一版的自研做法（已弃用，仅存档说明）曾这样做：
   - 折射层：`BackdropFilter` 先模糊再把背景**提饱和 1.55**（玻璃会把下面的颜色看得更浓），边缘再用 `ShaderMask` 叠一层 σ=34 的强模糊，做出边沿被「弯」的透镜感。
   - 镜面层：顶部弧形高光 + 长按拖动时**跟着手指走的镜面光斑** + 1px 上亮下暗的玻璃棱边。
   - 流变层：选中面是「液滴」，移动时横向拉长 16%、纵向压扁 6%，静止后回弹（`Curves.easeOutBack`）。
