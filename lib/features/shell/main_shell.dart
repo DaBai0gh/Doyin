@@ -10,7 +10,7 @@ import '../../state/message_controller.dart';
 import '../../widgets/login_gate.dart';
 import '../../widgets/login_pages.dart';
 import '../../widgets/traces_loader.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import '../../widgets/glass_bar.dart';
 import '../../widgets/app_icon.dart';
 import '../../core/theme/navigation_metrics.dart';
 import '../friends/friends_page.dart';
@@ -27,17 +27,6 @@ class MainShell extends StatefulWidget {
   @override
   State<MainShell> createState() => _MainShellState();
 }
-
-/// 参考 iOS 26 液态玻璃：几乎全透，靠边缘折射和镜面光把形状「撑」出来。
-const glassLayerSettings = LiquidGlassSettings(
-  thickness: 18,
-  blur: 2,
-  refractiveIndex: 1.5,
-  chromaticAberration: .02,
-  lightIntensity: .9,
-  saturation: 1.8,
-  glassColor: Color(0x0AFFFFFF),
-);
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
@@ -76,53 +65,49 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final unread = context.watch<MessageController>().unreadTotal;
 
-    return LiquidGlassLayer(
-      settings: glassLayerSettings,
-      child: Scaffold(
-        extendBody: true,
-        body: Stack(
-          children: [
-            IndexedStack(
-              index: _index,
-              children: [
-                TickerMode(
-                    enabled: _index == 0, child: FeedPage(key: _feedKey)),
-                TickerMode(
-                    enabled: _index == 1,
-                    child: const _Gated(
-                      child: FriendsPage(),
-                      customGate: FriendsLoginPage(),
-                      title: '登录后看朋友',
-                      hint: '朋友动态需要先登录抖音',
-                    )),
-                SizedBox.shrink(), // 占位：发布是抬起的按钮
-                TickerMode(
-                    enabled: _index == 3,
-                    child: const _Gated(
-                      child: MessagesPage(),
-                      customGate: MessagesLoginPage(),
-                      title: '登录后看消息',
-                      hint: '私信和互动通知需要先登录抖音',
-                    )),
-                TickerMode(
-                    enabled: _index == 4,
-                    child: const _Gated(
-                      child: MePage(),
-                      title: '登录后查看',
-                      hint: '',
-                      customGate: MeLoginPage(),
-                    )),
-              ],
-            ),
-            // ⚠️ 隐藏 WebView：所有 cookie 由它生成，不能删
-            const WebEngineHost(),
-          ],
-        ),
-        bottomNavigationBar: TracesNavigationBar(
-          index: _index,
-          unread: unread,
-          onTap: _onTap,
-        ),
+    return Scaffold(
+      extendBody: true,
+      body: Stack(
+        children: [
+          IndexedStack(
+            index: _index,
+            children: [
+              TickerMode(enabled: _index == 0, child: FeedPage(key: _feedKey)),
+              TickerMode(
+                  enabled: _index == 1,
+                  child: const _Gated(
+                    child: FriendsPage(),
+                    customGate: FriendsLoginPage(),
+                    title: '登录后看朋友',
+                    hint: '朋友动态需要先登录抖音',
+                  )),
+              const SizedBox.shrink(), // 占位：发布是抬起的按钮
+              TickerMode(
+                  enabled: _index == 3,
+                  child: const _Gated(
+                    child: MessagesPage(),
+                    customGate: MessagesLoginPage(),
+                    title: '登录后看消息',
+                    hint: '私信和互动通知需要先登录抖音',
+                  )),
+              TickerMode(
+                  enabled: _index == 4,
+                  child: const _Gated(
+                    child: MePage(),
+                    title: '登录后查看',
+                    hint: '',
+                    customGate: MeLoginPage(),
+                  )),
+            ],
+          ),
+          // ⚠️ 隐藏 WebView：所有 cookie 由它生成，不能删
+          const WebEngineHost(),
+        ],
+      ),
+      bottomNavigationBar: TracesNavigationBar(
+        index: _index,
+        unread: unread,
+        onTap: _onTap,
       ),
     );
   }
@@ -171,7 +156,6 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
     final height = NavigationMetrics.barHeight(context);
     final highContrast = MediaQuery.of(context).highContrast;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
-    final radius = LiquidRoundedSuperellipse(borderRadius: height / 2);
 
     return Padding(
       padding:
@@ -197,8 +181,8 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                         onLongPressCancel: () =>
                             setState(() => _preview = null),
                         onLongPressEnd: (_) => _endDrag(),
-                        child: LiquidGlass.grouped(
-                          shape: radius,
+                        child: GlassPill(
+                          height: height,
                           child: Stack(
                             children: [
                               // 极淡暗纱：亮画面上白字也能读（HIG 的动态对比）
@@ -215,11 +199,8 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                                 width: slotWidth - 8,
                                 top: 4,
                                 bottom: 4,
-                                child: LiquidGlass.grouped(
-                                  shape: radius,
-                                  child: const ColoredBox(
-                                      color: Color(0x1FFFFFFF)),
-                                ),
+                                // 选中态：叠一层更亮的玻璃，正好套住整格
+                                child: const _Indicator(),
                               ),
                               Row(
                                 children: [
@@ -304,8 +285,8 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                   child: SizedBox(
                     width: height,
                     height: height,
-                    child: LiquidGlass.grouped(
-                      shape: radius,
+                    child: GlassPill(
+                      height: height,
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: () => widget.onTap(2),
@@ -320,6 +301,29 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 选中态玻璃：尺寸由外层约束决定，正好等于一个 tab 格子
+class _Indicator extends StatelessWidget {
+  const _Indicator();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x47FFFFFF), Color(0x1FFFFFFF)],
+        ),
+        border: Border.all(color: const Color(0x59FFFFFF), width: .9),
+        boxShadow: const [
+          BoxShadow(color: Color(0x1FFFFFFF), blurRadius: 10),
+        ],
       ),
     );
   }

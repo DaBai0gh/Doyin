@@ -9,6 +9,10 @@ import '../../data/models/comment.dart';
 import '../../data/models/video.dart';
 import '../../state/comment_controller.dart';
 import '../../widgets/avatar.dart';
+import '../../widgets/peek_preview.dart';
+import '../profile/user_profile_page.dart';
+import '../../data/models/user.dart';
+import 'package:flutter/services.dart';
 import '../../widgets/empty_state.dart';
 
 /// 弹出评论区（抖音式半屏抽屉）
@@ -206,7 +210,22 @@ class _CommentTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Avatar(url: comment.user.avatar, size: 34),
+          PeekPreview(
+            longPressDelay: const Duration(milliseconds: 260),
+            preview: (_) => _UserPeek(user: comment.user),
+            actions: [
+              PeekAction(
+                icon: AppIcons.person,
+                label: '查看主页',
+                onSelected: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => UserProfilePage(uid: comment.user.uid),
+                  ),
+                ),
+              ),
+            ],
+            child: Avatar(url: comment.user.avatar, size: 34),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -220,12 +239,38 @@ class _CommentTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  comment.text,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 14,
-                    height: 1.35,
+                PeekPreview(
+                  longPressDelay: const Duration(milliseconds: 300),
+                  preview: (_) => _CommentPeek(comment: comment),
+                  actions: [
+                    PeekAction(
+                      icon: AppIcons.copy,
+                      label: '复制评论',
+                      onSelected: () => Clipboard.setData(
+                        ClipboardData(text: comment.text),
+                      ),
+                    ),
+                    PeekAction(
+                      icon: AppIcons.chat_bubble_outline,
+                      label: '回复',
+                      onSelected: onReply,
+                    ),
+                    PeekAction(
+                      icon: AppIcons.flag_outlined,
+                      label: '举报这条评论',
+                      destructive: true,
+                      onSelected: () => context
+                          .read<DouyinApi>()
+                          .report(comment.id, 'comment'),
+                    ),
+                  ],
+                  child: Text(
+                    comment.text,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                      height: 1.35,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -471,6 +516,75 @@ class _CommentSkeletonState extends State<_CommentSkeleton>
           ),
         );
       },
+    );
+  }
+}
+
+/// 评论长按预览：原评论 + 作者 + 点赞数
+class _CommentPeek extends StatelessWidget {
+  const _CommentPeek({required this.comment});
+  final Comment comment;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: const Color(0xFF17171A),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Avatar(url: comment.user.avatar, size: 28),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(comment.user.nickname,
+                    style: const TextStyle(fontSize: 13)),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            Text(comment.text,
+                style: const TextStyle(fontSize: 15, height: 1.4)),
+            const Spacer(),
+            Text(
+                '${Fmt.count(comment.diggCount)} 赞 · ${Fmt.timeAgo(comment.createTime)}',
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textTertiary)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 用户长按预览
+class _UserPeek extends StatelessWidget {
+  const _UserPeek({required this.user});
+  final User user;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: const Color(0xFF17171A),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Avatar(url: user.avatar, size: 96),
+            const SizedBox(height: 14),
+            Text(user.nickname,
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text(
+              '${Fmt.count(user.followerCount)} 粉丝 · ${Fmt.count(user.awemeCount)} 作品',
+              style:
+                  const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

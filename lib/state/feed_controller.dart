@@ -150,15 +150,24 @@ class FeedController extends ChangeNotifier {
     }
   }
 
+  /// 关注/取关：先本地翻状态（红加号立刻消失），失败再回滚。
   Future<void> toggleFollow(VideoItem v) async {
     final target = !v.author.isFollowing;
-    final next = v.copyWith();
-    _replace(v.id, next);
+    _replace(v.id, v.copyWith(author: v.author.copyWith(isFollowing: target)));
     try {
-      await api.followUser(v.author.uid, target);
-      notifyListeners();
+      final user = await api.followUser(v.author.uid, target);
+      // 用接口回来的真实数据，但保持本地已经翻过的关注状态
+      _replace(
+        v.id,
+        v.copyWith(
+          author: user.isFollowing == target
+              ? user
+              : user.copyWith(isFollowing: target),
+        ),
+      );
     } catch (_) {
       _replace(v.id, v);
+      rethrow;
     }
   }
 

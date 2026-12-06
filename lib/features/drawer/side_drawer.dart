@@ -11,6 +11,7 @@ import '../../widgets/avatar.dart';
 import '../auth/douyin_login_page.dart';
 
 import '../live/live_page.dart';
+import '../scan/qr_scan_page.dart';
 import '../profile/collection_page.dart';
 import '../profile/local_list_page.dart';
 import '../profile/user_list_page.dart';
@@ -131,6 +132,11 @@ class _SideDrawer extends StatelessWidget {
                             text: '草稿箱',
                             onTap: () => _push(
                                 context, const LocalListPage(drafts: true)),
+                          ),
+                          _Item(
+                            icon: AppIcons.qr_code_2,
+                            text: '扫一扫',
+                            onTap: () => _push(context, const QrScanPage()),
                           ),
                           _Item(
                             icon: AppIcons.people_outline,

@@ -6,6 +6,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/video.dart';
 import '../../../widgets/avatar.dart';
+import '../../../widgets/peek_preview.dart';
 import '../../../widgets/douyin_icon.dart';
 
 class ActionRail extends StatelessWidget {
@@ -36,6 +37,7 @@ class ActionRail extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _Avatar(
+            video: video,
             avatar: video.author.avatar,
             following: video.author.isFollowing,
             onTap: onOpenProfile,
@@ -77,12 +79,14 @@ class ActionRail extends StatelessWidget {
 
 class _Avatar extends StatelessWidget {
   const _Avatar({
+    required this.video,
     required this.avatar,
     required this.following,
     required this.onTap,
     required this.onFollow,
   });
 
+  final VideoItem video;
   final String avatar;
   final bool following;
   final VoidCallback onTap;
@@ -96,13 +100,30 @@ class _Avatar extends StatelessWidget {
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
-          GestureDetector(
-            onTap: onTap,
-            child: Avatar(
-                url: avatar,
-                size: 48,
-                borderWidth: 1.5,
-                borderColor: Colors.white),
+          PeekPreview(
+            longPressDelay: const Duration(milliseconds: 280),
+            preview: (_) => _AuthorPeek(video: video),
+            actions: [
+              PeekAction(
+                icon: AppIcons.person,
+                label: '进入主页',
+                onSelected: onTap,
+              ),
+              if (!following)
+                PeekAction(
+                  icon: AppIcons.person_add_alt_1,
+                  label: '关注 ${video.author.nickname}',
+                  onSelected: onFollow,
+                ),
+            ],
+            child: GestureDetector(
+              onTap: onTap,
+              child: Avatar(
+                  url: avatar,
+                  size: 48,
+                  borderWidth: 1.5,
+                  borderColor: Colors.white),
+            ),
           ),
           if (!following)
             Positioned(
@@ -297,6 +318,48 @@ class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
             child: const AppIcon(AppIcons.music_note,
                 size: 13, color: Colors.white),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 作者长按预览：头像 + 昵称 + 数据
+class _AuthorPeek extends StatelessWidget {
+  const _AuthorPeek({required this.video});
+  final VideoItem video;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = video.author;
+    return ColoredBox(
+      color: const Color(0xFF17171A),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Avatar(url: u.avatar, size: 104),
+            const SizedBox(height: 14),
+            Text(u.nickname,
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            if (u.signature.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(u.signature,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 13, color: AppColors.textSecondary)),
+            ],
+            const SizedBox(height: 10),
+            Text(
+              '${Fmt.count(u.followerCount)} 粉丝 · 获赞 ${Fmt.count(u.likeCount)}',
+              style:
+                  const TextStyle(fontSize: 13, color: AppColors.textTertiary),
+            ),
+          ],
         ),
       ),
     );
