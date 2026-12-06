@@ -57,20 +57,11 @@ class _MessagesPageState extends State<MessagesPage> {
             ),
             const SizedBox(width: 8),
           ],
-          bottom: const TabBar(
-            labelColor: AppColors.textPrimary,
-            unselectedLabelColor: AppColors.textSecondary,
-            indicatorColor: AppColors.textPrimary,
-            indicatorWeight: 2,
-            indicatorSize: TabBarIndicatorSize.label,
-            dividerColor: AppColors.divider,
-            labelStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            unselectedLabelStyle: TextStyle(fontSize: 16),
-            tabs: [
-              Tab(height: 48, text: '私信'),
-              Tab(height: 48, text: '互动'),
-              Tab(height: 48, text: '新关注'),
-            ],
+          // 自定义胶囊 Tab：高 34、左右 14、圆角 999，避免 TabBar 默认
+          // indicator 被拉成竖椭圆
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(48),
+            child: _MessagesTabBar(),
           ),
         ),
         body: TabBarView(
@@ -409,6 +400,68 @@ class _FollowList extends StatelessWidget {
               height: 44,
               child: AppIcon(AppIcons.chevron_right, size: 20),
             ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// 消息页三个 Tab 的胶囊样式，跟「我」页保持一致。
+class _MessagesTabBar extends StatelessWidget {
+  const _MessagesTabBar();
+
+  static const _labels = ['私信', '互动', '新关注'];
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = DefaultTabController.of(context);
+    return Container(
+      height: 48,
+      alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) {
+          final index = controller.index;
+          return Row(
+            children: [
+              for (var i = 0; i < _labels.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Semantics(
+                  selected: index == i,
+                  button: true,
+                  label: _labels[i],
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => controller.animateTo(i),
+                    child: Container(
+                      height: 34,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: index == i
+                            ? Colors.white.withOpacity(.14)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        _labels[i],
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.2,
+                          fontWeight:
+                              index == i ? FontWeight.w600 : FontWeight.w500,
+                          color: index == i
+                              ? AppColors.textPrimary
+                              : AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
           );
         },
       ),

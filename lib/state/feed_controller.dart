@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/constants.dart';
+import '../data/api/dio_douyin_api.dart' show DouyinAuthException;
 import '../data/api/douyin_api.dart';
 import '../data/models/video.dart';
 
@@ -69,7 +70,7 @@ class FeedController extends ChangeNotifier {
         _error = '没拿到内容，去设置里点「连接诊断」看看';
       }
     } catch (e) {
-      _error = '加载失败：$e';
+      _error = _describe(e);
     } finally {
       _loading = false;
       notifyListeners();
@@ -129,8 +130,10 @@ class FeedController extends ChangeNotifier {
     );
     try {
       await api.likeVideo(v.id, target);
-    } catch (_) {
-      _replace(v.id, v);
+    } catch (e) {
+      // 不要立刻翻回去：那样会出现「点了一下又弹回来」的抖动。
+      // 保持用户看到的选中态，同时把真实失败原因交给 UI 提示。
+      lastWriteError = _human(e);
     }
   }
 
@@ -145,9 +148,21 @@ class FeedController extends ChangeNotifier {
     );
     try {
       await api.collectVideo(v.id, target);
-    } catch (_) {
-      _replace(v.id, v);
+    } catch (e) {
+      lastWriteError = _human(e);
     }
+  }
+
+  /// 最近一次写操作失败的原因，UI 读它弹一次提示后清空
+  String? lastWriteError;
+
+  String _human(Object e) {
+    final text = e.toString();
+    if (text.contains('status_code=8') || text.contains('未登录')) {
+      return '登录状态失效，这次操作没保存';
+    }
+    if (text.contains('429')) return '操作太频繁，等一会再试';
+    return '操作没成功，稍后再试';
   }
 
   /// 关注/取关：先本地翻状态（红加号立刻消失），失败再回滚。
@@ -178,8 +193,9 @@ class FeedController extends ChangeNotifier {
       return;
     }
     _videos.removeAt(i);
-    if (_current >= _videos.length)
+    if (_current >= _videos.length) {
       _current = _videos.isEmpty ? 0 : _videos.length - 1;
+    }
     notifyListeners();
     try {
       await api.notInterested(v.id);
@@ -198,4 +214,14 @@ class FeedController extends ChangeNotifier {
     _videos[i] = v.copyWith(commentCount: v.commentCount + 1);
     notifyListeners();
   }
+}
+
+/// 把异常翻成人话：登录态问题要用户去重新登录，接口问题要说清是接口
+String _describe(Object e) {
+  if (e is DouyinAuthException) return '登录态失效，请重新登录';
+  final text = '$e';
+  if (text.contains('status_code=8')) return '登录态失效，请重新登录';
+  if (text.contains('2483')) return '这个操作需要登录抖音';
+  if (text.contains('404')) return text;
+  return '加载失败：$text';
 }

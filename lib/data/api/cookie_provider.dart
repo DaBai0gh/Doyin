@@ -227,7 +227,70 @@ class CookieProvider {
     }
   }
 
-  /// 有 sessionid 才算登录
-  bool get loggedIn =>
-      _cookie.contains('sessionid=') || _cookie.contains('sid_tt=');
+  /// 登录判定：sessionid / sessionid_ss / sid_tt 任一存在即视为已登录。
+  /// 抖音不同端的 cookie 名不一样，只看一个会误判成未登录。
+  bool get hasSession =>
+      _cookie.contains('sessionid=') ||
+      _cookie.contains('sessionid_ss=') ||
+      _cookie.contains('sid_tt=');
+
+  /// 兼容旧调用点
+  bool get loggedIn => hasSession;
+
+  /// 从 WebView 重新读一次 cookie（登录成功、切换账号后调用）
+  Future<void> refreshFromWebView() async {
+    await DeviceBridge.flush();
+    final c = await DeviceBridge.cookie('https://www.douyin.com');
+    if (c.isNotEmpty) {
+      _cookie = c;
+      _error = null;
+      await _saveCache();
+      if (!_ready.isCompleted) _ready.complete();
+    }
+  }
+
+  /// 退出登录：内存 + 本地缓存 + WebView 的 cookie 都清。
+  /// 返回是否连 WebView 也清成功了（清不掉时上层要如实提示）。
+  Future<bool> clear() async {
+    _cookie = '';
+    _error = null;
+    _pageTitle = '';
+    _pageUrl = '';
+    try {
+      await LocalStore.instance.setText(_kCookieCache, '');
+    } catch (_) {}
+    var webCleared = false;
+    try {
+      await WebViewCookieManager().clearCookies();
+      await DeviceBridge.flush();
+      final left = await DeviceBridge.cookie('https://www.douyin.com');
+      webCleared = !left.contains('sessionid=');
+      if (!webCleared) {
+        // WebView 清不干净：本地已经清了，如实告诉上层
+        debugPrint('[cookie] WebView cookie 没清掉，已清本地');
+      }
+    } catch (e) {
+      debugPrint('[cookie] 清 WebView cookie 失败：$e');
+    }
+    return webCleared;
+  }
+
+  /// 诊断用：只看有没有、多长，不打印 cookie 值本身
+  Future<String> describeSession() async {
+    final c = _cookie.isEmpty
+        ? await DeviceBridge.cookie('https://www.douyin.com')
+        : _cookie;
+    int len(String name) {
+      final m = RegExp('(?:^|;\\s*)$name=([^;]*)').firstMatch(c);
+      return m == null ? 0 : (m.group(1) ?? '').length;
+    }
+
+    String mark(int n) => n == 0 ? '缺' : '有($n)';
+    return 'sessionid=${mark(len('sessionid'))} · '
+        'sessionid_ss=${mark(len('sessionid_ss'))} · '
+        'sid_tt=${mark(len('sid_tt'))} · '
+        'ttwid=${mark(len('ttwid'))} · '
+        'ac_signature=${mark(len('__ac_signature'))} · '
+        '登录态=${hasSession ? '已登录' : '未登录'}';
+  }
 }

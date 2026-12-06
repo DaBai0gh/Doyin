@@ -4,9 +4,18 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/tokens.dart';
 import '../features/auth/douyin_login_page.dart';
+import '../state/auth_state.dart';
+import 'package:provider/provider.dart';
 
 /// 未登录引导。按抖音那套：深色底 + 双色光晕 + 红色渐变按钮。
 class LoginGate extends StatelessWidget {
+  /// 判定逻辑统一走这里：只有「准备好了 + cookie 里确实没有 session」才显示引导。
+  /// 以前只看本地布尔标记，WebView 里登录后这里还会闪一下，属于误判。
+  static bool visibleFor(BuildContext context) {
+    final auth = context.watch<AuthState>();
+    return auth.ready && !auth.loggedIn;
+  }
+
   const LoginGate({
     super.key,
     this.title = '登录后查看',

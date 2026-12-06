@@ -293,8 +293,8 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
             if (_paused && _controller != null)
               const IgnorePointer(
                 child: Center(
-                  child: AppIcon(
-                    AppIcons.play_triangle,
+                  child: Icon(
+                    Icons.play_arrow_rounded,
                     size: 84,
                     color: Colors.white70,
                   ),

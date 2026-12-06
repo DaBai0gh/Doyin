@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/api/dio_douyin_api.dart' show DouyinAuthException;
 import '../data/api/douyin_api.dart';
 import '../data/models/message.dart';
 
@@ -32,8 +33,9 @@ class MessageController extends ChangeNotifier {
         conversations
           ..clear()
           ..addAll(page.items);
-      } catch (_) {
-        conversationError = '私信加载失败，请刷新或重新登录';
+      } catch (e) {
+        conversationError =
+            e is DouyinAuthException ? '登录态失效，请重新登录' : '私信加载失败：${_short(e)}';
       }
       try {
         final ns =
@@ -41,8 +43,9 @@ class MessageController extends ChangeNotifier {
         notices
           ..clear()
           ..addAll(ns);
-      } catch (_) {
-        noticeError = '互动通知加载失败，请刷新或重新登录';
+      } catch (e) {
+        noticeError =
+            e is DouyinAuthException ? '登录态失效，请重新登录' : '互动通知加载失败：${_short(e)}';
       }
     } finally {
       loading = false;
@@ -80,4 +83,12 @@ class MessageController extends ChangeNotifier {
     }
     notifyListeners();
   }
+}
+
+/// 异常压成一句话，避免把整段 JSON 甩到界面上
+String _short(Object e) {
+  final text = '$e'.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (text.contains('status_code=8')) return '登录态失效，请重新登录';
+  if (text.contains('404')) return '接口不存在，可能是抖音改了路径';
+  return text.length > 40 ? '${text.substring(0, 40)}…' : text;
 }

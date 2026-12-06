@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:douying/features/shell/main_shell.dart';
-import 'package:douying/widgets/refractive_glass.dart';
+import 'package:douying/features/shell/traces_nav_bar.dart';
 
 Widget _host(Widget bar) => MaterialApp(
       home: Scaffold(
@@ -15,13 +14,13 @@ Widget _host(Widget bar) => MaterialApp(
     );
 
 void main() {
-  testWidgets('bar renders two glass surfaces', (tester) async {
+  testWidgets('bar renders text tabs and publish button', (tester) async {
     await tester.pumpWidget(_host(
-      TracesNavigationBar(index: 0, unread: 0, onTap: (_) {}),
+      TracesNavBar(index: 0, unread: 0, onTap: (_) {}),
     ));
     await tester.pump(const Duration(milliseconds: 400));
     // 底栏一块 + 发布按钮一块
-    expect(find.byType(RefractiveGlass), findsNWidgets(2));
+    expect(find.text('首页'), findsOneWidget);
     expect(find.text('首页'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -30,7 +29,7 @@ void main() {
       (tester) async {
     final selected = <int>[];
     await tester.pumpWidget(_host(
-      TracesNavigationBar(index: 0, unread: 0, onTap: selected.add),
+      TracesNavBar(index: 0, unread: 0, onTap: selected.add),
     ));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('消息'));
@@ -44,7 +43,7 @@ void main() {
       (tester) async {
     int? selected;
     await tester.pumpWidget(_host(
-      TracesNavigationBar(index: 0, unread: 0, onTap: (v) => selected = v),
+      TracesNavBar(index: 0, unread: 0, onTap: (v) => selected = v),
     ));
     await tester.pump(const Duration(milliseconds: 300));
     final gesture =

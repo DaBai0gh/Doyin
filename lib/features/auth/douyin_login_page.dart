@@ -98,15 +98,35 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
 
     _busy = true;
     _timer?.cancel();
-    if (mounted) setState(() => _hint = '登录成功，正在同步…');
-    await DeviceBridge.flush();
+    if (mounted) setState(() => _hint = '登录成功，正在同步登录态…');
     try {
-      await CookieProvider.instance.refresh();
-    } catch (_) {}
-    if (!mounted) return;
-    await context.read<AuthState>().markLoggedIn();
-    if (!mounted) return;
-    Navigator.of(context).pop(true);
+      // 顺序很重要：flush 落盘 → 重新读 cookie → 判定 → 通知全树
+      await DeviceBridge.flush();
+      await CookieProvider.instance.refreshFromWebView();
+      if (!mounted) return;
+      final auth = context.read<AuthState>();
+      await auth.markLoggedIn();
+      if (!auth.loggedIn) {
+        // 读回来说没有 session，就不算登录成功，别把人留在半登录状态
+        if (mounted) {
+          setState(() {
+            _busy = false;
+            _hint = '没读到登录态，在网页里再确认一次已登录';
+          });
+          _timer = Timer.periodic(const Duration(seconds: 2), (_) => _check());
+        }
+        return;
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _hint = '同步失败，重试一次或看设置里的诊断';
+        });
+      }
+    }
   }
 
   @override

@@ -98,8 +98,8 @@ class DioDouyinApi extends DouyinApi {
       final j = Raw.jsonOrNull(raw);
       if (j != null) {
         final code = j['status_code'];
-        if (code != null && code != 0) {
-          throw DouyinException('status_code=$code ${j['status_msg'] ?? ''}');
+        if (code is int && code != 0) {
+          throwStatusCode(code, j['status_msg']?.toString(), path);
         }
         return j;
       }
@@ -130,8 +130,8 @@ class DioDouyinApi extends DouyinApi {
     }
     if (j != null) {
       final code = j['status_code'];
-      if (code != null && code != 0) {
-        throw DouyinException('status_code=$code ${j['status_msg'] ?? ''}');
+      if (code is int && code != 0) {
+        throwStatusCode(code, j['status_msg']?.toString(), path);
       }
       return j;
     }
@@ -157,17 +157,37 @@ class DioDouyinApi extends DouyinApi {
     int count = Const.pageSize,
   }) async {
     if (type == FeedType.following) {
-      final j = await _get(
-        '/aweme/v1/web/feed/follow/',
-        {
-          'count': count,
-          'max_cursor': cursor ?? 0,
-          'min_cursor': 0,
-          'pull_type': 1,
-        },
-        method: 'POST',
-      );
-      return _videos(j, 'max_cursor');
+      // 注意：两条路径都只能按公开的 Web 端结构推断，本机无法实测。
+      // 先试 `/aweme/v1/web/follow/feed/`（Web 端「关注」流的实际路径），
+      // 404/不存在再回退旧路径，避免一上来就报死。
+      const primary = '/aweme/v1/web/follow/feed/';
+      const legacy = '/aweme/v1/web/feed/follow/';
+      final params = <String, dynamic>{
+        'count': count,
+        'max_cursor': cursor ?? 0,
+        'refresh_index': 1,
+        'type': 0,
+        'min_cursor': 0,
+        'pull_type': 1,
+      };
+      try {
+        final j = await _get(primary, params, method: 'POST');
+        return _videos(j, 'max_cursor');
+      } on DouyinAuthException {
+        rethrow; // 登录态问题不用换路径重试
+      } on DouyinException catch (first) {
+        try {
+          final j = await _get(legacy, params, method: 'POST');
+          return _videos(j, 'max_cursor');
+        } on DouyinAuthException {
+          rethrow;
+        } on DouyinException {
+          throw DouyinException(
+            '关注流接口返回 404，可能是接口变更（已尝试 $primary 与 $legacy；'
+            '首个错误：${first.message}）',
+          );
+        }
+      }
     }
     // 游客态每次只回 2~6 条，靠 refresh_index 递增拿新的
     final j = await _get('/aweme/v1/web/tab/feed/', {
@@ -453,10 +473,24 @@ class DioDouyinApi extends DouyinApi {
 
   @override
   Future<PageResult<Conversation>> conversations({String? cursor}) async {
-    final j = await _get('/aweme/v1/web/im/conversation/list/', {
+    // 未实测：Web 端会话列表可能改名或要求完整参数，404 时带全套参数再试一次
+    const path = '/aweme/v1/web/im/conversation/list/';
+    final params = <String, dynamic>{
       'cursor': cursor ?? 0,
       'count': 20,
-    });
+      'source': 'web',
+      'with_folded': 1,
+      'with_total': 1,
+    };
+    Map<String, dynamic> j;
+    try {
+      j = await _get(path, params);
+    } on DouyinAuthException {
+      rethrow;
+    } on DouyinException {
+      // 再试一次同样路径，参数换成最简形态，排除参数不兼容
+      j = await _get(path, {'cursor': cursor ?? 0, 'count': 20});
+    }
     return PageResult(
       items: _l(j['conversations']).map(Raw.conversation).toList(),
       cursor: j['cursor']?.toString(),
@@ -666,4 +700,24 @@ class DouyinException implements Exception {
   final String message;
   @override
   String toString() => message;
+}
+
+/// 登录态失效（status_code=8）。
+/// 上层拿到它就应该引导用户重新登录，而不是当成普通网络错误。
+class DouyinAuthException extends DouyinException {
+  DouyinAuthException([String? message]) : super(message ?? '登录态失效，请重新登录');
+  bool get needLogin => true;
+}
+
+/// 抖音的 status_code 转人话。
+/// 只有 0 是成功；8 = 未登录；2483 = 搜索需要登录；其余带原码方便排查。
+Never throwStatusCode(int code, String? msg, String path) {
+  final detail = (msg == null || msg.trim().isEmpty) ? '' : '：$msg';
+  if (code == 8) {
+    throw DouyinAuthException('登录态失效，请重新登录（$path）');
+  }
+  if (code == 2483) {
+    throw DouyinException('需要登录后才能搜索（2483）');
+  }
+  throw DouyinException('抖音返回 status_code=$code$detail（$path）');
 }

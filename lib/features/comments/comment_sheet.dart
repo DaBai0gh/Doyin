@@ -10,6 +10,7 @@ import '../../data/models/video.dart';
 import '../../state/comment_controller.dart';
 import '../../widgets/avatar.dart';
 import '../../widgets/peek_preview.dart';
+import '../feed/ai_summary_sheet.dart';
 import '../profile/user_profile_page.dart';
 import '../../data/models/user.dart';
 import 'package:flutter/services.dart';
@@ -109,6 +110,41 @@ class _CommentSheetBodyState extends State<_CommentSheetBody> {
                           color: AppColors.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 12),
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              minimumSize: const Size(0, 30),
+                              foregroundColor: AppColors.textPrimary,
+                            ),
+                            onPressed: () => showAiSummary(
+                              context,
+                              widget.video,
+                              sourceLabel: widget.video.isImagePost
+                                  ? '依据图文文案与这 ${widget.video.commentCount} 条评论提炼'
+                                  : '依据文案与评论区提炼',
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                AppIcon(AppIcons.info_outline, size: 14),
+                                SizedBox(width: 4),
+                                Text(
+                                  '总结评论',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                       Align(

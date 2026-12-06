@@ -60,27 +60,40 @@ class _SideDrawer extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // 标题与关闭按钮共用一条 48 高的轴，基线才对得上
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
-                  child: Row(
-                    children: [
-                      const Text(
-                        'Traces',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                  padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
+                  child: SizedBox(
+                    height: 48,
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Traces',
+                            style: TextStyle(
+                              fontSize: 22,
+                              height: 1.2,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
                         ),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        icon: const AppIcon(
-                          AppIcons.close,
-                          color: AppColors.textSecondary,
+                        SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            tooltip: '关闭抽屉',
+                            icon: const AppIcon(
+                              AppIcons.close,
+                              size: 20,
+                              color: AppColors.textSecondary,
+                            ),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
                         ),
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(
@@ -89,7 +102,7 @@ class _SideDrawer extends StatelessWidget {
                     builder: (context, snap) {
                       final u = snap.data;
                       return ListView(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
                         children: [
                           if (!context.watch<AuthState>().loggedIn)
                             _LoginCard(
@@ -110,7 +123,7 @@ class _SideDrawer extends StatelessWidget {
                                 );
                               },
                             ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
                           _Item(
                             icon: AppIcons.live_tv_outlined,
                             text: '直播',
@@ -148,7 +161,8 @@ class _SideDrawer extends StatelessWidget {
                                   mode: UserListMode.following),
                             ),
                           ),
-                          const Divider(),
+                          const SizedBox(height: 8),
+                          const Divider(indent: 20, endIndent: 20, height: 1),
                           _Item(
                             icon: AppIcons.settings_outlined,
                             text: '设置',
@@ -259,18 +273,19 @@ class _Item extends StatelessWidget {
               ),
             );
           },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      child: SizedBox(
+        height: 52,
         child: Row(
           children: [
-            AppIcon(icon, size: 20, color: AppColors.textSecondary),
-            const SizedBox(width: 12),
+            AppIcon(icon, size: 22, color: AppColors.textSecondary),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 text,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 15,
+                  height: 1.2,
                 ),
               ),
             ),

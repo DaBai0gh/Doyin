@@ -8,6 +8,9 @@ import '../models/user.dart';
 import '../models/video.dart';
 
 /// 数据源统一抽象：mock 与真实实现都实现它，UI 完全无感切换。
+///
+/// 实现方在登录态失效时应抛 `DouyinAuthException`（见 dio_douyin_api.dart），
+/// 其他失败抛 `DouyinException`；UI 只需要区分这两类。
 abstract class DouyinApi {
   // ---------- 信息流 ----------
   Future<PageResult<VideoItem>> feed({

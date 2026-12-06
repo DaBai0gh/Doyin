@@ -13,22 +13,36 @@ class FriendsPage extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         const FeedPage(showTabs: false, initialTab: 0),
+        // 跟首页顶栏同一条 48 高的轴，副标题放在标题下方 2px
         Positioned(
           top: MediaQuery.of(context).padding.top,
-          left: 60,
-          right: 60,
+          left: 72,
+          right: 72,
           child: const IgnorePointer(
             child: SizedBox(
               height: 48,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('朋友',
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                  Text('关注的人 · 最新动态',
-                      style: TextStyle(
-                          fontSize: 11, color: AppColors.textSecondary)),
+                  Text(
+                    '朋友',
+                    style: TextStyle(
+                      fontSize: 17,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    '关注的人 · 最新动态',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.2,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),

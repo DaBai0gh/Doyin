@@ -262,11 +262,11 @@ class _MePageState extends State<MePage> {
                             const SizedBox(height: 20),
                             Text(user.signature,
                                 style: const TextStyle(
-                                    fontSize: 15,
-                                    height: 1.6,
+                                    fontSize: 14,
+                                    height: 1.45,
                                     color: AppColors.textSecondary)),
                           ],
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 24),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -308,34 +308,18 @@ class _MePageState extends State<MePage> {
                   SliverToBoxAdapter(
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
+                      // 胶囊选中态：高 34、左右 14、圆角 999；未选中无底色
                       child: Row(
-                        children: _tabs.map((entry) {
-                          final selected = _tab == entry.$1;
-                          return Semantics(
-                            selected: selected,
-                            button: true,
-                            child: TextButton(
-                              onPressed: () => _setTab(entry.$1),
-                              style: TextButton.styleFrom(
-                                minimumSize: const Size(80, 52),
-                                foregroundColor: selected
-                                    ? AppColors.textPrimary
-                                    : AppColors.textSecondary,
-                                shape: const RoundedRectangleBorder(),
-                                side: selected
-                                    ? const BorderSide(
-                                        color: Colors.white, width: 2)
-                                    : BorderSide.none,
-                              ),
-                              child: Text(entry.$2,
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: selected
-                                          ? FontWeight.w700
-                                          : FontWeight.w400)),
+                        children: [
+                          for (var i = 0; i < _tabs.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 8),
+                            _ProfileTabPill(
+                              label: _tabs[i].$2,
+                              selected: _tab == _tabs[i].$1,
+                              onTap: () => _setTab(_tabs[i].$1),
                             ),
-                          );
-                        }).toList(),
+                          ],
+                        ],
                       ),
                     ),
                   ),
@@ -547,4 +531,50 @@ class _ProfileVideo extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// 作品 / 私密 / 喜欢 / 收藏 的胶囊 Tab。
+/// 选中：实色胶囊 + w600；未选中：透明底 + w500。
+class _ProfileTabPill extends StatelessWidget {
+  const _ProfileTabPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color:
+                selected ? Colors.white.withOpacity(.14) : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.2,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected ? AppColors.textPrimary : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
