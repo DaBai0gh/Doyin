@@ -17,6 +17,7 @@ import '../../widgets/traces_loader.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/marquee_text.dart';
 import 'widgets/action_rail.dart';
+import 'widgets/image_post_view.dart';
 import 'widgets/play_progress.dart';
 
 /// 一屏视频：单击暂停、双击点赞、长按 2 倍速、右滑进主页、底部拖进度。
@@ -331,6 +332,10 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
   }
 
   Widget _buildPlayer(VideoItem v) {
+    // 图文 / 动图作品：不建播放器，直接看图
+    if (v.isImagePost) {
+      return ImagePostView(video: v, active: widget.active);
+    }
     final c = _controller;
     if (c == null || !c.value.isInitialized) {
       return Stack(

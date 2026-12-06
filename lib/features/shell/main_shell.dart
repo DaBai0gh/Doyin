@@ -11,6 +11,7 @@ import '../../widgets/login_gate.dart';
 import '../../widgets/login_pages.dart';
 import '../../widgets/traces_loader.dart';
 import '../../widgets/refractive_glass.dart';
+import '../../widgets/liquid_glass.dart';
 import 'package:kyant_glass/kyant_glass.dart';
 import '../../widgets/app_icon.dart';
 import '../../core/theme/navigation_metrics.dart';
@@ -198,108 +199,96 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                         onLongPressCancel: () =>
                             setState(() => _preview = null),
                         onLongPressEnd: (_) => _endDrag(),
-                        child: RefractiveGlass(
-                          radius: height / 2,
-                          tint: const Color(0x26FFFFFF),
-                          blur: 3,
-                          refractionHeight: 16,
-                          refractionAmount: 14,
-                          dispersion: .45,
-                          highlight: .55,
+                        child: LiquidGlassBar(
+                          height: height,
                           backdrop: widget.backdrop,
-                          child: SizedBox(
-                            height: height,
-                            child: Stack(
-                              children: [
-                                // 极淡暗纱：亮画面上白字也能读（HIG 的动态对比）
-                                const Positioned.fill(
-                                  child: ColoredBox(color: Color(0x22000000)),
-                                ),
-                                // 选中态：第二块玻璃，正好套住当前 tab
-                                AnimatedPositioned(
-                                  duration: reduceMotion
-                                      ? Duration.zero
-                                      : const Duration(milliseconds: 140),
-                                  curve: Curves.easeOutCubic,
-                                  left: activeSlot * slotWidth + 4,
-                                  width: slotWidth - 8,
-                                  top: 4,
-                                  bottom: 4,
-                                  // 选中态：叠一层更亮的玻璃，正好套住整格
-                                  child: const _Indicator(),
-                                ),
-                                Row(
-                                  children: [
-                                    for (var i = 0; i < 4; i++)
-                                      Expanded(
-                                        child: Semantics(
-                                          label: _labels[i],
-                                          button: true,
-                                          selected: activeSlot == i,
-                                          child: _Pressable(
-                                            onTap: () =>
-                                                widget.onTap(_slots[i]),
-                                            child: SizedBox(
-                                              height: height,
-                                              child: Center(
-                                                child: Stack(
-                                                  clipBehavior: Clip.none,
-                                                  children: [
-                                                    Text(
-                                                      _labels[i],
-                                                      style: TextStyle(
-                                                        fontSize: 14,
-                                                        letterSpacing: .2,
-                                                        fontWeight:
-                                                            activeSlot == i
-                                                                ? FontWeight
-                                                                    .w700
-                                                                : FontWeight
-                                                                    .w500,
-                                                        color: highContrast &&
-                                                                activeSlot == i
-                                                            ? Colors.black
-                                                            : Colors.white,
-                                                        shadows: const [
-                                                          Shadow(
-                                                              blurRadius: 6,
-                                                              color: Color(
-                                                                  0x8A000000)),
-                                                        ],
-                                                      ),
+                          child: Stack(
+                            children: [
+                              // 极淡暗纱：亮画面上白字也能读（HIG 的动态对比）
+                              const Positioned.fill(
+                                child: ColoredBox(color: Color(0x22000000)),
+                              ),
+                              // 选中态：第二块玻璃，正好套住当前 tab
+                              AnimatedPositioned(
+                                duration: reduceMotion
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 140),
+                                curve: Curves.easeOutCubic,
+                                left: activeSlot * slotWidth + 4,
+                                width: slotWidth - 8,
+                                top: 4,
+                                bottom: 4,
+                                // 选中态：叠一层更亮的玻璃，正好套住整格
+                                child: const _Indicator(),
+                              ),
+                              Row(
+                                children: [
+                                  for (var i = 0; i < 4; i++)
+                                    Expanded(
+                                      child: Semantics(
+                                        label: _labels[i],
+                                        button: true,
+                                        selected: activeSlot == i,
+                                        child: _Pressable(
+                                          onTap: () => widget.onTap(_slots[i]),
+                                          child: SizedBox(
+                                            height: height,
+                                            child: Center(
+                                              child: Stack(
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  Text(
+                                                    _labels[i],
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      letterSpacing: .2,
+                                                      fontWeight:
+                                                          activeSlot == i
+                                                              ? FontWeight.w700
+                                                              : FontWeight.w500,
+                                                      color: highContrast &&
+                                                              activeSlot == i
+                                                          ? Colors.black
+                                                          : Colors.white,
+                                                      shadows: const [
+                                                        Shadow(
+                                                            blurRadius: 6,
+                                                            color: Color(
+                                                                0x8A000000)),
+                                                      ],
                                                     ),
-                                                    if (i == 2 &&
-                                                        widget.unread > 0)
-                                                      Positioned(
-                                                        top: -4,
-                                                        right: -9,
-                                                        child: Semantics(
-                                                          label:
-                                                              '${widget.unread}条未读消息',
-                                                          child: Container(
-                                                            width: 7,
-                                                            height: 7,
-                                                            decoration:
-                                                                const BoxDecoration(
-                                                              color: AppColors
-                                                                  .douyinRed,
-                                                              shape: BoxShape
-                                                                  .circle,
-                                                            ),
+                                                  ),
+                                                  if (i == 2 &&
+                                                      widget.unread > 0)
+                                                    Positioned(
+                                                      top: -4,
+                                                      right: -9,
+                                                      child: Semantics(
+                                                        label:
+                                                            '${widget.unread}条未读消息',
+                                                        child: Container(
+                                                          width: 7,
+                                                          height: 7,
+                                                          decoration:
+                                                              const BoxDecoration(
+                                                            color: AppColors
+                                                                .douyinRed,
+                                                            shape:
+                                                                BoxShape.circle,
                                                           ),
                                                         ),
                                                       ),
-                                                  ],
-                                                ),
+                                                    ),
+                                                ],
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                                    ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
                       );
@@ -313,21 +302,15 @@ class _TracesNavigationBarState extends State<TracesNavigationBar> {
                   child: SizedBox(
                     width: height,
                     height: height,
-                    child: RefractiveGlass(
-                      radius: height / 2,
-                      tint: const Color(0x4D000000),
-                      blur: 3,
-                      refractionHeight: 14,
-                      refractionAmount: 16,
+                    child: LiquidGlassBar(
+                      height: height,
                       backdrop: widget.backdrop,
-                      child: SizedBox(
-                        height: height,
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () => widget.onTap(2),
-                          child: const Center(
-                            child: AppIcon(AppIcons.add_rounded, size: 20),
-                          ),
+                      dim: false,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => widget.onTap(2),
+                        child: const Center(
+                          child: AppIcon(AppIcons.add_rounded, size: 20),
                         ),
                       ),
                     ),

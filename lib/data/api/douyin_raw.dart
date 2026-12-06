@@ -87,6 +87,21 @@ class Raw {
       if (name != null && '$name'.isNotEmpty) tags.add('$name');
     }
 
+    // 图文作品：images[] / image_post_info.images[] 里取图
+    final imageList = <String>[];
+    for (final raw in l(j['images'])) {
+      final url = firstUrl(m(raw)['url_list']);
+      if (url.isNotEmpty) imageList.add(url);
+    }
+    if (imageList.isEmpty) {
+      for (final raw in l(m(j['image_post_info'])['images'])) {
+        final item = m(raw);
+        final url =
+            firstUrl(m(item['display_image'])['url_list'] ?? item['url_list']);
+        if (url.isNotEmpty && !imageList.contains(url)) imageList.add(url);
+      }
+    }
+
     return VideoItem(
       id: '${j['aweme_id'] ?? ''}',
       desc: '${j['desc'] ?? ''}',
@@ -107,6 +122,8 @@ class Raw {
       isLiked: j['is_liked'] == true || j['is_liked'] == 1,
       isCollected: j['is_collected'] == true || j['is_collected'] == 1,
       tags: tags,
+      images: imageList,
+      isImagePost: imageList.isNotEmpty,
       createTime: DateTime.fromMillisecondsSinceEpoch(
         ((j['create_time'] as num?)?.toInt() ?? 0) * 1000,
       ),

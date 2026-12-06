@@ -21,6 +21,10 @@ dependencies:
   flutter_svg: ^2.0.14
   kyant_glass:
     path: packages/kyant_glass
+  liquid_glass_widgets:
+    path: packages/liquid_glass_widgets
+  liquid_glass_example:
+    path: packages/liquid_glass_example
   mobile_scanner: ^5.2.3
   url_launcher: ^6.3.1
 

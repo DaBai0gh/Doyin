@@ -22,6 +22,12 @@ class VideoItem {
   final bool isLiked;
   final bool isCollected;
   final List<String> tags;
+
+  /// 图文作品的图片地址（抖音 aweme_type=68）
+  final List<String> images;
+
+  /// 图文 / 动图作品
+  final bool isImagePost;
   final DateTime createTime;
 
   VideoItem({
@@ -43,6 +49,8 @@ class VideoItem {
     this.isLiked = false,
     this.isCollected = false,
     this.tags = const [],
+    this.images = const [],
+    this.isImagePost = false,
     DateTime? createTime,
   }) : createTime = createTime ?? _epoch;
 
@@ -74,6 +82,8 @@ class VideoItem {
         isLiked: isLiked ?? this.isLiked,
         isCollected: isCollected ?? this.isCollected,
         tags: tags,
+        images: images,
+        isImagePost: isImagePost,
         createTime: createTime,
       );
 
