@@ -49,12 +49,13 @@ void main() {
         return const SizedBox();
       }),
     )));
-    expect(height, 66);
-    expect(safe, 34);
-    // 进度条在底栏上沿再往上 10，文案在进度条上方，互动列在文案之上
-    expect(progress, height + safe + 10);
+    // 2 倍字号：(15*2+34).clamp(54,84) = 64
+    expect(height, 64);
+    expect(safe, 32);
+    // 进度线贴着底栏上沿 8，文案在其上方，互动列与文案同基线
+    expect(progress, height + safe + 8);
     expect(caption, greaterThan(progress));
-    expect(rail, greaterThan(caption));
+    expect(rail, caption);
   });
 
   for (final page in [

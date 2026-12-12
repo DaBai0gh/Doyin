@@ -12,6 +12,7 @@ import 'data/local/local_store.dart';
 import 'features/shell/main_shell.dart';
 import 'state/auth_state.dart';
 import 'state/message_controller.dart';
+import 'state/ui_style.dart';
 import 'state/video_pool.dart';
 
 /// 依赖装配：想换数据源只改这里
@@ -96,6 +97,9 @@ class DouyingApp extends StatelessWidget {
           create: (_) =>
               ThemeController(initial: themeMode ?? ThemeMode.dark)..restore(),
         ),
+        ChangeNotifierProvider<UiStyleController>(
+          create: (_) => UiStyleController()..restore(),
+        ),
       ],
       child: const _AppView(),
     );
@@ -108,12 +112,15 @@ class _AppView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeController>();
+    final glass = context.watch<UiStyleController>().glass;
     return MaterialApp(
       title: 'Traces',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: theme.mode,
+      builder: (context, child) =>
+          UiStyleScope(glass: glass, child: child ?? const SizedBox.shrink()),
       home: const MainShell(),
     );
   }

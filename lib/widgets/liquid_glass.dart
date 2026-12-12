@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kyant_glass/kyant_glass.dart';
 
 import 'refractive_glass.dart';
+import '../state/ui_style.dart';
 
 /// 液态玻璃（Liquid Glass）在 Flutter 里的统一实现。
 ///
@@ -94,7 +95,10 @@ class LiquidGlassSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final reduceTransparency = media.disableAnimations || media.highContrast;
+    // 高对比度、降低动态，或用户选了「原版抖音」→ 实色面板
+    final reduceTransparency = media.disableAnimations ||
+        media.highContrast ||
+        !UiStyleScope.of(context);
     if (reduceTransparency) {
       return _OpaqueSurface(
         radius: radius,

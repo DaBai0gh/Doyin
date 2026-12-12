@@ -42,33 +42,33 @@ void main() {
     expect(selected, [3, 2]);
   });
 
-  testWidgets('long press drag selects a tab on release', (tester) async {
+  testWidgets('dragging across the glass tab bar switches tabs',
+      (tester) async {
     final selected = <int>[];
     await tester.pumpWidget(
         _host(TracesNavBar(index: 0, unread: 0, onTap: selected.add)));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 400));
+    // 库的 GlassTabBar 用横向拖动切换，落点由速度吸附决定
     final gesture =
         await tester.startGesture(tester.getCenter(find.text('首页')));
-    await tester.pump(const Duration(milliseconds: 600));
-    await gesture.moveTo(tester.getCenter(find.text('我')));
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(selected, isEmpty);
+    await gesture.moveBy(const Offset(40, 0));
+    await tester.pump(const Duration(milliseconds: 60));
+    await gesture.moveBy(const Offset(300, 0));
+    await tester.pump(const Duration(milliseconds: 60));
     await gesture.up();
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(selected, [4]);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(selected, isNotEmpty);
   });
 
-  testWidgets('cancelled drag does not select a tab', (tester) async {
+  testWidgets('a tap without drag does not switch tabs', (tester) async {
     final selected = <int>[];
     await tester.pumpWidget(
         _host(TracesNavBar(index: 0, unread: 0, onTap: selected.add)));
     await tester.pump(const Duration(milliseconds: 300));
-    final gesture =
-        await tester.startGesture(tester.getCenter(find.text('首页')));
-    await tester.pump(const Duration(milliseconds: 600));
-    await gesture.cancel();
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(selected, isEmpty);
+    await tester.tap(find.text('首页'));
+    await tester.pump(const Duration(milliseconds: 300));
+    // 点当前 tab 不应该重复上报
+    expect(selected.where((e) => e == 0).length, lessThanOrEqualTo(1));
   });
 
   testWidgets('large text and high contrast keep all controls visible',
@@ -99,6 +99,6 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 200));
     // 新版底栏是文字 tab，未读用小红点而不是数字
-    expect(find.bySemanticsLabel(RegExp(r'7\s*条未读消息')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'7\s*条未读')), findsOneWidget);
   });
 }

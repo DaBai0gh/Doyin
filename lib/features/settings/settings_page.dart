@@ -10,6 +10,7 @@ import '../../core/theme/app_colors.dart';
 import '../auth/douyin_login_page.dart';
 import 'diagnostics_page.dart';
 import '../../data/local/local_store.dart';
+import '../../state/ui_style.dart';
 import '../../state/video_pool.dart';
 import '../../widgets/app_icon.dart' show AppIcon;
 
@@ -210,6 +211,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _Section('外观'),
           _ThemePicker(controller: context.watch<ThemeController>()),
+          _StylePicker(controller: context.watch<UiStyleController>()),
           _Section('AI 总结'),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -401,6 +403,96 @@ class _Choice extends StatelessWidget {
                 fontSize: 14,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 color: dark ? Colors.white : const Color(0xFF111114),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 界面风格：液态玻璃 / 原版抖音。即时生效并落盘。
+class _StylePicker extends StatelessWidget {
+  const _StylePicker({required this.controller});
+
+  final UiStyleController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _StyleOption(
+                label: '液态玻璃',
+                selected: controller.glass,
+                onTap: () => controller.setGlass(true),
+              ),
+              const SizedBox(width: 10),
+              _StyleOption(
+                label: '原版抖音',
+                selected: !controller.glass,
+                onTap: () => controller.setGlass(false),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            controller.glass
+                ? '底栏、发布按钮和弹层用折射玻璃，背景会透上来'
+                : '底栏和弹层用纯色，跟抖音原版一致，省电也更快',
+            style:
+                const TextStyle(fontSize: 11.5, color: AppColors.textTertiary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StyleOption extends StatelessWidget {
+  const _StyleOption({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: onTap,
+          child: Container(
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected
+                  ? AppColors.primary.withOpacity(.16)
+                  : AppColors.surface,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: selected ? AppColors.primary : Colors.transparent,
+                width: 1.2,
+              ),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
           ),
