@@ -33,7 +33,7 @@ void main() {
 
   testWidgets('navigation and progress share safe-area geometry',
       (tester) async {
-    late double height, safe, baseline;
+    late double height, safe, progress, caption, rail;
     await tester.pumpWidget(MaterialApp(
         home: MediaQuery(
       data: const MediaQueryData(
@@ -43,13 +43,18 @@ void main() {
       child: Builder(builder: (context) {
         height = NavigationMetrics.barHeight(context);
         safe = NavigationMetrics.safeBottom(context);
-        baseline = NavigationMetrics.progressBaseline(context);
+        progress = NavigationMetrics.progressCenter(context);
+        caption = NavigationMetrics.captionBottom(context);
+        rail = NavigationMetrics.railBottom(context);
         return const SizedBox();
       }),
     )));
     expect(height, 66);
     expect(safe, 34);
-    expect(baseline, height + safe + 12);
+    // 进度条在底栏上沿再往上 10，文案在进度条上方，互动列在文案之上
+    expect(progress, height + safe + 10);
+    expect(caption, greaterThan(progress));
+    expect(rail, greaterThan(caption));
   });
 
   for (final page in [

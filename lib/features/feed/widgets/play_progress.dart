@@ -97,13 +97,13 @@ class _PlayProgressState extends State<PlayProgress> {
                           height: 44,
                           child: Stack(
                               clipBehavior: Clip.none,
-                              alignment: Alignment.bottomLeft,
+                              alignment: Alignment.centerLeft,
                               children: [
                                 if (_dragging)
                                   Positioned(
                                       left: 0,
                                       right: 0,
-                                      bottom: 30,
+                                      bottom: 34,
                                       child: Center(
                                           child: DecoratedBox(
                                               decoration: BoxDecoration(
