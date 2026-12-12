@@ -37,6 +37,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: MediaQuery(
       data: const MediaQueryData(
+          padding: EdgeInsets.only(bottom: 24),
           viewPadding: EdgeInsets.only(bottom: 24),
           textScaler: TextScaler.linear(2)),
       child: Builder(builder: (context) {
@@ -46,8 +47,8 @@ void main() {
         return const SizedBox();
       }),
     )));
-    expect(height, 56);
-    expect(safe, 24);
+    expect(height, 66);
+    expect(safe, 34);
     expect(baseline, height + safe + 12);
   });
 

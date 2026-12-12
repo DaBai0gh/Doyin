@@ -36,7 +36,7 @@ class _MessagesPageState extends State<MessagesPage> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        backgroundColor: AppColors.bg,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           automaticallyImplyLeading: false,
           title: const Text('消息',
@@ -164,10 +164,11 @@ class _ConversationList extends StatelessWidget {
       onRefresh: controller.load,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
+        padding: EdgeInsets.fromLTRB(
+            20, 8, 20, 110 + MediaQuery.paddingOf(context).bottom),
         itemCount: controller.conversations.length,
-        separatorBuilder: (_, __) =>
-            const Divider(height: 1, indent: 72, color: AppColors.divider),
+        separatorBuilder: (_, __) => Divider(
+            height: 1, indent: 72, color: Theme.of(context).dividerColor),
         itemBuilder: (context, i) {
           final conv = controller.conversations[i];
           return InkWell(
@@ -269,10 +270,11 @@ class _NoticeList extends StatelessWidget {
       onRefresh: controller.load,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
+        padding: EdgeInsets.fromLTRB(
+            20, 8, 20, 110 + MediaQuery.paddingOf(context).bottom),
         itemCount: items.length,
-        separatorBuilder: (_, __) =>
-            const Divider(height: 1, indent: 68, color: AppColors.divider),
+        separatorBuilder: (_, __) => Divider(
+            height: 1, indent: 68, color: Theme.of(context).dividerColor),
         itemBuilder: (context, i) {
           final n = items[i];
           return Padding(
@@ -392,10 +394,11 @@ class _FollowList extends StatelessWidget {
       onRefresh: controller.load,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
+        padding: EdgeInsets.fromLTRB(
+            20, 8, 20, 110 + MediaQuery.paddingOf(context).bottom),
         itemCount: follows.length,
-        separatorBuilder: (_, __) =>
-            const Divider(height: 1, indent: 68, color: AppColors.divider),
+        separatorBuilder: (_, __) => Divider(
+            height: 1, indent: 68, color: Theme.of(context).dividerColor),
         itemBuilder: (context, i) {
           final f = follows[i];
           return ListTile(

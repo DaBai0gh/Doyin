@@ -53,6 +53,17 @@ class _MainShellState extends State<MainShell> {
       }
       _lastTap = now;
     }
+    if (i != 0 && i != 2 && !context.read<AuthState>().loggedIn) {
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => TracesLoginPage(
+            reason: switch (i) {
+          1 => '登录后查看朋友动态',
+          3 => '登录后查看消息',
+          _ => '登录后查看个人主页',
+        }),
+      ));
+      return;
+    }
     if (i == 2) {
       Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => const PublishPage()));

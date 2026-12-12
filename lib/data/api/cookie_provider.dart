@@ -264,7 +264,9 @@ class CookieProvider {
       await WebViewCookieManager().clearCookies();
       await DeviceBridge.flush();
       final left = await DeviceBridge.cookie('https://www.douyin.com');
-      webCleared = !left.contains('sessionid=');
+      webCleared =
+          !RegExp(r'(?:^|;\s*)(?:sessionid|sessionid_ss|sid_tt)=([^;]+)')
+              .hasMatch(left);
       if (!webCleared) {
         // WebView 清不干净：本地已经清了，如实告诉上层
         debugPrint('[cookie] WebView cookie 没清掉，已清本地');

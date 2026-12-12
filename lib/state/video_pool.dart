@@ -18,6 +18,7 @@ class VideoPool {
 
   /// 拿到一个已初始化的 controller（必要时新建）
   Future<VideoPlayerController> acquire(String key, String url) {
+    if (_disposed) return Future.error(StateError('播放器池已关闭'));
     final existing = _alive[key];
     if (existing != null) {
       _touch(key);
@@ -47,8 +48,7 @@ class VideoPool {
       await controller.initialize();
       controller.setLooping(true);
       if (_disposed) {
-        await controller.dispose();
-        return controller;
+        throw StateError('播放器池已关闭');
       }
       _alive[key] = controller;
       _touch(key);

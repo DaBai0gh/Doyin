@@ -67,16 +67,17 @@ class _SearchBodyState extends State<_SearchBody> {
         ),
         titleSpacing: 0,
         title: Container(
-          height: 38,
+          constraints: const BoxConstraints(minHeight: 44),
           decoration: BoxDecoration(
-            color: AppColors.surfaceHigh,
-            borderRadius: BorderRadius.circular(999),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(.08),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: TextField(
             controller: _input,
             focusNode: _focus,
             autofocus: false,
-            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface, fontSize: 15),
             textInputAction: TextInputAction.search,
             onChanged: (v) {
               setState(() => _editing = true);
@@ -176,11 +177,13 @@ class _Discover extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              const Expanded(
+                  child: Text(
                 '搜索历史',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-              ),
+              )),
               IconButton(
+                tooltip: '清空搜索历史',
                 icon: const AppIcon(
                   AppIcons.delete_outline,
                   size: 18,
@@ -246,10 +249,12 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: AppColors.surfaceHigh,
           borderRadius: BorderRadius.circular(999),

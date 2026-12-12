@@ -123,8 +123,9 @@ class _DouyinLoginPageState extends State<DouyinLoginPage> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _hint = '同步失败，重试一次或看设置里的诊断';
+          _hint = '同步失败，正在继续检查登录状态';
         });
+        _timer = Timer.periodic(const Duration(seconds: 2), (_) => _check());
       }
     }
   }

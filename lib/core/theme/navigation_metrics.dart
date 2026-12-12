@@ -5,9 +5,9 @@ import 'package:flutter/widgets.dart';
 class NavigationMetrics {
   static const gutter = 12.0;
   static double barHeight(BuildContext context) =>
-      math.max(56, MediaQuery.textScalerOf(context).scale(14) + 28);
+      (MediaQuery.textScalerOf(context).scale(15) + 36).clamp(56.0, 88.0);
   static double safeBottom(BuildContext context) =>
-      math.max(10, MediaQuery.viewPaddingOf(context).bottom);
+      math.max(0, MediaQuery.paddingOf(context).bottom) + 10;
   static double progressBaseline(BuildContext context) =>
       barHeight(context) + safeBottom(context) + 12;
 }

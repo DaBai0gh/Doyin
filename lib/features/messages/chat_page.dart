@@ -102,7 +102,12 @@ class _ChatPageState extends State<ChatPage> {
           children: [
             Avatar(url: peer.avatar, size: 30),
             const SizedBox(width: 8),
-            Text(peer.nickname, style: const TextStyle(fontSize: 15)),
+            Expanded(
+                child: Text(peer.nickname,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w600))),
           ],
         ),
         actions: const [
@@ -145,10 +150,11 @@ class _ChatPageState extends State<ChatPage> {
             top: false,
             child: Container(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
                 border: Border(
-                  top: BorderSide(color: AppColors.divider, width: 0.5),
+                  top: BorderSide(
+                      color: Theme.of(context).dividerColor, width: 0.5),
                 ),
               ),
               child: Row(
@@ -164,6 +170,7 @@ class _ChatPageState extends State<ChatPage> {
                   ),
                   const SizedBox(width: 8),
                   IconButton(
+                    tooltip: '发送消息',
                     onPressed: _sending ? null : _send,
                     icon: const AppIcon(AppIcons.send,
                         color: AppColors.douyinRed),
@@ -201,7 +208,9 @@ class _Bubble extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: mine ? AppColors.douyinRed : AppColors.surfaceHigh,
+        color: mine
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(14),
           topRight: const Radius.circular(14),
@@ -211,7 +220,12 @@ class _Bubble extends StatelessWidget {
       ),
       child: Text(
         message.text,
-        style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.35),
+        style: TextStyle(
+            color: mine
+                ? Theme.of(context).colorScheme.onPrimary
+                : Theme.of(context).colorScheme.onSurface,
+            fontSize: 15,
+            height: 1.4),
       ),
     );
 

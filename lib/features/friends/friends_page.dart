@@ -18,10 +18,10 @@ class FriendsPage extends StatelessWidget {
           top: MediaQuery.of(context).padding.top,
           left: 72,
           right: 72,
-          child: const IgnorePointer(
-            child: SizedBox(
-              height: 48,
-              child: Column(
+          child: IgnorePointer(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(

@@ -1,46 +1,27 @@
-# Traces 图标来源与使用
+# 图标来源、映射与验证
 
-## 来源
+## 来源与许可
 
-Traces 的显式界面图标统一采用字节跳动开源的 [IconPark](https://github.com/bytedance/iconpark) 官方 SVG，不再混用 Material 字形，也没有手绘路径。
+本项目使用 [Lucide](https://github.com/lucide-icons/lucide) 的 `lucide-static` **0.468.0** 矢量图标，随应用离线打包。可直接取得的示例：[heart.svg](https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/heart.svg)、[house.svg](https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/house.svg)；发布包的 [LICENSE](https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/LICENSE) 为 ISC，并列明 Feather 相关版权。本地保留许可原文：[LICENSE.txt](../assets/icons/LICENSE.txt)。原图清单、来源 URL 和校验值见 [sources.json](../assets/icons/sources.json)；`aliases` 中记录兼容名称对应的上游文件及本地哈希。`*-filled.svg` 在原图基础上将根节点 `fill` 从 `none` 改成 `currentColor`，保留原路径。
 
-- 上游仓库：[bytedance/iconpark](https://github.com/bytedance/iconpark)。
-- 下载路径：`https://raw.githubusercontent.com/bytedance/iconpark/master/source/<分类>/<name>.svg`。
-- 资源随安装包打包，显示图标不依赖联网。
-- 许可为 **Apache License 2.0**，原文见 [LICENSE.txt](../assets/icons/LICENSE.txt)。
-- [sources.json](../assets/icons/sources.json) 保存每个原始 SVG 的 URL、字节数和 SHA-256，用于复核版本及来源。
+[iconfont 抖音搜索](https://www.iconfont.cn/search/index?searchType=icon&q=%E6%8A%96%E9%9F%B3)的可取得页面仅返回站点标题，未取得可核验的具体图标及其许可，故采用上述开源替代。Lucide 是视觉近似的通用图标，并非抖音官方或抖音同源素材，也不是 SF Symbols。
 
-## 视觉语言
+## 互动按钮
 
-IconPark 原图是 48 × 48、4px 描边；本地统一缩到 24 × 24、2px 描边，并按缩放后的边界做 1 单位留白。这样在 34px 显示时描边约 2.8px，和之前 Lucide 的视觉重量一致，不会出现「同一个界面里图标忽大忽小」。点赞、评论、收藏、分享分别使用 `heart`、`message-circle`、`star`、`forward`。选中点赞/收藏沿用同一个上游几何，只把填充打开；`*-filled.svg` 变体没有改动任何路径。
+| 按钮 | 资源路径 | 形状 / 选中态 |
+| --- | --- | --- |
+| 点赞 | `assets/icons/heart.svg`；选中 `heart-filled.svg` | 圆润心形轮廓；选中实心心形 |
+| 评论 | `assets/icons/message-circle.svg` | 圆形对话气泡带尾巴 |
+| 收藏 | `assets/icons/star.svg`；选中 `star-filled.svg` | 五角星轮廓；选中实心星形 |
+| 分享 | `assets/icons/forward.svg` | 向右弯的转发箭头 |
+| 播放 | `assets/icons/play.svg`；`filled: true` 使用 `play-filled.svg` | 向右三角形，支持实心 |
 
-图标仅负责表达图形。触控区域由外层控件提供，图标显示尺寸不等于触控尺寸。纯图标按钮通过外层 `tooltip`/`Semantics` 或 `AppIcon.semanticLabel` 添加朗读标签；装饰性图标默认不进入朗读树。
+`DouyinIcon` 将这五种语义映射到 `AppIcon`；`filled` 对 `heart`、`star`、`play`、`circle` 选择各自实心文件，其他名称保持原图。SVG 用 `currentColor` 和 Flutter `ColorFilter` 着色。选中态同时改变轮廓/实心和颜色，避免仅依赖颜色区分。旧 `dy_*` 资源及常量保留作为 Lucide 兼容别名；精确对应关系见 `sources.json` 的 `aliases`。
 
-依据 apple-design 已读取的 `accessibility.md › Mobility`：默认控制区域 44 × 44 pt；`layout.md › Visual hierarchy`：同组元素统一轴线；`typography.md › Conveying hierarchy`：同类界面符号保持一致的视觉层级。Android/Flutter 采用这些基础原则，而不是声称 Lucide 是 Apple 的 SF Symbols。
+`AppIcon` 接收尺寸、颜色、`semanticLabel` 和阴影；无标签图标默认从语义树排除，交互按钮应由外层提供语义标签。图标尺寸不等于点击区域：Apple HIG [Accessibility › Mobility](https://developer.apple.com/design/human-interface-guidelines/accessibility) 给出 iOS 默认 44 × 44 pt 控件尺寸，可供 Flutter 移动端设计参考。
 
-## 接口
+## 验证记录
 
-```dart
-const AppIcon(
-  AppIcons.share,
-  size: 28,
-  color: Colors.white,
-  semanticLabel: '分享',
-);
-
-const AppIcon(
-  AppIcons.favorite,
-  filled: true,
-  color: Colors.red,
-);
-```
-
-- `AppIcons.<旧名称>` 是 `String` 常量，菜单模型中的 `IconData` 改为 `String`。
-- `AppIcon` 继承 `IconTheme` 默认颜色/尺寸，并保留颜色原有透明度。
-- `filled` 对 `heart`、`star`、`play`、`circle` 生效。
-- `shadows` 使用同一个上游 SVG 的模糊副本绘制阴影，仍没有自绘图标路径。
-- `DyIconType`/`DouyinIcon` 接口保留，内部全部使用 Lucide。
-
-## 验证
-
-本轮已通过 XML 解析逐个校验 73 份 SVG 的格式、24 × 24 viewBox 和资源存在性；95 个初始兼容名称覆盖旧引用，新增页面名称通过别名补齐。定向 Dart 分析未发现类型错误或警告。实际设备上的渲染与触控仍需随父任务 APK 做截图验收。
+- 本轮 Python XML 解析通过全部 85 个 SVG；核对 `heart`、`star` 的普通/选中路径一致，填充分别为 `none`/`currentColor`。
+- 项目 `pubspec.yaml` 声明打包 `assets/icons/`，互动组件引用的四个普通资源与选中资源存在。
+- 当前运行环境 PATH 未找到 Flutter/Dart，尚未运行 Flutter widget 测试或设备截图；XML 与路径检查不等同于真实像素渲染验证。建议在 Flutter 环境运行 `flutter test test/app_icon_test.dart`，并在浅色、深色视频帧上查看点赞/收藏切换的轮廓与实心。

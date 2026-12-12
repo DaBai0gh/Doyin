@@ -137,8 +137,11 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
   void didUpdateWidget(covariant VideoCard old) {
     super.didUpdateWidget(old);
     if (old.video.id != widget.video.id) {
+      _controller?.pause();
       _controller = null;
       _failed = false;
+      _noUrl = false;
+      _paused = false;
       _load();
       return;
     }
@@ -150,6 +153,8 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
   }
 
   Future<void> _load() async {
+    if (widget.video.isImagePost) return;
+    final id = widget.video.id;
     final url = widget.video.playUrl;
     if (url.isEmpty) {
       // 没有地址的条目重试也没用，单独标出来
@@ -163,12 +168,12 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
     }
     try {
       final pool = context.read<VideoPool>();
-      final c = await pool.acquire(widget.video.id, url);
-      if (!mounted) return;
+      final c = await pool.acquire(id, url);
+      if (!mounted || widget.video.id != id) return;
       setState(() => _controller = c);
       if (widget.active) _resume();
     } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted && widget.video.id == id) setState(() => _failed = true);
     }
   }
 
@@ -275,7 +280,7 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
             Positioned(
               left: T.gutter,
               right: T.railWidth,
-              bottom: navTop + 34,
+              bottom: navTop + 60,
               child: _VideoMeta(
                 video: v,
                 onOpenProfile: widget.onOpenProfile,
@@ -286,8 +291,8 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
 
             // ---------- 右侧互动 ----------
             Positioned(
-              right: 4,
-              bottom: navTop + 24,
+              right: 8,
+              bottom: navTop + 38,
               child: ActionRail(
                 video: v,
                 onLike: widget.onLike,
@@ -319,7 +324,7 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
             // ---------- 2 倍速提示 ----------
             if (_boosting)
               Positioned(
-                top: 60,
+                top: MediaQuery.paddingOf(context).top + 56,
                 left: 0,
                 right: 0,
                 child: Center(
@@ -343,9 +348,9 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
             // ---------- 进度条（贴在悬浮底栏上沿，不被遮）----------
             if (_controller != null)
               Positioned(
-                left: 12,
-                right: 12,
-                bottom: navTop + 10,
+                left: NavigationMetrics.gutter,
+                right: NavigationMetrics.gutter,
+                bottom: NavigationMetrics.progressBaseline(context),
                 child: PlayProgress(
                     controller: _controller!,
                     canResume: () =>
@@ -413,7 +418,7 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
     }
     // 视频严格按自己的比例显示，绝不裁掉画面。
     // 不是 9:16 的素材（横屏、正方形、4:5）上下会留空，
-    // 空的地方用同一帧放大模糊填满，和抖音的处理一致。
+    // 留空处用封面模糊填充，避免为同一视频重复渲染播放器纹理。
     final videoAspect = c.value.size.width / c.value.size.height;
     final screenAspect = MediaQuery.sizeOf(context).aspectRatio; // 宽 / 高
     final matchesScreen = (videoAspect - screenAspect).abs() < 0.02;
@@ -435,18 +440,11 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // 背景：同一画面放大裁切 + 高斯模糊，避免上下出现纯黑块
+        // 静态封面背景比第二个动态视频纹理更省资源。
         ClipRect(
           child: ImageFiltered(
             imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-            child: FittedBox(
-              fit: BoxFit.cover,
-              child: SizedBox(
-                width: c.value.size.width,
-                height: c.value.size.height,
-                child: VideoPlayer(c),
-              ),
-            ),
+            child: CoverImage(url: v.cover),
           ),
         ),
         const ColoredBox(color: Color(0x66000000)),
@@ -473,12 +471,12 @@ class _Scrim extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.black.withOpacity(0.35),
+            Colors.black.withOpacity(0.42),
             Colors.transparent,
             Colors.transparent,
-            Colors.black.withOpacity(0.55),
+            Colors.black.withOpacity(0.78),
           ],
-          stops: const [0, 0.18, 0.62, 1],
+          stops: const [0, 0.2, 0.48, 1],
         ),
       ),
     );
@@ -507,7 +505,9 @@ class _VideoMeta extends StatelessWidget {
         GestureDetector(
           onTap: onOpenProfile,
           child: Text(
-            video.author.nickname,
+            '@${video.author.nickname}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 17,
@@ -524,7 +524,8 @@ class _VideoMeta extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             color: Colors.white,
-            fontSize: T.fs14,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
             height: 1.4,
             shadows: T.scrim,
           ),

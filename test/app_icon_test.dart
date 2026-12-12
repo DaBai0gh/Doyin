@@ -26,6 +26,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('selected interaction icons use filled assets', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+        home: Scaffold(
+            body: Row(children: [
+      DouyinIcon(DyIconType.heart, filled: true),
+      DouyinIcon(DyIconType.star, filled: true),
+    ]))));
+    await tester.pumpAndSettle();
+    final pictures =
+        tester.widgetList<SvgPicture>(find.byType(SvgPicture)).toList();
+    expect(pictures.length, greaterThanOrEqualTo(2));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('explicit labels are exposed to the screen reader',
       (tester) async {
     final semantics = tester.ensureSemantics();

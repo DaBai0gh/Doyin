@@ -19,6 +19,20 @@ class CommentController extends ChangeNotifier {
   String? _cursor;
   String? _error;
   Comment? _replyTarget;
+  bool _disposed = false;
+  final Set<String> _replyLoading = {};
+  final Set<String> _likeLoading = {};
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   bool get loading => _loading;
   bool get sending => _sending;
@@ -43,7 +57,7 @@ class CommentController extends ChangeNotifier {
         ..clear()
         ..addAll(page.items);
       _cursor = page.cursor;
-      _hasMore = page.hasMore;
+      _hasMore = page.hasMore && page.cursor != null;
     } catch (e) {
       _error = '评论加载失败：$e';
     } finally {
@@ -55,30 +69,50 @@ class CommentController extends ChangeNotifier {
   Future<void> loadMore() async {
     if (_loading || !_hasMore) return;
     _loading = true;
+    _error = null;
     notifyListeners();
     try {
+      final previousCursor = _cursor;
       final page = await api.comments(awemeId, cursor: _cursor);
       final seen = _comments.map((e) => e.id).toSet();
-      _comments.addAll(page.items.where((e) => !seen.contains(e.id)));
+      _comments.addAll(page.items.where((e) => seen.add(e.id)));
       _cursor = page.cursor;
-      _hasMore = page.hasMore;
+      _hasMore =
+          page.hasMore && page.cursor != null && page.cursor != previousCursor;
     } catch (_) {
-      _hasMore = false;
+      _error = '加载更多失败，请重试';
     } finally {
       _loading = false;
       notifyListeners();
     }
   }
 
-  Future<void> send(String text) async {
+  Future<bool> send(String text) async {
     final t = text.trim();
-    if (t.isEmpty || _sending) return;
+    if (t.isEmpty || _sending) return false;
+    final target = _replyTarget;
     _sending = true;
     notifyListeners();
     try {
-      final c = await api.postComment(awemeId, t, replyToCid: _replyTarget?.id);
-      _comments.insert(0, c);
-      _replyTarget = null;
+      final c = await api.postComment(awemeId, t, replyToCid: target?.id);
+      if (target == null) {
+        _comments.insert(0, c);
+      } else {
+        final i = _comments.indexWhere((e) => e.id == target.id);
+        if (i >= 0) {
+          final parent = _comments[i];
+          _comments[i] = parent.copyWith(
+            replyCount: parent.replyCount + 1,
+            replies: parent.replies.isEmpty
+                ? parent.replies
+                : [...parent.replies, c],
+          );
+        }
+      }
+      if (_replyTarget?.id == target?.id) _replyTarget = null;
+      return true;
+    } catch (_) {
+      return false;
     } finally {
       _sending = false;
       notifyListeners();
@@ -87,7 +121,8 @@ class CommentController extends ChangeNotifier {
 
   Future<void> toggleLike(Comment c) async {
     final i = _comments.indexWhere((e) => e.id == c.id);
-    if (i < 0) return;
+    if (i < 0 || !_likeLoading.add(c.id)) return;
+    c = _comments[i];
     final target = !c.isLiked;
     _comments[i] = c.copyWith(
       isLiked: target,
@@ -100,23 +135,41 @@ class CommentController extends ChangeNotifier {
     } catch (_) {
       final j = _comments.indexWhere((e) => e.id == c.id);
       if (j >= 0) {
-        _comments[j] = c;
+        _comments[j] = _comments[j].copyWith(
+          isLiked: c.isLiked,
+          diggCount: c.diggCount,
+        );
         notifyListeners();
       }
+    } finally {
+      _likeLoading.remove(c.id);
     }
   }
 
   /// 展开/收起二级评论
-  Future<void> toggleReplies(Comment c) async {
+  Future<bool> toggleReplies(Comment c) async {
     final i = _comments.indexWhere((e) => e.id == c.id);
-    if (i < 0) return;
+    if (i < 0 || _replyLoading.contains(c.id)) return true;
+    c = _comments[i];
     if (c.replies.isNotEmpty) {
       _comments[i] = c.copyWith(replies: const []);
       notifyListeners();
-      return;
+      return true;
     }
-    final page = await api.replies(awemeId, c.id);
-    _comments[i] = c.copyWith(replies: page.items);
+    _replyLoading.add(c.id);
     notifyListeners();
+    try {
+      final page = await api.replies(awemeId, c.id);
+      final j = _comments.indexWhere((e) => e.id == c.id);
+      if (j >= 0) _comments[j] = _comments[j].copyWith(replies: page.items);
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      _replyLoading.remove(c.id);
+      notifyListeners();
+    }
   }
+
+  bool repliesLoading(String id) => _replyLoading.contains(id);
 }

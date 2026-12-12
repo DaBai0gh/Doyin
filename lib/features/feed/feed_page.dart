@@ -233,7 +233,19 @@ class _FeedListState extends State<_FeedList> {
   }
 
   void _onChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    final error = widget.controller.lastWriteError;
+    if (error != null) {
+      widget.controller.lastWriteError = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+              content: Text(error), duration: const Duration(seconds: 3)));
+      });
+    }
   }
 
   @override

@@ -336,6 +336,9 @@ class BridgeDouyinApi extends DouyinApi {
     String? musicTitle,
     bool isPrivate = false,
   }) async {
+    if (isPrivate || (musicTitle != null && musicTitle.isNotEmpty)) {
+      throw const BridgeException('当前发布接口尚未确认支持隐私设置或指定音乐');
+    }
     final file = File(localPath);
     if (!await file.exists()) {
       throw const BridgeException('本地文件不存在，重新选一次素材');
@@ -348,7 +351,7 @@ class BridgeDouyinApi extends DouyinApi {
     ].join(' ');
 
     try {
-      final data = _m(await _dio
+      final response = await _dio
           .post<dynamic>(
             '/dop/publish',
             queryParameters: {'text': text, 'private': isPrivate ? 1 : 0},
@@ -360,8 +363,12 @@ class BridgeDouyinApi extends DouyinApi {
               receiveTimeout: const Duration(minutes: 5),
             ),
           )
-          .then((r) => r.data));
+          .then((r) => r.data);
+      final data = _m(_unwrap(response));
       final itemId = '${data['item_id'] ?? data['video_id'] ?? ''}';
+      if (itemId.isEmpty) {
+        throw const BridgeException('发布结果缺少作品编号，请到抖音核实后再操作');
+      }
       return VideoItem(
         id: itemId,
         desc: caption,

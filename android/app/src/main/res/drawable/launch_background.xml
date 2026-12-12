@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@android:color/black" />
+    <!-- Reuse Traces' existing artwork without changing the launcher icon. -->
+    <item android:gravity="center">
+        <bitmap android:gravity="center" android:src="@mipmap/ic_launcher_round" />
+    </item>
 </layer-list>

@@ -28,11 +28,12 @@ class TracesLoginPage extends StatelessWidget {
   }
 
   Future<void> _appLogin(BuildContext context) async {
-    final ok = await DeviceBridge.openUrl('snssdk1128://');
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('没找到抖音 App，用手机号或网页登录吧')),
-      );
+    final ok = await DeviceBridge.openUrl('https://www.douyin.com/');
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok ? '已打开抖音；请返回此处使用网页登录' : '打开失败，请使用网页登录'),
+        duration: const Duration(seconds: 3),
+      ));
     }
   }
 
@@ -85,13 +86,13 @@ class TracesLoginPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               _Secondary(
-                label: '打开抖音 App 授权',
+                label: '打开抖音',
                 icon: AppIcons.open_in_new,
                 onTap: () => _appLogin(context),
               ),
               const Spacer(),
               const Text(
-                '登录即表示同意《用户协议》和《隐私政策》\nTraces 是第三方客户端，登录凭据只保存在本机',
+                'Traces 是第三方客户端。登录由抖音网页处理。',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,

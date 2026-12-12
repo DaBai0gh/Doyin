@@ -412,5 +412,67 @@
       "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/x.svg"
     }
   ],
-  "variants": "*-filled.svg: original upstream geometry, root fill=currentColor only"
+  "variants": "*-filled.svg: original upstream geometry, root fill=currentColor only",
+  "aliases": {
+    "dy_like": {
+      "source": "heart",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/heart.svg",
+      "sha256": "3e0ea938f896725eb5d9f1440bec881671761a6864f8d0eb1948065f3de99aae"
+    },
+    "dy_comment": {
+      "source": "message-circle",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/message-circle.svg",
+      "sha256": "f62830d9fbbbf697e53555398d31a342ddec8dd008d707f21cd90bb19befcc87"
+    },
+    "dy_star": {
+      "source": "star",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/star.svg",
+      "sha256": "8169933b68b55d52313fd768386a435038f77dcc49acd198fb5afa965b26ce8b"
+    },
+    "dy_share": {
+      "source": "forward",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/forward.svg",
+      "sha256": "6bd949a1980382e7563f823debdecf9478074fe5d39bd039b63205d3275a4275"
+    },
+    "dy_plus": {
+      "source": "plus",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/plus.svg",
+      "sha256": "b29207ee8f5cc0e829c0bab2e5b223fc88687599c6bd40b94ba35f52327615d6"
+    },
+    "dy_music": {
+      "source": "music-2",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/music-2.svg",
+      "sha256": "31ab5e4734d47168088089ebe6634c5dfab5cb874e006bb5e4d68217b54686e4"
+    },
+    "dy_friends": {
+      "source": "users",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/users.svg",
+      "sha256": "b3ed379df6aea1aa451ff4bbf8b2884c210849ed30fc220484eced85f5d53c2c"
+    },
+    "dy_me": {
+      "source": "user-round",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/user-round.svg",
+      "sha256": "d7390d374551a27503c64a6c4232753f0f5ad5dc03aefa760b52c9347e5474c3"
+    },
+    "dy_play": {
+      "source": "play",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/play.svg",
+      "sha256": "f0cab5b458fdf5e5d5d1a8aeb3d368ccab337cc578b1f8081807b8e39f68f1a1"
+    },
+    "dy_search": {
+      "source": "search",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/search.svg",
+      "sha256": "e11a04d51c122a8a759211424920efc65fa36b7ab06237c34ef90317d920ddf9"
+    },
+    "dy_msg": {
+      "source": "message-circle",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/message-circle.svg",
+      "sha256": "f62830d9fbbbf697e53555398d31a342ddec8dd008d707f21cd90bb19befcc87"
+    },
+    "dy_home": {
+      "source": "house",
+      "url": "https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/house.svg",
+      "sha256": "2c13f570d9b9727c9b6c23400c95acfa9737e91884ed926332edb18fd47a2a76"
+    }
+  }
 }

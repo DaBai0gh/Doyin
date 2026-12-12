@@ -60,13 +60,11 @@ class _CommentSheetBody extends StatefulWidget {
 class _CommentSheetBodyState extends State<_CommentSheetBody> {
   final TextEditingController _input = TextEditingController();
   final FocusNode _focus = FocusNode();
-  final ScrollController _scroll = ScrollController();
 
   @override
   void dispose() {
     _input.dispose();
     _focus.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -74,9 +72,17 @@ class _CommentSheetBodyState extends State<_CommentSheetBody> {
     final text = _input.text;
     if (text.trim().isEmpty) return;
     final c = context.read<CommentController>();
-    _input.clear();
-    await c.send(text);
-    widget.onSent?.call();
+    if (c.sending) return;
+    final success = await c.send(text);
+    if (!mounted) return;
+    if (success) {
+      if (_input.text == text) _input.clear();
+      widget.onSent?.call();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('发送未确认，请检查后重试')),
+      );
+    }
   }
 
   @override
@@ -99,61 +105,36 @@ class _CommentSheetBodyState extends State<_CommentSheetBody> {
             ),
             child: Column(
               children: [
-                SizedBox(
-                  height: 34,
-                  child: Stack(
-                    alignment: Alignment.center,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
                     children: [
-                      Text(
-                        '${Fmt.count(widget.video.commentCount)} 条评论',
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                      TextButton(
+                        onPressed: () => showAiSummary(
+                          context,
+                          widget.video,
+                          sourceLabel: widget.video.isImagePost
+                              ? '依据图文文案与这 ${widget.video.commentCount} 条评论提炼'
+                              : '依据文案与评论区提炼',
                         ),
+                        child: const Text('总结评论'),
                       ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 12),
-                          child: TextButton(
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
-                              minimumSize: const Size(0, 30),
-                              foregroundColor: AppColors.textPrimary,
-                            ),
-                            onPressed: () => showAiSummary(
-                              context,
-                              widget.video,
-                              sourceLabel: widget.video.isImagePost
-                                  ? '依据图文文案与这 ${widget.video.commentCount} 条评论提炼'
-                                  : '依据文案与评论区提炼',
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                AppIcon(AppIcons.info_outline, size: 14),
-                                SizedBox(width: 4),
-                                Text(
-                                  '总结评论',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
+                      Expanded(
+                        child: Text(
+                          '${Fmt.count(widget.video.commentCount)} 条评论',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: IconButton(
-                          icon: const AppIcon(AppIcons.close, size: 20),
-                          color: AppColors.textSecondary,
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
+                      IconButton(
+                        tooltip: '关闭评论',
+                        icon: const AppIcon(AppIcons.close, size: 20),
+                        color: AppColors.textSecondary,
+                        onPressed: () => Navigator.of(context).pop(),
                       ),
                     ],
                   ),
@@ -171,29 +152,86 @@ class _CommentSheetBodyState extends State<_CommentSheetBody> {
                             ),
                           ),
                         )
-                      : c.comments.isEmpty
-                          ? const EmptyState(
-                              icon: AppIcons.mode_comment_outlined,
-                              text: '还没有评论，来抢首评',
+                      : c.comments.isEmpty && c.error != null
+                          ? Center(
+                              child: TextButton(
+                                onPressed: c.load,
+                                child: const Text('评论加载失败，点击重试'),
+                              ),
                             )
-                          : ListView.builder(
-                              controller: sheetController,
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              itemCount: c.comments.length,
-                              itemBuilder: (context, i) {
-                                final comment = c.comments[i];
-                                return _CommentTile(
-                                  comment: comment,
-                                  onLike: () => c.toggleLike(comment),
-                                  onReply: () {
-                                    c.setReplyTarget(comment);
-                                    _focus.requestFocus();
+                          : c.comments.isEmpty
+                              ? const EmptyState(
+                                  icon: AppIcons.mode_comment_outlined,
+                                  text: '还没有评论，来抢首评',
+                                )
+                              : NotificationListener<ScrollNotification>(
+                                  onNotification: (notification) {
+                                    if (notification.depth == 0 &&
+                                        notification.metrics.extentAfter <
+                                            240 &&
+                                        c.error == null &&
+                                        !c.loading &&
+                                        c.hasMore) {
+                                      c.loadMore();
+                                    }
+                                    return false;
                                   },
-                                  onToggleReplies: () =>
-                                      c.toggleReplies(comment),
-                                );
-                              },
-                            ),
+                                  child: ListView.builder(
+                                    controller: sheetController,
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 8),
+                                    itemCount: c.comments.length + 1,
+                                    itemBuilder: (context, i) {
+                                      if (i == c.comments.length) {
+                                        if (c.loading) {
+                                          return const Padding(
+                                            padding: EdgeInsets.all(16),
+                                            child: Center(
+                                                child:
+                                                    CircularProgressIndicator()),
+                                          );
+                                        }
+                                        if (c.error != null) {
+                                          return Center(
+                                              child: TextButton(
+                                            onPressed: c.loadMore,
+                                            child: const Text('加载更多失败，点击重试'),
+                                          ));
+                                        }
+                                        if (c.hasMore) {
+                                          return Center(
+                                              child: TextButton(
+                                            onPressed: c.loadMore,
+                                            child: const Text('加载更多'),
+                                          ));
+                                        }
+                                        return const SizedBox(height: 16);
+                                      }
+                                      final comment = c.comments[i];
+                                      return _CommentTile(
+                                        comment: comment,
+                                        onLike: () => c.toggleLike(comment),
+                                        onReply: () {
+                                          c.setReplyTarget(comment);
+                                          _focus.requestFocus();
+                                        },
+                                        repliesLoading:
+                                            c.repliesLoading(comment.id),
+                                        onToggleReplies: () async {
+                                          final success =
+                                              await c.toggleReplies(comment);
+                                          if (!success && context.mounted) {
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              const SnackBar(
+                                                  content: Text('回复加载失败，请重试')),
+                                            );
+                                          }
+                                        },
+                                      );
+                                    },
+                                  ),
+                                ),
                 ),
                 _InputBar(
                   controller: _input,
@@ -202,6 +240,7 @@ class _CommentSheetBodyState extends State<_CommentSheetBody> {
                       ? '说点什么...'
                       : '回复 @${c.replyTarget!.user.nickname}',
                   sending: c.sending,
+                  replying: c.replyTarget != null,
                   onClearReply: () => c.setReplyTarget(null),
                   onSend: _send,
                 ),
@@ -220,12 +259,14 @@ class _CommentTile extends StatelessWidget {
     required this.onLike,
     required this.onReply,
     required this.onToggleReplies,
+    required this.repliesLoading,
   });
 
   final Comment comment;
   final VoidCallback onLike;
   final VoidCallback onReply;
   final VoidCallback onToggleReplies;
+  final bool repliesLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -259,7 +300,7 @@ class _CommentTile extends StatelessWidget {
                   comment.user.nickname,
                   style: const TextStyle(
                     color: AppColors.textTertiary,
-                    fontSize: 12,
+                    fontSize: 14,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -292,19 +333,20 @@ class _CommentTile extends StatelessWidget {
                     comment.text,
                     style: const TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 14,
+                      fontSize: 16,
                       height: 1.35,
                     ),
                   ),
                 ),
                 const SizedBox(height: 6),
-                Row(
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       Fmt.timeAgo(comment.createTime),
                       style: const TextStyle(
                         color: AppColors.textTertiary,
-                        fontSize: 11,
+                        fontSize: 13,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -314,7 +356,7 @@ class _CommentTile extends StatelessWidget {
                         '回复',
                         style: TextStyle(
                           color: AppColors.textTertiary,
-                          fontSize: 11,
+                          fontSize: 13,
                         ),
                       ),
                     ),
@@ -323,12 +365,14 @@ class _CommentTile extends StatelessWidget {
                       GestureDetector(
                         onTap: onToggleReplies,
                         child: Text(
-                          comment.replies.isEmpty
-                              ? '展开 ${comment.replyCount} 条回复'
-                              : '收起回复',
+                          repliesLoading
+                              ? '加载中…'
+                              : comment.replies.isEmpty
+                                  ? '展开 ${comment.replyCount} 条回复'
+                                  : '收起回复',
                           style: const TextStyle(
                             color: AppColors.douyinCyan,
-                            fontSize: 11,
+                            fontSize: 13,
                           ),
                         ),
                       ),
@@ -350,20 +394,21 @@ class _CommentTile extends StatelessWidget {
                             (r) => Padding(
                               padding: const EdgeInsets.only(bottom: 6),
                               child: RichText(
+                                textScaler: MediaQuery.textScalerOf(context),
                                 text: TextSpan(
                                   children: [
                                     TextSpan(
                                       text: '${r.user.nickname}：',
                                       style: const TextStyle(
                                         color: AppColors.textTertiary,
-                                        fontSize: 12,
+                                        fontSize: 14,
                                       ),
                                     ),
                                     TextSpan(
                                       text: r.text,
                                       style: const TextStyle(
                                         color: AppColors.textPrimary,
-                                        fontSize: 12,
+                                        fontSize: 14,
                                       ),
                                     ),
                                   ],
@@ -380,9 +425,10 @@ class _CommentTile extends StatelessWidget {
           const SizedBox(width: 8),
           Column(
             children: [
-              GestureDetector(
-                onTap: onLike,
-                child: AppIcon(
+              IconButton(
+                tooltip: comment.isLiked ? '取消点赞' : '点赞',
+                onPressed: onLike,
+                icon: AppIcon(
                   comment.isLiked
                       ? AppIcons.favorite
                       : AppIcons.favorite_border,
@@ -397,7 +443,7 @@ class _CommentTile extends StatelessWidget {
                 Fmt.count(comment.diggCount),
                 style: const TextStyle(
                   color: AppColors.textTertiary,
-                  fontSize: 11,
+                  fontSize: 13,
                 ),
               ),
             ],
@@ -414,6 +460,7 @@ class _InputBar extends StatelessWidget {
     required this.focusNode,
     required this.hint,
     required this.sending,
+    required this.replying,
     required this.onSend,
     required this.onClearReply,
   });
@@ -422,6 +469,7 @@ class _InputBar extends StatelessWidget {
   final FocusNode focusNode;
   final String hint;
   final bool sending;
+  final bool replying;
   final VoidCallback onSend;
   final VoidCallback onClearReply;
 
@@ -446,12 +494,21 @@ class _InputBar extends StatelessWidget {
                   fontSize: 14,
                 ),
                 textInputAction: TextInputAction.send,
-                onSubmitted: (_) => onSend(),
+                onSubmitted: (_) {
+                  if (!sending) onSend();
+                },
                 decoration: InputDecoration(hintText: hint),
               ),
             ),
+            if (replying)
+              IconButton(
+                tooltip: '取消回复',
+                onPressed: sending ? null : onClearReply,
+                icon: const AppIcon(AppIcons.close),
+              ),
             const SizedBox(width: 8),
             IconButton(
+              tooltip: '发送评论',
               onPressed: sending ? null : onSend,
               icon: sending
                   ? const SizedBox(
@@ -573,7 +630,7 @@ class _CommentPeek extends StatelessWidget {
             Text(
                 '${Fmt.count(comment.diggCount)} 赞 · ${Fmt.timeAgo(comment.createTime)}',
                 style: const TextStyle(
-                    fontSize: 12, color: AppColors.textTertiary)),
+                    fontSize: 14, color: AppColors.textTertiary)),
           ],
         ),
       ),

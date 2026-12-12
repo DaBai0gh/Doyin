@@ -63,17 +63,23 @@ class Raw {
   }
 
   /// 兜底：用 video_id 拼出可播放的接口地址
-  static String playUrlFromUri(String uri) =>
-      'https://www.douyin.com/aweme/v1/play/?video_id=$uri&ratio=1080p&line=0';
+  static String playUrlFromUri(String uri) => Uri.https(
+        'www.douyin.com',
+        '/aweme/v1/play/',
+        {'video_id': uri, 'ratio': '1080p', 'line': '0'},
+      ).toString();
 
   static VideoItem video(dynamic raw) {
     final j = m(raw);
     final video = m(j['video']);
     final stats = m(j['statistics']);
-    var play = videoUrl(video['play_addr']?['url_list']);
-    if (play.isEmpty) {
-      final uri = '${video['play_addr']?['uri'] ?? ''}';
-      if (uri.isNotEmpty) play = playUrlFromUri(uri);
+    final address = m(video['play_addr']);
+    final urls = l(address['url_list']);
+    var play = videoUrl(urls);
+    final uri = '${address['uri'] ?? ''}';
+    // CDN 直链可能失效或拒绝来源；接口提供 video_id 时优先使用播放接口。
+    if (uri.isNotEmpty && (play.isEmpty || !play.contains('/aweme/v1/play/'))) {
+      play = playUrlFromUri(uri);
     }
     final cover = firstUrl(
       video['cover']?['url_list'] ??

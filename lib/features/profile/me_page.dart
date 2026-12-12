@@ -176,7 +176,7 @@ class _MePageState extends State<MePage> {
     final tabLoading = _loadingTabs.contains(_tab);
     final tabError = _tabErrors[_tab];
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: const Text('我',
@@ -210,7 +210,7 @@ class _MePageState extends State<MePage> {
                 slivers: [
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -308,6 +308,7 @@ class _MePageState extends State<MePage> {
                   SliverToBoxAdapter(
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       // 胶囊选中态：高 34、左右 14、圆角 999；未选中无底色
                       child: Row(
                         children: [
@@ -375,7 +376,9 @@ class _MePageState extends State<MePage> {
                         child: Text(tabError),
                       ),
                     ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 110)),
+                  SliverToBoxAdapter(
+                      child: SizedBox(
+                          height: 110 + MediaQuery.paddingOf(context).bottom)),
                 ],
               ),
             ),
@@ -426,8 +429,8 @@ class _ProfileShortcut extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton.icon(
         style: TextButton.styleFrom(
-            foregroundColor: AppColors.textPrimary,
-            backgroundColor: AppColors.surface,
+            foregroundColor: Theme.of(context).colorScheme.onSurface,
+            backgroundColor: Theme.of(context).colorScheme.surface,
             minimumSize: const Size(44, 48),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
         onPressed: onTap,
@@ -574,12 +577,13 @@ class _ProfileTabPill extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          height: 34,
+          constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color:
-                selected ? Colors.white.withOpacity(.14) : Colors.transparent,
+            color: selected
+                ? Theme.of(context).colorScheme.onSurface.withOpacity(.12)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
@@ -588,7 +592,9 @@ class _ProfileTabPill extends StatelessWidget {
               fontSize: 14,
               height: 1.2,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? AppColors.textPrimary : AppColors.textSecondary,
+              color: selected
+                  ? Theme.of(context).colorScheme.onSurface
+                  : Theme.of(context).colorScheme.onSurface.withOpacity(.7),
             ),
           ),
         ),

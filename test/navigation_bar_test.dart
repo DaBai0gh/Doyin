@@ -42,6 +42,57 @@ void main() {
     expect(selected, [3, 2]);
   });
 
+  testWidgets('long press drag selects a tab on release', (tester) async {
+    final selected = <int>[];
+    await tester.pumpWidget(
+        _host(TracesNavBar(index: 0, unread: 0, onTap: selected.add)));
+    await tester.pump(const Duration(milliseconds: 300));
+    final gesture =
+        await tester.startGesture(tester.getCenter(find.text('首页')));
+    await tester.pump(const Duration(milliseconds: 600));
+    await gesture.moveTo(tester.getCenter(find.text('我')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(selected, isEmpty);
+    await gesture.up();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(selected, [4]);
+  });
+
+  testWidgets('cancelled drag does not select a tab', (tester) async {
+    final selected = <int>[];
+    await tester.pumpWidget(
+        _host(TracesNavBar(index: 0, unread: 0, onTap: selected.add)));
+    await tester.pump(const Duration(milliseconds: 300));
+    final gesture =
+        await tester.startGesture(tester.getCenter(find.text('首页')));
+    await tester.pump(const Duration(milliseconds: 600));
+    await gesture.cancel();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(selected, isEmpty);
+  });
+
+  testWidgets('large text and high contrast keep all controls visible',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MaterialApp(
+        home: MediaQuery(
+      data: const MediaQueryData(
+          size: Size(320, 640),
+          highContrast: true,
+          textScaler: TextScaler.linear(2)),
+      child: Scaffold(
+          bottomNavigationBar:
+              TracesNavBar(index: 0, unread: 0, onTap: (_) {})),
+    )));
+    await tester.pump();
+    expect(find.text('朋友'), findsOneWidget);
+    expect(find.bySemanticsLabel('发布作品'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('unread shows as a dot on the message tab', (tester) async {
     await tester.pumpWidget(
       _host(TracesNavBar(index: 0, unread: 7, onTap: (_) {})),

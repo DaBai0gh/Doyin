@@ -381,7 +381,8 @@ class _Choice extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          height: 44,
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           decoration: BoxDecoration(
             color: selected
                 ? (dark ? const Color(0x2EFFFFFF) : const Color(0xFFE6E6EA))

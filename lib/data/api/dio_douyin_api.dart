@@ -89,7 +89,16 @@ class DioDouyinApi extends DouyinApi {
     try {
       return await _getDirect(path, q, method: method);
     } on DouyinException catch (e) {
-      // 被风控拦（不是 JSON）或返回异常 → 退回页面内 XHR，指纹一致
+      // 状态变更请求结果不明时不能自动重放，以免重复提交。
+      if (method != 'GET' ||
+          path.contains('/commit/') ||
+          path.contains('/collect/') ||
+          path.contains('/send/') ||
+          path.contains('/publish/') ||
+          path.contains('/digg/') ||
+          path.contains('/delete/') ||
+          path.contains('/dislike/')) rethrow;
+      // 只读请求被拦截时，尝试页面内 XHR。
       if (!e.message.contains('不是 JSON') &&
           !e.message.contains('status_code=')) {
         rethrow;

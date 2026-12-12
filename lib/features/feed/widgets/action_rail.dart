@@ -42,7 +42,7 @@ class ActionRail extends StatelessWidget {
             following: video.author.isFollowing,
             onTap: onOpenProfile,
             onFollow: onFollow),
-        const SizedBox(height: T.x5),
+        const SizedBox(height: 14),
         _Btn(
           type: DyIconType.heart,
           filled: video.isLiked,
@@ -50,13 +50,13 @@ class ActionRail extends StatelessWidget {
           text: Fmt.count(video.diggCount),
           onTap: onLike,
         ),
-        const SizedBox(height: T.x4),
+        const SizedBox(height: 12),
         _Btn(
           type: DyIconType.comment,
           text: Fmt.count(video.commentCount),
           onTap: onComment,
         ),
-        const SizedBox(height: T.x4),
+        const SizedBox(height: 12),
         _Btn(
           type: DyIconType.star,
           filled: video.isCollected,
@@ -64,7 +64,7 @@ class ActionRail extends StatelessWidget {
           text: Fmt.count(video.collectCount),
           onTap: onCollect,
         ),
-        const SizedBox(height: T.x4),
+        const SizedBox(height: 12),
         _Btn(
           type: DyIconType.share,
           text: Fmt.count(video.shareCount),
@@ -234,7 +234,7 @@ class _BtnState extends State<_Btn> with TickerProviderStateMixin {
                   scale: _pop,
                   child: DouyinIcon(
                     widget.type,
-                    size: 34,
+                    size: 36,
                     color: widget.color,
                     filled: widget.filled,
                   ),
@@ -305,19 +305,25 @@ class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
       button: true,
       label: '原声',
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
-        child: RotationTransition(
-          turns: _c,
-          child: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF1B1B1B),
-              border: Border.all(color: Colors.white24, width: 4),
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+              child: RotationTransition(
+            turns: _c,
+            child: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF1B1B1B),
+                border: Border.all(color: Colors.white24, width: 4),
+              ),
+              child: ClipOval(child: Avatar(url: widget.avatar, size: 32)),
             ),
-            child: ClipOval(child: Avatar(url: widget.avatar, size: 32)),
-          ),
+          )),
         ),
       ),
     );

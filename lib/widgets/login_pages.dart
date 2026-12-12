@@ -256,7 +256,7 @@ class _SocialLoginPage extends StatelessWidget {
                     runSpacing: 12,
                     children: entries
                         .map((entry) => SizedBox(
-                              width: 92,
+                              width: 100,
                               child: TextButton(
                                 onPressed: () => _openLogin(context),
                                 style: TextButton.styleFrom(

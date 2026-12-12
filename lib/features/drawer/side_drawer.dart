@@ -47,12 +47,12 @@ class _SideDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final api = context.read<DouyinApi>();
-    final w = MediaQuery.of(context).size.width * 0.78;
+    final w = (MediaQuery.of(context).size.width * 0.84).clamp(0.0, 400.0);
 
     return Align(
       alignment: Alignment.centerLeft,
       child: Material(
-        color: AppColors.bg,
+        color: Theme.of(context).scaffoldBackgroundColor,
         child: SizedBox(
           width: w,
           height: double.infinity,
@@ -273,23 +273,26 @@ class _Item extends StatelessWidget {
               ),
             );
           },
-      child: SizedBox(
-        height: 52,
-        child: Row(
-          children: [
-            AppIcon(icon, size: 22, color: AppColors.textSecondary),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                text,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 15,
-                  height: 1.2,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: [
+              AppIcon(icon, size: 22, color: AppColors.textSecondary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  text,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 15,
+                    height: 1.2,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

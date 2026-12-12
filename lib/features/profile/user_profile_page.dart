@@ -91,7 +91,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
                   SliverAppBar(
                     expandedHeight: 160,
                     pinned: true,
-                    backgroundColor: AppColors.bg,
+                    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                     automaticallyImplyLeading: widget.showBack,
                     leading: widget.showBack
                         ? IconButton(
@@ -131,12 +131,15 @@ class _ProfileBodyState extends State<_ProfileBody> {
                         fit: StackFit.expand,
                         children: [
                           CoverImage(url: u.avatar),
-                          const DecoratedBox(
+                          DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
-                                colors: [Colors.black38, AppColors.bg],
+                                colors: [
+                                  Colors.black38,
+                                  Theme.of(context).scaffoldBackgroundColor
+                                ],
                               ),
                             ),
                           ),
@@ -204,7 +207,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontSize: 12.5,
+                                    fontSize: 14,
                                     color: AppColors.textSecondary,
                                     height: 1.45,
                                   ),
@@ -263,7 +266,9 @@ class _ProfileBodyState extends State<_ProfileBody> {
                     ),
                   if (c.hasMore && c.currentList.isNotEmpty)
                     const SliverToBoxAdapter(child: LoadingMore()),
-                  const SliverToBoxAdapter(child: SizedBox(height: 30)),
+                  SliverToBoxAdapter(
+                      child: SizedBox(
+                          height: 30 + MediaQuery.paddingOf(context).bottom)),
                 ],
               ),
             ),
@@ -283,16 +288,22 @@ class _FollowButton extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
+        constraints: const BoxConstraints(minHeight: 44),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
-          color: user.isFollowing ? AppColors.surfaceHigh : AppColors.douyinRed,
+          color: user.isFollowing
+              ? Theme.of(context).colorScheme.surfaceContainerHighest
+              : Theme.of(context).colorScheme.primary,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           user.isFollowing ? '已关注' : '关注',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13.5,
+          style: TextStyle(
+            color: user.isFollowing
+                ? Theme.of(context).colorScheme.onSurface
+                : Theme.of(context).colorScheme.onPrimary,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -369,7 +380,7 @@ class _TabDelegate extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     return Container(
-      color: AppColors.bg,
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: _items.map((e) {

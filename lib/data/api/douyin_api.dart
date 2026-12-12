@@ -66,25 +66,26 @@ abstract class DouyinApi {
   Future<List<NotificationItem>> notifications({NoticeType? type});
 
   // ---------- 社交关系 / 资料（默认空实现，子类按需覆盖） ----------
-  Future<PageResult<User>> followers(String uid, {String? cursor}) async =>
-      const PageResult<User>.empty();
+  Future<PageResult<User>> followers(String uid, {String? cursor}) =>
+      Future.error(UnsupportedError('当前数据源暂不支持粉丝列表'));
 
-  Future<PageResult<User>> following(String uid, {String? cursor}) async =>
-      const PageResult<User>.empty();
+  Future<PageResult<User>> following(String uid, {String? cursor}) =>
+      Future.error(UnsupportedError('当前数据源暂不支持关注列表'));
 
   Future<User> updateProfile({
     String? nickname,
     String? signature,
     String? avatar,
   }) =>
-      me();
+      Future.error(UnsupportedError('当前数据源暂不支持修改资料'));
 
   /// 我的收藏列表
-  Future<PageResult<VideoItem>> collectVideos({String? cursor}) async =>
-      const PageResult<VideoItem>.empty();
+  Future<PageResult<VideoItem>> collectVideos({String? cursor}) =>
+      Future.error(UnsupportedError('当前数据源暂不支持收藏列表'));
 
-  /// 直播广场（默认空，桥实现）
-  Future<List<LiveRoom>> liveFeed({int count = 10}) async => const [];
+  /// 直播广场
+  Future<List<LiveRoom>> liveFeed({int count = 10}) =>
+      Future.error(UnsupportedError('当前数据源暂不支持直播列表'));
 
   // ---------- 发布 ----------
   Future<VideoItem> publish({

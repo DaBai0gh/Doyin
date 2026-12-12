@@ -134,9 +134,9 @@ class FeedController extends ChangeNotifier {
     try {
       await api.likeVideo(v.id, target);
     } catch (e) {
-      // 不要立刻翻回去：那样会出现「点了一下又弹回来」的抖动。
-      // 保持用户看到的选中态，同时把真实失败原因交给 UI 提示。
+      _replace(v.id, v);
       lastWriteError = _human(e);
+      notifyListeners();
     }
   }
 
@@ -152,7 +152,9 @@ class FeedController extends ChangeNotifier {
     try {
       await api.collectVideo(v.id, target);
     } catch (e) {
+      _replace(v.id, v);
       lastWriteError = _human(e);
+      notifyListeners();
     }
   }
 
