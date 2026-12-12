@@ -25,6 +25,12 @@ class TracesNavBar extends StatelessWidget {
 
   static const _slots = [0, 1, 3, 4];
 
+  /// 果冻感的反馈：系统 click 音 + 轻震动。系统音比自带音频省事也更稳。
+  static Future<void> _jellyFeedback() async {
+    await SystemSound.play(SystemSoundType.click);
+    HapticFeedback.selectionClick();
+  }
+
   int get _tabIndex {
     final i = _slots.indexOf(index);
     return i < 0 ? 0 : i;
@@ -74,7 +80,7 @@ class TracesNavBar extends StatelessWidget {
                   ],
                   selectedIndex: _tabIndex,
                   onTabSelected: (i) {
-                    HapticFeedback.selectionClick();
+                    _jellyFeedback();
                     onTap(_slots[i]);
                   },
                   height: height,
@@ -110,13 +116,14 @@ class TracesNavBar extends StatelessWidget {
                     saturation: 1.4,
                   ),
                   settings: const LiquidGlassSettings(
-                    // 极淡，靠背景透上来
-                    glassColor: Color(0x12FFFFFF),
-                    blur: 10,
-                    thickness: 16,
-                    refractiveIndex: 1.45,
-                    lightIntensity: .95,
-                    saturation: 1.6,
+                    // 更透：几乎不着色，靠背景折射出形状
+                    glassColor: Color(0x0AFFFFFF),
+                    blur: 6,
+                    thickness: 22,
+                    refractiveIndex: 1.55,
+                    chromaticAberration: .12,
+                    lightIntensity: 1.6,
+                    saturation: 1.8,
                   ),
                   useOwnLayer: true,
                   quality: GlassQuality.standard,
@@ -142,15 +149,16 @@ class TracesNavBar extends StatelessWidget {
                 useOwnLayer: true,
                 quality: GlassQuality.standard,
                 settings: const LiquidGlassSettings(
-                  glassColor: Color(0x12FFFFFF),
-                  blur: 10,
-                  thickness: 16,
-                  refractiveIndex: 1.45,
-                  lightIntensity: .95,
-                  saturation: 1.6,
+                  glassColor: Color(0x0AFFFFFF),
+                  blur: 6,
+                  thickness: 22,
+                  refractiveIndex: 1.55,
+                  chromaticAberration: .12,
+                  lightIntensity: 1.6,
+                  saturation: 1.8,
                 ),
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  _jellyFeedback();
                   onTap(2);
                 },
               ),

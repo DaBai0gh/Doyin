@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -418,46 +417,17 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
         ],
       );
     }
-    // 视频严格按自己的比例显示，绝不裁掉画面。
-    // 不是 9:16 的素材（横屏、正方形、4:5）上下会留空，
-    // 留空处用封面模糊填充，避免为同一视频重复渲染播放器纹理。
-    final videoAspect = c.value.size.width / c.value.size.height;
-    final screenAspect = MediaQuery.sizeOf(context).aspectRatio; // 宽 / 高
-    final matchesScreen = (videoAspect - screenAspect).abs() < 0.02;
-
+    // 跟抖音一致：画面铺满整屏，多出来的部分裁掉，不留上下模糊带。
+    // 竖屏素材裁一点点边；横屏素材裁得更多，这是抖音本身的处理方式。
     final video = SizedBox(
       width: c.value.size.width,
       height: c.value.size.height,
       child: VideoPlayer(c),
     );
-
-    if (matchesScreen) {
-      return SizedBox.expand(
-        child: ClipRect(
-          child: FittedBox(fit: BoxFit.cover, child: video),
-        ),
-      );
-    }
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        // 静态封面背景比第二个动态视频纹理更省资源。
-        ClipRect(
-          child: ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-            child: CoverImage(url: v.cover),
-          ),
-        ),
-        const ColoredBox(color: Color(0x66000000)),
-        // 前景：完整画面，比例不变
-        Center(
-          child: AspectRatio(
-            aspectRatio: videoAspect,
-            child: video,
-          ),
-        ),
-      ],
+    return SizedBox.expand(
+      child: ClipRect(
+        child: FittedBox(fit: BoxFit.cover, child: video),
+      ),
     );
   }
 }

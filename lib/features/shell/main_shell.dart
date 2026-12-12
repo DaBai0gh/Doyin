@@ -33,6 +33,9 @@ class _MainShellState extends State<MainShell> {
   final GlobalKey<FeedPageState> _feedKey = GlobalKey<FeedPageState>();
   DateTime _lastTap = DateTime.fromMillisecondsSinceEpoch(0);
 
+  /// 底栏内部指示器会跟着拖动走；被登录门拦下时要重建一次把它复位
+  int _barNonce = 0;
+
   @override
   void initState() {
     super.initState();
@@ -62,6 +65,8 @@ class _MainShellState extends State<MainShell> {
           _ => '登录后查看个人主页',
         }),
       ));
+      // 指示器已被拖到目标格，重建一次让它回到真正选中的位置
+      setState(() => _barNonce++);
       return;
     }
     if (i == 2) {
@@ -128,6 +133,7 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: hideBar
           ? null
           : TracesNavBar(
+              key: ValueKey('bar-$_barNonce'),
               index: _index,
               unread: unread,
               onTap: _onTap,
