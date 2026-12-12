@@ -28,9 +28,9 @@ class NavigationMetrics {
   /// 进度条中心线：贴着底栏上沿 8px
   static double progressCenter(BuildContext context) => barTop(context) + 8;
 
-  /// 文案块底边：进度条上方 12px，不飘
+  /// 文案块底边：就贴在进度线上方，别留一大块空白
   static double captionBottom(BuildContext context) =>
-      progressCenter(context) + progressHitHeight / 2 + 12;
+      progressCenter(context) + 6;
 
   /// 右侧互动列底边：和文案同一基线（音碟落在文案行里）
   static double railBottom(BuildContext context) => captionBottom(context);

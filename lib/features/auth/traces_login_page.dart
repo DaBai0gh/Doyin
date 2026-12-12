@@ -107,7 +107,7 @@ class _TracesLoginPageState extends State<TracesLoginPage>
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
+          padding: const EdgeInsets.fromLTRB(16, 4, 24, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -115,9 +115,12 @@ class _TracesLoginPageState extends State<TracesLoginPage>
                 alignment: Alignment.centerLeft,
                 child: IconButton(
                   onPressed: () => Navigator.of(context).maybePop(),
-                  tooltip: '关闭',
-                  icon: const AppIcon(AppIcons.close,
-                      size: 22, color: Color(0xFF111114)),
+                  tooltip: '返回',
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints.tightFor(width: 40, height: 40),
+                  icon: const AppIcon(AppIcons.arrow_back_ios_new,
+                      size: 20, color: Color(0xFF111114)),
                 ),
               ),
               const SizedBox(height: 20),

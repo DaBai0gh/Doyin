@@ -210,6 +210,21 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
     final v = widget.video;
     final captionBottom = NavigationMetrics.captionBottom(context);
     final railBottom = NavigationMetrics.railBottom(context);
+    // 进度条在卡片手势之外，横滑拖进度不会被「右滑进主页」抢走
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _buildGestureLayer(v, captionBottom, railBottom),
+        _buildProgress(),
+      ],
+    );
+  }
+
+  Widget _buildGestureLayer(
+    VideoItem v,
+    double captionBottom,
+    double railBottom,
+  ) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
@@ -343,26 +358,31 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-
-            // ---------- 进度条（贴在悬浮底栏上沿，不被遮）----------
-            if (_controller != null)
-              Positioned(
-                left: NavigationMetrics.gutter,
-                right: NavigationMetrics.gutter,
-                height: NavigationMetrics.progressHitHeight,
-                bottom: NavigationMetrics.progressCenter(context) -
-                    NavigationMetrics.progressHitHeight / 2,
-                child: PlayProgress(
-                    controller: _controller!,
-                    canResume: () =>
-                        widget.active &&
-                        _visible &&
-                        _inForeground &&
-                        !_modalOpen &&
-                        !_paused),
-              ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// 进度条单独一层，放在卡片手势之外：
+  /// 否则在进度条上横滑会被外层的「右滑进主页」抢走。
+  Widget _buildProgress() {
+    final c = _controller;
+    if (c == null || widget.video.isImagePost) return const SizedBox.shrink();
+    return Positioned(
+      left: NavigationMetrics.gutter,
+      right: NavigationMetrics.gutter,
+      height: NavigationMetrics.progressHitHeight,
+      bottom: NavigationMetrics.progressCenter(context) -
+          NavigationMetrics.progressHitHeight / 2,
+      child: PlayProgress(
+        controller: c,
+        canResume: () =>
+            widget.active &&
+            _visible &&
+            _inForeground &&
+            !_modalOpen &&
+            !_paused,
       ),
     );
   }
@@ -417,13 +437,25 @@ class _VideoCardState extends State<VideoCard> with WidgetsBindingObserver {
         ],
       );
     }
-    // 跟抖音一致：画面铺满整屏，多出来的部分裁掉，不留上下模糊带。
-    // 竖屏素材裁一点点边；横屏素材裁得更多，这是抖音本身的处理方式。
+    // 竖屏（含接近 9:16 的）铺满整屏裁边；横屏保持完整画面、上下留黑，
+    // 与抖音一致：横屏内容不裁，点一下可以全屏。
     final video = SizedBox(
       width: c.value.size.width,
       height: c.value.size.height,
       child: VideoPlayer(c),
     );
+    final aspect = c.value.size.width / c.value.size.height;
+    if (aspect > 1.05) {
+      return SizedBox.expand(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const ColoredBox(color: Colors.black),
+            Center(child: AspectRatio(aspectRatio: aspect, child: video)),
+          ],
+        ),
+      );
+    }
     return SizedBox.expand(
       child: ClipRect(
         child: FittedBox(fit: BoxFit.cover, child: video),

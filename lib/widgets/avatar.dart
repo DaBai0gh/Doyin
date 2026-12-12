@@ -72,7 +72,7 @@ class Avatar extends StatelessWidget {
         child: AppIcon(
           AppIcons.person,
           // 之前 0.55 太大，顶到圆边；0.42 才像占位头像
-          size: size * 0.42,
+          size: size * 0.34,
           color: AppColors.textTertiary,
         ),
       );
